@@ -223,10 +223,16 @@ export const MobileNavToggle = ({
   isOpen: boolean;
   onClick: () => void;
 }) => {
-  return isOpen ? (
-    <IconX className="text-black dark:text-white" onClick={onClick} />
-  ) : (
-    <IconMenu2 className="text-black dark:text-white" onClick={onClick} />
+  return (
+    <button
+      type="button"
+      aria-label={isOpen ? "Close navigation" : "Open navigation"}
+      aria-expanded={isOpen}
+      onClick={onClick}
+      className="rounded-md p-2 text-black focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-white"
+    >
+      {isOpen ? <IconX aria-hidden="true" /> : <IconMenu2 aria-hidden="true" />}
+    </button>
   );
 };
 

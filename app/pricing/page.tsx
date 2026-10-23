@@ -43,7 +43,7 @@ export default function PricingPage() {
                   Platform Fee Model
                 </CardTitle>
                 <CardDescription className="text-lg mt-3 text-gray-600 dark:text-gray-400">
-                  We charge a small platform fee only on completed jobs
+                  Customers pay the agreed job charge. A 10% platform fee is deducted from worker earnings.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-8">
@@ -65,7 +65,7 @@ export default function PricingPage() {
                   <div className="bg-blue-50/50 dark:bg-[#303030] rounded-xl p-6 border border-blue-200/50 dark:border-[#2c2c2c]">
                     <div className="flex items-baseline gap-2 mb-4">
                       <span className="text-5xl font-bold text-blue-600 dark:text-blue-400">
-                        5%
+                        0%
                       </span>
                       <span className="text-gray-600 dark:text-gray-400">
                         platform fee per completed job
@@ -118,7 +118,7 @@ export default function PricingPage() {
                             />
                           </svg>
                         </span>
-                        <span>Direct messaging with workers</span>
+                        <span>Track bookings and job progress</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-blue-600 dark:text-blue-400 mt-0.5">
@@ -134,7 +134,7 @@ export default function PricingPage() {
                             />
                           </svg>
                         </span>
-                        <span>24/7 customer support</span>
+                        <span>Help with using the platform</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-blue-600 dark:text-blue-400 mt-0.5">
@@ -227,7 +227,7 @@ export default function PricingPage() {
                             />
                           </svg>
                         </span>
-                        <span>Direct communication with customers</span>
+                        <span>Clear job details and status updates</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-blue-600 dark:text-blue-400 mt-0.5">
@@ -259,7 +259,7 @@ export default function PricingPage() {
                             />
                           </svg>
                         </span>
-                        <span>24/7 support & dispute resolution</span>
+                        <span>Job history and earnings overview</span>
                       </li>
                     </ul>
                   </div>
@@ -279,10 +279,10 @@ export default function PricingPage() {
                         Job cost: ₹1,000
                       </p>
                       <p className="text-gray-600 dark:text-gray-400">
-                        Platform fee (5%): ₹50
+                        Additional customer fee: ₹0
                       </p>
                       <p className="font-bold text-lg mt-3 text-blue-600 dark:text-blue-400">
-                        Total: ₹1,050
+                        Total: ₹1,000
                       </p>
                     </div>
                     <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-5 border border-blue-200/50 dark:border-blue-800/30">
@@ -401,13 +401,13 @@ export default function PricingPage() {
 
           {/* FAQ teaser */}
           <p className="mt-12 text-center text-sm text-gray-600 dark:text-gray-400">
-            Have questions about pricing? Reach out at
-            <a
+            Have questions about pricing? Visit the
+            <Link
               className="text-blue-600 dark:text-blue-400 hover:underline ml-1 font-medium"
-              href="mailto:support@nearserve.com"
+              href="/help"
             >
-              support@nearserve.com
-            </a>
+              help center
+            </Link>
           </p>
         </div>
       </section>

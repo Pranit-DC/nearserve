@@ -11,7 +11,8 @@ export default function ConditionalFooter() {
                     pathname?.startsWith('/worker') ||
                     pathname?.startsWith('/onboarding') ||
                     pathname?.startsWith('/sign-in') ||
-                    pathname?.startsWith('/sign-up')
+                    pathname?.startsWith('/sign-up') ||
+                    pathname?.startsWith('/reset-password')
   
   if (hideFooter) {
     return null

@@ -6,7 +6,6 @@ import { MainMenusGradientCard } from "@/components/eldoraui/animatedcard";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import PremiumHero from "@/components/premium-hero";
-import { TestimonialsColumn } from "@/components/testimonials-column";
 import ScrollText from "@/components/kokonutui/scroll-text";
 import TypewriterTitle from "@/components/kokonutui/type-writer";
 import SplitText from "@/components/SplitText";
@@ -60,67 +59,7 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Testimonials data (three columns)
-  const testimonials = [
-    {
-      text: "NearServe helped me get steady local bookings — jobs are easy to manage and payments are reliable.",
-      image: "https://randomuser.me/api/portraits/women/1.jpg",
-      name: "Rajesh Kumar",
-      role: "Electrician",
-    },
-    {
-      text: "I set my availability and get booked by nearby customers. Travel time is down and earnings are up.",
-      image: "https://randomuser.me/api/portraits/men/2.jpg",
-      name: "Priya Sharma",
-      role: "Cleaner",
-    },
-    {
-      text: "Bookings show up instantly and the in-app scheduling keeps everything organized — very professional.",
-      image: "https://randomuser.me/api/portraits/women/3.jpg",
-      name: "Amit Singh",
-      role: "Plumber",
-    },
-    {
-      text: "I rely on NearServe for consistent work — customers are verified and payments clear quickly after verification.",
-      image: "https://randomuser.me/api/portraits/men/4.jpg",
-      name: "Suresh Patel",
-      role: "Carpenter",
-    },
-    {
-      text: "The earnings dashboard and payout history make it easy to track income and plan my month.",
-      image: "https://randomuser.me/api/portraits/women/5.jpg",
-      name: "Anita Khan",
-      role: "Painter",
-    },
-    {
-      text: "Great support and clear job details — I can accept bookings confidently and get to work immediately.",
-      image: "https://randomuser.me/api/portraits/women/6.jpg",
-      name: "Mohammad Ali",
-      role: "Carpenter",
-    },
-    {
-      text: "My ratings and reviews helped increase bookings — customers leave helpful feedback after each job.",
-      image: "https://randomuser.me/api/portraits/men/7.jpg",
-      name: "Raj Verma",
-      role: "Painter",
-    },
-    {
-      text: "Flexible hours and transparent fees make it easy to run my small business using NearServe.",
-      image: "https://randomuser.me/api/portraits/women/8.jpg",
-      name: "Neha Gupta",
-      role: "Electrician Assistant",
-    },
-    {
-      text: "The platform connects me to customers nearby and the verification process keeps work trustworthy.",
-      image: "https://randomuser.me/api/portraits/men/9.jpg",
-      name: "Sanjay Rao",
-      role: "Plumber",
-    },
-  ];
 
-  const firstColumn = testimonials.slice(0, 3);
-  const secondColumn = testimonials.slice(3, 6);
-  const thirdColumn = testimonials.slice(6, 9);
 
   return (
     <div className="relative bg-slate-900">
@@ -342,8 +281,8 @@ export default function Home() {
               {/* Card 5 - Verified Profiles */}
               <div className={cn("p-2 rounded-lg", "md:col-span-2")}>
                 <MainMenusGradientCard
-                  title="Verified Profiles"
-                  description="Work with trusted professionals. Profiles are verified for identity and skills."
+                  title="Detailed Profiles"
+                  description="Compare skills, experience, portfolios, and customer reviews before booking."
                   withArrow={false}
                   circleSize={300}
                 >
@@ -363,7 +302,7 @@ export default function Home() {
                       </svg>
                     </div>
                     <div className="text-base font-semibold text-black dark:text-white">
-                      Trusted & Verified
+                      Skills & Experience
                     </div>
                   </div>
                 </MainMenusGradientCard>
@@ -373,7 +312,7 @@ export default function Home() {
               <div className={cn("p-2 rounded-lg", "md:col-span-4")}>
                 <MainMenusGradientCard
                   title="Trust & Safety"
-                  description="Ratings, reviews, and dispute support ensure a safe experience for everyone."
+                  description="Review worker profiles and keep job progress and payment records in one place."
                   withArrow={false}
                   circleSize={300}
                 >
@@ -452,7 +391,7 @@ export default function Home() {
                     Get Booked
                   </h3>
                   <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                    Customers can book verified workers instantly — manage bookings and acceptances in-app.
+                    Customers can request a booking with local workers — manage bookings and acceptances in-app.
                   </p>
                 </div>
               </div>
@@ -466,38 +405,12 @@ export default function Home() {
                     Work, Submit Proof & Get Paid
                   </h3>
                   <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                    Start and complete the job, submit start/completion proof for verification; payments are processed and released to workers promptly once verified. Leave and receive reviews to build trust.
+                    Track the job, submit work photos, and complete checkout after the work is done. Leave a review to share your experience.
                   </p>
                 </div>
               </div>
             </div>
           </div>
-        </section>
-
-        {/* Testimonials Section */}
-        <section className="max-w-6xl mx-auto px-6 py-20">
-          <section className="relative py-10">
-            <div className="mx-auto max-w-5xl">
-              <div className="mx-auto flex max-w-sm flex-col items-center justify-center gap-4">
-                <div className="flex justify-center">
-                  <div className="rounded-lg border px-4 py-1">Testimonials</div>
-                </div>
-
-                <h2 className="font-bold text-3xl tracking-tighter lg:text-4xl">
-                  What our users say
-                </h2>
-                <p className="text-center text-muted-foreground text-sm">
-                  See what our customers have to say about us.
-                </p>
-              </div>
-
-              <div className="mt-10 flex max-h-[740px] justify-center gap-6 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)]">
-                <TestimonialsColumn duration={16} testimonials={firstColumn} />
-                <TestimonialsColumn className="hidden md:block" duration={20} testimonials={secondColumn} />
-                <TestimonialsColumn className="hidden lg:block" duration={18} testimonials={thirdColumn} />
-              </div>
-            </div>
-          </section>
         </section>
 
         {/* CTA Section - Enhanced with Glow Effect */}
@@ -534,12 +447,8 @@ export default function Home() {
 
                 {/* Subtitle */}
                 <p className="text-lg md:text-xl font-light text-gray-600 dark:text-gray-400 max-w-4xl mx-auto leading-relaxed pt-4">
-                  Join over{" "}
-                  <span className="font-medium text-gray-900 dark:text-white">
-                    10,000+ skilled workers
-                  </span>{" "}
-                  who have already discovered better opportunities and secured
-                  their financial future with NearServe.
+                  Build your service profile, connect with nearby customers,
+                  and manage bookings and earnings in one place.
                 </p>
               </div>
             }

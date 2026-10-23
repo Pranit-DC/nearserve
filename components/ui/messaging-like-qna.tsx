@@ -26,11 +26,6 @@ export const FaqSection = ({
 
   return (
     <div className="mx-auto w-full max-w-xl rounded-lg bg-white dark:bg-[#181818] p-4 shadow-lg md:max-w-2xl border border-gray-200 dark:border-[#232323]">
-      {/* Subheader / Timestamp */}
-      <div className="mb-4 text-xs text-gray-400 dark:text-gray-500">
-        Every day, <span className="font-medium">9:01 AM</span>
-      </div>
-
       <Accordion.Root
         type="single"
         collapsible={true}

@@ -12,11 +12,11 @@ export default function StickyFooterContent() {
 
 const Section2 = () => {
   return (
-    <div className="flex justify-between items-end">
-      <h1 className="text-[8vw] md:text-[14vw] leading-[0.8] mt-10 font-bold">
+    <div className="flex flex-col gap-6 sm:flex-row sm:justify-between sm:items-end">
+      <p className="text-[8vw] md:text-[14vw] leading-[0.8] mt-10 font-bold">
         NearServe
-      </h1>
-      <p className="text-slate-400">©2024 NearServe. All rights reserved.</p>
+      </p>
+      <p className="text-slate-400">©{new Date().getFullYear()} NearServe. All rights reserved.</p>
     </div>
   );
 };
@@ -37,7 +37,6 @@ const Nav = () => {
         <h3 className="mb-2 uppercase text-slate-400 font-semibold">Support</h3>
         <MenuAnimationItem text="Help Center" href="/help" />
         <MenuAnimationItem text="Contact Us" href="/help" />
-        <MenuAnimationItem text="Terms of Service" href="/help" />
       </div>
     </div>
   );
