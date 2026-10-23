@@ -1,3 +1,4 @@
+import { protectAdminApi } from "@/lib/api-auth";
 import { NextRequest, NextResponse } from 'next/server';
 import { adminDb, adminAuth } from '@/lib/firebase-admin';
 import { COLLECTIONS } from '@/lib/firestore';
@@ -8,6 +9,8 @@ import { FieldValue } from 'firebase-admin/firestore';
  * No client-side FCM needed - all handled on server
  */
 export async function POST(request: NextRequest) {
+  const denied = await protectAdminApi(request);
+  if (denied) return denied;
   try {
     const { userId, title, message, type, actionUrl } = await request.json();
 

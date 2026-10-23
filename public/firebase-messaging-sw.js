@@ -13,17 +13,9 @@
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
 
-// Initialize Firebase with your config
-// Note: This uses public API key which is safe to expose
-firebase.initializeApp({
-  apiKey: "AIzaSyCh2kbRiL7-Fzel32QHxUpWHdG9i1yPXXk",
-  authDomain: "nearserve-pho.firebaseapp.com",
-  projectId: "nearserve-pho",
-  storageBucket: "nearserve-pho.firebasestorage.app",
-  messagingSenderId: "1037787338890",
-  appId: "1:1037787338890:web:b2a9aa672d242fa745f573",
-  measurementId: "G-9K54D22T53"
-});
+// Load the public configuration for the current deployment.
+importScripts('/api/firebase-config');
+firebase.initializeApp(self.firebaseConfig);
 
 const messaging = firebase.messaging();
 

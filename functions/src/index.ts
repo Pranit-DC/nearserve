@@ -12,6 +12,16 @@ import * as admin from 'firebase-admin';
 // Initialize Firebase Admin
 admin.initializeApp();
 
+async function isAdministrator(authorization?: string): Promise<boolean> {
+  if (!authorization?.startsWith('Bearer ')) return false;
+  try {
+    const token = await admin.auth().verifyIdToken(authorization.slice(7), true);
+    return token.admin === true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Firestore Trigger: Send notification when refresh_data is updated
  * 
@@ -105,6 +115,10 @@ export const sendTestNotification = functions.https.onRequest(async (req, res) =
       return;
     }
 
+    if (!(await isAdministrator(req.headers.authorization))) {
+      res.status(403).json({ error: 'Forbidden' });
+      return;
+    }
     const { title, body, topic } = req.body;
 
     console.log('🧪 Test notification requested');
@@ -155,6 +169,10 @@ export const sendToToken = functions.https.onRequest(async (req, res) => {
       return;
     }
 
+    if (!(await isAdministrator(req.headers.authorization))) {
+      res.status(403).json({ error: 'Forbidden' });
+      return;
+    }
     const { token, title, body } = req.body;
 
     if (!token) {

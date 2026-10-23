@@ -316,14 +316,7 @@ export default async function WorkerOrSpecialityPage({
                       {wp.bio || "No bio provided"}
                     </p>
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Aadhar Number
-                    </label>
-                    <p className="text-sm sm:text-base text-gray-900 dark:text-white font-medium">
-                      {wp.aadharNumber}
-                    </p>
-                  </div>
+
                 </div>
               </Card>
               {/* Skills & Services */}

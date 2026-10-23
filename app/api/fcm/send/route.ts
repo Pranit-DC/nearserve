@@ -1,3 +1,4 @@
+import { protectAdminApi } from "@/lib/api-auth";
 /**
  * FCM Send Notification API Route
  * 
@@ -22,6 +23,8 @@ interface NotificationPayload {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await protectAdminApi(request);
+  if (denied) return denied;
   try {
     const body = await request.json();
     const { to, tokens, notification, data } = body as NotificationPayload;

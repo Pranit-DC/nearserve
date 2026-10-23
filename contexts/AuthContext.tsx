@@ -31,6 +31,15 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+async function createSession(idToken: string) {
+  const response = await fetch('/api/auth/session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken }),
+  });
+  if (!response.ok) throw new Error('Unable to start your session. Please try signing in again.');
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,11 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const idToken = await user.getIdToken(true); // Force refresh
         
         // Refresh session cookie via API
-        await fetch('/api/auth/session', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken }),
-        });
+        await createSession(idToken);
       } catch (error) {
         console.error('Error refreshing session:', error);
       }
@@ -80,11 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const idToken = await result.user.getIdToken();
       
       // Create session cookie via API
-      await fetch('/api/auth/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken }),
-      });
+      await createSession(idToken);
     } catch (error: any) {
       console.error('Sign in error:', error);
       
@@ -117,11 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const idToken = await result.user.getIdToken();
       
       // Create session cookie via API
-      await fetch('/api/auth/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken }),
-      });
+      await createSession(idToken);
     } catch (error: any) {
       console.error('Sign up error:', error);
       
@@ -147,11 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const idToken = await result.user.getIdToken();
       
       // Create session cookie via API
-      await fetch('/api/auth/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken }),
-      });
+      await createSession(idToken);
     } catch (error: any) {
       console.error('Google sign in error:', error);
       throw new Error(error.message || 'Failed to sign in with Google');

@@ -1,3 +1,4 @@
+import { protectAdminApi } from "@/lib/api-auth";
 /**
  * Firebase Cloud Messaging Backend Service (FCM HTTP v1 API)
  * 
@@ -8,33 +9,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getMessaging } from 'firebase-admin/messaging';
+import { adminMessaging } from '@/lib/firebase-admin';
 
-// Initialize Firebase Admin SDK
-if (!getApps().length) {
-  try {
-    // Service account credentials from environment
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-
-    if (!projectId || !clientEmail || !privateKey) {
-      console.warn('⚠️ [FCM Backend] Firebase credentials not fully configured - FCM will not work');
-    } else {
-      initializeApp({
-        credential: cert({
-          projectId,
-          clientEmail,
-          privateKey,
-        }),
-      });
-      console.log('✅ [FCM Backend] Firebase Admin initialized');
-    }
-  } catch (error) {
-    console.error('❌ [FCM Backend] Firebase Admin initialization failed:', error);
-  }
-}
 
 interface NotificationPayload {
   to?: string;           // Single device token
@@ -60,6 +36,8 @@ interface NotificationPayload {
  * }
  */
 export async function POST(request: NextRequest) {
+  const denied = await protectAdminApi(request);
+  if (denied) return denied;
   try {
     const body = await request.json() as NotificationPayload;
     const { to, tokens, title, body: messageBody, icon, data } = body;
@@ -81,7 +59,7 @@ export async function POST(request: NextRequest) {
 
     console.log('📤 [FCM v1] Sending notification:', { title, body: messageBody });
 
-    const messaging = getMessaging();
+    const messaging = adminMessaging;
 
     // Prepare notification message
     const notification = {
@@ -187,7 +165,7 @@ export async function POST(request: NextRequest) {
 export async function GET() {
   return NextResponse.json({
     service: 'Firebase Cloud Messaging HTTP v1 API',
-    status: 'ready',
+    status: 'configured (delivery not verified)',
     endpoints: {
       POST: {
         description: 'Send push notification',

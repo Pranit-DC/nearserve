@@ -1,9 +1,10 @@
+import { serializeFirestoreData } from "@/lib/firestore-serialization";
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
 import { COLLECTIONS, Job, JobLog, JobStatus, PaymentStatus } from "@/lib/firestore";
 import { protectCustomerApi } from "@/lib/api-auth";
 import { calculateFees } from "@/lib/razorpay-service";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { notifyWorkerJobCreated } from '@/lib/notification-service';
 import { sendPushNotification } from '@/lib/push-notification';
 export async function POST(req: NextRequest) {
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (charge <= 0) {
+    if (!Number.isFinite(charge) || charge <= 0) {
       return NextResponse.json(
         { error: "Charge must be greater than 0" },
         { status: 400 }
@@ -71,13 +72,13 @@ export async function POST(req: NextRequest) {
 
     // Create job with payment tracking fields
     const jobsRef = adminDb.collection(COLLECTIONS.JOBS);
-    const jobData: Partial<Job> = {
+    const jobData: Partial<Omit<Job, "date" | "time">> & { date: Timestamp; time: Timestamp } = {
       customerId: customer.id,
       workerId: workerId,
       description,
       details: details || null,
-      date: FieldValue.serverTimestamp() as any,
-      time: FieldValue.serverTimestamp() as any,
+      date: Timestamp.fromDate(date),
+      time: Timestamp.fromDate(time),
       location,
       charge,
       status: JobStatus.PENDING,
@@ -145,7 +146,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ 
       success: true, 
-      job: { id: jobId, ...jobData }
+      job: serializeFirestoreData({ id: jobId, ...(await jobRef.get()).data() })
     });
   } catch (err) {
     console.error("POST /api/jobs error", err);

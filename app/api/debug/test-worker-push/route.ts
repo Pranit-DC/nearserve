@@ -10,6 +10,7 @@ import { createNotification } from '@/lib/notification-service';
  * POST /api/debug/test-worker-push
  */
 export async function POST(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Not found" }, { status: 404 });
   try {
     const { user, response } = await protectWorkerApi(req);
     if (response) return response;

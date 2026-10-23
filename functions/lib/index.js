@@ -45,6 +45,17 @@ const functions = __importStar(require("firebase-functions"));
 const admin = __importStar(require("firebase-admin"));
 // Initialize Firebase Admin
 admin.initializeApp();
+async function isAdministrator(authorization) {
+    if (!(authorization === null || authorization === void 0 ? void 0 : authorization.startsWith('Bearer ')))
+        return false;
+    try {
+        const token = await admin.auth().verifyIdToken(authorization.slice(7), true);
+        return token.admin === true;
+    }
+    catch (_a) {
+        return false;
+    }
+}
 /**
  * Firestore Trigger: Send notification when refresh_data is updated
  *
@@ -126,6 +137,10 @@ exports.sendTestNotification = functions.https.onRequest(async (req, res) => {
             res.status(405).send('Method not allowed');
             return;
         }
+        if (!(await isAdministrator(req.headers.authorization))) {
+            res.status(403).json({ error: 'Forbidden' });
+            return;
+        }
         const { title, body, topic } = req.body;
         console.log('🧪 Test notification requested');
         const message = {
@@ -168,6 +183,10 @@ exports.sendToToken = functions.https.onRequest(async (req, res) => {
     try {
         if (req.method !== 'POST') {
             res.status(405).send('Method not allowed');
+            return;
+        }
+        if (!(await isAdministrator(req.headers.authorization))) {
+            res.status(403).json({ error: 'Forbidden' });
             return;
         }
         const { token, title, body } = req.body;

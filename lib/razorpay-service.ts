@@ -4,10 +4,9 @@ import crypto from "crypto";
 // Platform fee configuration (10% of job charge)
 const PLATFORM_FEE_PERCENTAGE = 10;
 
-// Test mode - set to true to bypass Razorpay and use dummy payments
-const TEST_MODE = process.env.RAZORPAY_TEST_MODE === "true" || 
-                   !process.env.RAZORPAY_KEY_ID || 
-                   !process.env.RAZORPAY_KEY_SECRET;
+// Simulated payments are explicitly enabled for local development only.
+const TEST_MODE = process.env.NODE_ENV === "development" &&
+  process.env.RAZORPAY_TEST_MODE === "true";
 
 // Lazy initialization of Razorpay instance
 let razorpayInstance: Razorpay | null = null;
@@ -132,12 +131,13 @@ export function verifyPaymentSignature(
 ): boolean {
   try {
     // Test mode - always verify successfully for test orders
-    if (TEST_MODE || orderId.startsWith("test_order_")) {
+    if (TEST_MODE && orderId.startsWith("test_order_")) {
       console.log("[TEST MODE] Payment signature verified (dummy)");
       return true;
     }
     
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || "";
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret || orderId.startsWith("test_order_") || !/^[a-f0-9]{64}$/i.test(signature)) return false;
 
     // Generate expected signature
     const generatedSignature = crypto

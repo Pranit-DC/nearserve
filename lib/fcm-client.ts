@@ -14,7 +14,7 @@
 'use client';
 
 import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
-import { collection, addDoc, query, where, getDocs, serverTimestamp, onSnapshot, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
 import app from './firebase-client';
 import { db } from './firebase-client';
 
@@ -22,7 +22,6 @@ import { db } from './firebase-client';
 const VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || 'BDPvgu8CPLAajELN-5fNOXh2knClUn_qqCFmVJayfnVUM81y8pEyrFt7UMvZYtbX1etUUzf6ZPx4Uvd0fo9DxoU';
 
 // Firestore collections
-const TOKENS_COLLECTION = 'refresh_data_tokens';
 const CONTENT_COLLECTION = 'refresh_data';
 
 /**
@@ -192,33 +191,18 @@ export async function generateFCMToken(): Promise<string | null> {
  */
 export async function storeFCMToken(token: string, userId?: string): Promise<boolean> {
   try {
-    console.log('💾 [FCM] Storing token in Firestore...');
-
-    // Check if token already exists
-    const tokensRef = collection(db, TOKENS_COLLECTION);
-    const q = query(tokensRef, where('token', '==', token));
-    const snapshot = await getDocs(q);
-
-    if (!snapshot.empty) {
-      console.log('ℹ️ [FCM] Token already exists');
-      return true;
-    }
-
-    // Create new token document
-    await addDoc(tokensRef, {
-      token,
-      userId: userId || null,
-      created_at: serverTimestamp(),
-      updated_at: serverTimestamp(),
+    const response = await fetch('/api/fcm/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fcmToken: token, ...(userId ? { userId } : {}) }),
     });
-
-    console.log('✅ [FCM] Token stored successfully');
-    return true;
+    return response.ok;
   } catch (error) {
-    console.error('❌ [FCM] Token storage failed:', error);
+    console.error('Failed to register notification token:', error);
     return false;
   }
 }
+
 
 /**
  * Setup foreground notification listener

@@ -6,147 +6,79 @@ service cloud.firestore {
       return request.auth != null;
     }
     
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    // Application documents use database IDs; authentication uses Firebase UIDs.
+    function ownsUser(userId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(userId)).data.firebaseUid == request.auth.uid;
     }
-    
+
     function isAdmin() {
-      return isSignedIn() && 
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+      return isSignedIn() && request.auth.token.admin == true;
     }
-    
-    // Users collection
+
+    // Marketplace writes go through authenticated server endpoints, which validate
+    // roles, ownership and job/payment transitions before using the Admin SDK.
     match /users/{userId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && 
-        (isOwner(resource.data.firebaseUid) || request.auth.uid == resource.data.firebaseUid);
+      allow read: if ownsUser(userId);
+      allow write: if false;
     }
-    
-    // Worker profiles
     match /worker_profiles/{profileId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      // Profiles contain identity numbers and device tokens. Public search uses
+      // the server API's explicit list of public fields.
+      allow read: if ownsUser(resource.data.userId);
+      allow write: if false;
     }
-    
-    // Customer profiles  
     match /customer_profiles/{profileId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow read: if ownsUser(resource.data.userId);
+      allow write: if false;
     }
-    
-    // Jobs
     match /jobs/{jobId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && 
-        (request.auth.uid == resource.data.customerId || 
-         request.auth.uid == resource.data.workerId);
+      allow read: if ownsUser(resource.data.customerId) || ownsUser(resource.data.workerId);
+      allow write: if false;
     }
-    
-    // Notifications - users can read their own notifications
-    // Note: userId in notifications is the database user ID, not Firebase UID
-    // The client queries with their database user ID from userProfile.id
     match /notifications/{notificationId} {
-      allow read: if isSignedIn();
-      allow write: if false; // Only server (Admin SDK) can write
+      allow read: if ownsUser(resource.data.userId);
+      allow write: if false;
     }
-    
-    // Previous works (portfolio)
     match /previous_works/{workId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn();
+      allow write: if false;
     }
-    
-    // Reviews
     match /reviews/{reviewId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && request.auth.uid == request.resource.data.customerId;
-      allow update, delete: if false; // Reviews are immutable
+      allow write: if false;
     }
-    
-    // Transactions
     match /transactions/{transactionId} {
-      allow read: if isSignedIn() && request.auth.uid == resource.data.userId;
-      allow create: if isSignedIn();
-      allow update, delete: if false; // Transactions are immutable
+      allow read: if ownsUser(resource.data.userId);
+      allow write: if false;
     }
-    
-    // Job postings
     match /job_postings/{postingId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && request.auth.uid == resource.data.employerId;
+      allow write: if false;
     }
-    
-    // Job applications
     match /job_applications/{applicationId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && 
-        (request.auth.uid == resource.data.workerId || 
-         request.auth.uid == get(/databases/$(database)/documents/job_postings/$(resource.data.jobPostingId)).data.employerId);
+      allow read: if ownsUser(resource.data.workerId);
+      allow write: if false;
     }
-    
-    // Job logs (audit trail)
     match /job_logs/{logId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if false; // Logs are immutable
+      allow read, write: if false;
     }
-    
+
     // ===================================================================
     // REAL-TIME REFRESH DATA COLLECTION
     // For live content updates via WebSocket
     // ===================================================================
     match /refresh_data/{docId} {
-      // Public read access - anyone can see live updates
-      // Change to 'if isSignedIn()' if you want auth-only access
       allow read: if true;
-      
-      // Only authenticated users can write
-      allow create: if isSignedIn() && 
-        request.resource.data.keys().hasAll(['title', 'message', 'timestamp']) &&
-        request.resource.data.title is string &&
-        request.resource.data.message is string &&
-        request.resource.data.title.size() <= 200 &&
-        request.resource.data.message.size() <= 1000;
-      
-      // Only document creator or admin can update
-      allow update: if isSignedIn() && 
-        (request.auth.uid == resource.data.createdBy || isAdmin()) &&
-        request.resource.data.keys().hasAll(['title', 'message', 'timestamp']) &&
-        request.resource.data.title is string &&
-        request.resource.data.message is string &&
-        request.resource.data.title.size() <= 200 &&
-        request.resource.data.message.size() <= 1000;
-      
-      // Only document creator or admin can delete
-      allow delete: if isSignedIn() && 
-        (request.auth.uid == resource.data.createdBy || isAdmin());
+      allow write: if isAdmin();
     }
-    
-    // ===================================================================
-    // FCM TOKEN STORAGE COLLECTION
-    // For Firebase Cloud Messaging push notification tokens
-    // ===================================================================
+
+    // Legacy anonymous token storage is retired; /api/fcm/subscribe stores each
+    // signed-in user's device token on their profile instead.
     match /refresh_data_tokens/{tokenId} {
-      // Allow anyone to read all tokens (needed for broadcast)
-      allow read: if true;
-      
-      // Allow anyone to create tokens (supports anonymous users)
-      allow create: if true;
-      
-      // Allow anyone to update tokens (for token refresh)
-      allow update: if true;
-      
-      // Allow anyone to delete tokens (for cleanup)
-      allow delete: if true;
+      allow read, write: if false;
     }
-    
+
     // Default deny all
     match /{document=**} {
       allow read, write: if false;

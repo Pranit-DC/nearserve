@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { collection, query, where, onSnapshot, QueryConstraint, orderBy, getDocs, limit } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, QueryConstraint, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase-client';
 
 interface UseRealtimeJobsOptions {
@@ -41,6 +41,7 @@ export function useRealtimeJobs({ userId, role, enabled = true }: UseRealtimeJob
 
   // Set up the real-time listener with the user document ID
   useEffect(() => {
+    setJobs([]);
     if (!enabled || !userId) {
       setLoading(false);
       return;
@@ -62,63 +63,27 @@ export function useRealtimeJobs({ userId, role, enabled = true }: UseRealtimeJob
 
       const q = query(jobsRef, ...constraints);
 
+      let pending: AbortController | null = null;
       // Set up real-time listener
       const unsubscribe = onSnapshot(
         q,
-        async (snapshot) => {
-          console.log(`[Realtime] Received ${snapshot.docs.length} jobs for ${role}`);
-          
-          // Fetch related data (worker/customer names and reviews)
-          const reviewsRef = collection(db, 'reviews');
-          const usersRef = collection(db, 'users');
-          
-          const jobsData = await Promise.all(snapshot.docs.map(async (doc) => {
-            const jobData = doc.data();
-            let relatedUser = null;
-            let review = null;
-            
-            // Fetch worker name (for customer) or customer name (for worker)
-            try {
-              if (role === 'customer' && jobData.workerId) {
-                const workerQuery = query(usersRef, where('__name__', '==', jobData.workerId), limit(1));
-                const workerSnap = await getDocs(workerQuery);
-                if (!workerSnap.empty) {
-                  relatedUser = { name: workerSnap.docs[0].data().name || null };
-                }
-              } else if (role === 'worker' && jobData.customerId) {
-                const customerQuery = query(usersRef, where('__name__', '==', jobData.customerId), limit(1));
-                const customerSnap = await getDocs(customerQuery);
-                if (!customerSnap.empty) {
-                  relatedUser = { name: customerSnap.docs[0].data().name || null };
-                }
-              }
-              
-              // Fetch review
-              const reviewQuery = query(reviewsRef, where('jobId', '==', doc.id), limit(1));
-              const reviewSnap = await getDocs(reviewQuery);
-              if (!reviewSnap.empty) {
-                const reviewData = reviewSnap.docs[0].data();
-                review = {
-                  id: reviewSnap.docs[0].id,
-                  rating: reviewData.rating,
-                  comment: reviewData.comment || null
-                };
-              }
-            } catch (err) {
-              console.error(`[Realtime] Error fetching related data for job ${doc.id}:`, err);
-            }
-            
-            return {
-              id: doc.id,
-              ...jobData,
-              ...(role === 'customer' ? { worker: relatedUser } : { customer: relatedUser }),
-              review
-            };
-          })) as Job[];
-
-          setJobs(jobsData);
-          setLoading(false);
-          setError(null);
+        async () => {
+          const controller = new AbortController();
+          pending?.abort();
+          pending = controller;
+          try {
+            const response = await fetch(`/api/${role}/jobs`, { signal: controller.signal });
+            if (!response.ok) throw new Error('Unable to load your jobs. Please try again.');
+            const data = await response.json();
+            if (controller.signal.aborted) return;
+            setJobs(data.jobs ?? []);
+            setLoading(false);
+            setError(null);
+          } catch (error) {
+            if (controller.signal.aborted) return;
+            setError(error instanceof Error ? error.message : 'Unable to load jobs');
+            setLoading(false);
+          }
         },
         (err) => {
           console.error('[Realtime] Listener error:', err);
@@ -130,6 +95,7 @@ export function useRealtimeJobs({ userId, role, enabled = true }: UseRealtimeJob
       // Cleanup listener on unmount
       return () => {
         console.log(`[Realtime] Cleaning up listener for ${role}`);
+        pending?.abort();
         unsubscribe();
       };
     } catch (err: any) {

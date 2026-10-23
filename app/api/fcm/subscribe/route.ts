@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { protectApiRoute } from "@/lib/api-auth";
 /**
  * API Route: FCM Token Management
  * 
@@ -16,10 +18,17 @@ import { FieldValue } from 'firebase-admin/firestore';
  */
 export async function POST(request: NextRequest) {
   try {
-    const { userId, fcmToken, topic } = await request.json();
+    const { user, response } = await protectApiRoute(request);
+    if (response) return response;
+    const payload = await request.json();
+    const userId = payload.userId ?? user.id;
+    const fcmToken = payload.fcmToken ?? payload.token;
+    const topic = payload.topic;
+
+    if (userId !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     // Validate input
-    if (!userId || !fcmToken) {
+    if (!userId || typeof fcmToken !== "string" || !fcmToken || fcmToken.length > 4096) {
       return NextResponse.json(
         { success: false, message: 'Missing userId or fcmToken' },
         { status: 400 }
@@ -37,6 +46,10 @@ export async function POST(request: NextRequest) {
     }, { merge: true });
 
     console.log(`✅ [API] FCM token saved to users collection`);
+
+    await adminDb.collection('refresh_data_tokens')
+      .doc(createHash('sha256').update(fcmToken).digest('hex'))
+      .set({ token: fcmToken, userId, updated_at: FieldValue.serverTimestamp() }, { merge: true });
 
     // Also update worker profile if exists
     try {

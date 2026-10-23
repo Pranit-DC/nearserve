@@ -8,6 +8,7 @@ import { protectApiRoute } from '@/lib/api-auth';
  * GET /api/debug/notification-status
  */
 export async function GET(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Not found" }, { status: 404 });
   try {
     const { user, response } = await protectApiRoute(req);
     if (response) return response;

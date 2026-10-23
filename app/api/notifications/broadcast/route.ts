@@ -1,3 +1,4 @@
+import { protectAdminApi } from "@/lib/api-auth";
 /**
  * Send Notification to All Subscribed Users
  * 
@@ -11,6 +12,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase-admin';
 
 export async function POST(request: NextRequest) {
+  const denied = await protectAdminApi(request);
+  if (denied) return denied;
   try {
     const body = await request.json();
     const { title, message, icon } = body;
@@ -53,6 +56,8 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(request.headers.get('authorization') ? { Authorization: request.headers.get('authorization')! } : {}),
+        Cookie: request.headers.get('cookie') || '',
       },
       body: JSON.stringify({
         tokens,

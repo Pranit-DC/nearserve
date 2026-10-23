@@ -107,3 +107,21 @@ export async function protectWorkerApi(request: NextRequest) {
 export async function protectCustomerApi(request: NextRequest) {
   return protectApiRoute(request, "CUSTOMER");
 }
+
+/** Administrative endpoints use a server-issued Firebase custom claim. */
+export async function protectAdminApi(request: NextRequest): Promise<NextResponse | null> {
+  const bearer = request.headers.get("authorization");
+  const session = request.cookies.get("__session")?.value;
+  if (!bearer?.startsWith("Bearer ") && !session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    const token = bearer?.startsWith("Bearer ")
+      ? await adminAuth.verifyIdToken(bearer.slice(7), true)
+      : await adminAuth.verifySessionCookie(session!, true);
+    if (token.admin !== true) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return null;
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+}

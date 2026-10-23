@@ -107,7 +107,13 @@ export async function GET(req: NextRequest) {
       const batch = userIds.slice(i, i + 10);
       const profilesQuery = await workerProfilesRef.where('userId', 'in', batch).get();
       profilesQuery.docs.forEach(doc => {
-        workerProfilesMap.set(doc.data().userId, { id: doc.id, ...doc.data() });
+        const profile = doc.data();
+        const publicProfile = Object.fromEntries(
+          ["userId", "skilledIn", "qualification", "yearsExperience", "hourlyRate", "minimumFee", "profilePic", "bio", "city", "state", "country", "availableAreas", "latitude", "longitude"]
+            .filter(key => profile[key] !== undefined)
+            .map(key => [key, profile[key]])
+        );
+        workerProfilesMap.set(profile.userId, { id: doc.id, ...publicProfile });
       });
     }
 
@@ -194,7 +200,12 @@ export async function GET(req: NextRequest) {
 
     result = result.slice(0, limit);
 
-    return NextResponse.json({ count: result.length, workers: serializeFirestoreData(result) });
+    const publicWorkers = result.map(worker => {
+      if (!worker.workerProfile) return worker;
+      const { latitude: _latitude, longitude: _longitude, ...profile } = worker.workerProfile;
+      return { ...worker, workerProfile: profile };
+    });
+    return NextResponse.json({ count: publicWorkers.length, workers: serializeFirestoreData(publicWorkers) });
   } catch (err) {
     console.error("/api/workers error", err);
     return NextResponse.json(

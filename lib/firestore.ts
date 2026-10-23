@@ -23,7 +23,6 @@ import {
   arrayRemove,
 } from 'firebase/firestore';
 import { db } from './firebase-client';
-import { adminDb } from './firebase-admin';
 
 // Firestore collection names
 export const COLLECTIONS = {
@@ -129,6 +128,8 @@ export interface WorkerProfile {
 }
 
 export interface CustomerProfile {
+  latitude?: number;
+  longitude?: number;
   id: string;
   userId: string;
   address: string;
@@ -289,6 +290,3 @@ export {
   arrayUnion,
   arrayRemove,
 };
-
-// Export admin db for server-side operations
-export { adminDb };

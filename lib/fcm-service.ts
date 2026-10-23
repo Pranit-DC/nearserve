@@ -13,15 +13,10 @@
  */
 
 import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
-import { collection, addDoc, query, where, getDocs, serverTimestamp } from 'firebase/firestore';
 import app from './firebase-client';
-import { db } from './firebase-client';
 
 // VAPID key for web push (get from Firebase Console → Project Settings → Cloud Messaging)
 const VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || 'BDPvgu8CPLAajELN-5fNOXh2knClUn_qqCFmVJayfnVUM81y8pEyrFt7UMvZYtbX1etUUzf6ZPx4Uvd0fo9DxoU';
-
-// Firestore collection for FCM tokens
-const TOKENS_COLLECTION = 'refresh_data_tokens';
 
 // Topic for broadcast notifications
 const UPDATES_TOPIC = 'updates';
@@ -144,51 +139,22 @@ export async function generateFCMToken(): Promise<string | null> {
 }
 
 /**
- * Check if token already exists in Firestore
- */
-async function tokenExists(token: string): Promise<boolean> {
-  try {
-    const tokensRef = collection(db, TOKENS_COLLECTION);
-    const q = query(tokensRef, where('token', '==', token));
-    const snapshot = await getDocs(q);
-    return !snapshot.empty;
-  } catch (error) {
-    console.error('❌ [FCM] Error checking token existence:', error);
-    return false;
-  }
-}
-
-/**
  * Store FCM token in Firestore
  */
 export async function storeFCMToken(token: string, userId?: string): Promise<boolean> {
   try {
-    console.log('💾 [FCM] Storing token in Firestore...');
-
-    // Check if token already exists
-    const exists = await tokenExists(token);
-    if (exists) {
-      console.log('ℹ️ [FCM] Token already stored');
-      return true;
-    }
-
-    // Store token
-    const tokensRef = collection(db, TOKENS_COLLECTION);
-    await addDoc(tokensRef, {
-      token,
-      userId: userId || null,
-      created_at: serverTimestamp(),
-      user_agent: navigator.userAgent,
-      platform: navigator.platform,
+    const response = await fetch('/api/fcm/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fcmToken: token, ...(userId ? { userId } : {}) }),
     });
-
-    console.log('✅ [FCM] Token stored successfully');
-    return true;
+    return response.ok;
   } catch (error) {
-    console.error('❌ [FCM] Error storing token:', error);
+    console.error('Failed to register notification token:', error);
     return false;
   }
 }
+
 
 /**
  * Subscribe user to a topic (via backend API)

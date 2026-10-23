@@ -1,3 +1,4 @@
+import { protectAdminApi } from "@/lib/api-auth";
 /**
  * Broadcast Notification API (FCM HTTP v1)
  * 
@@ -8,31 +9,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getFirestore } from 'firebase-admin/firestore';
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
 
-// Initialize Firebase Admin if not already initialized
-if (!getApps().length) {
-  try {
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-
-    if (!projectId || !clientEmail || !privateKey) {
-      console.warn('⚠️ [Broadcast v1] Firebase credentials not fully configured');
-    } else {
-      initializeApp({
-        credential: cert({
-          projectId,
-          clientEmail,
-          privateKey,
-        }),
-      });
-    }
-  } catch (error) {
-    console.error('❌ [Broadcast v1] Firebase Admin init failed:', error);
-  }
-}
+import { adminDb } from '@/lib/firebase-admin';
 
 interface BroadcastPayload {
   title: string;
@@ -41,10 +19,9 @@ interface BroadcastPayload {
   data?: Record<string, string>;
 }
 
-/**
- * Broadcast notification to all users
- */
 export async function POST(request: NextRequest) {
+  const denied = await protectAdminApi(request);
+  if (denied) return denied;
   try {
     const payload = await request.json() as BroadcastPayload;
     const { title, body, icon, data } = payload;
@@ -60,7 +37,7 @@ export async function POST(request: NextRequest) {
     console.log('📢 [Broadcast v1] Broadcasting:', { title, body });
 
     // Get all FCM tokens from Firestore
-    const db = getFirestore();
+    const db = adminDb;
     const tokensSnapshot = await db.collection('refresh_data_tokens').get();
 
     if (tokensSnapshot.empty) {
@@ -92,6 +69,8 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(request.headers.get('authorization') ? { Authorization: request.headers.get('authorization')! } : {}),
+        Cookie: request.headers.get('cookie') || '',
       },
       body: JSON.stringify({
         tokens,

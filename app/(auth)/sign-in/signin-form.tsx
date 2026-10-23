@@ -20,7 +20,10 @@ export function SignInForm() {
   const { signIn, signInWithGoogle } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams?.get('redirect') || '/onboarding';
+  const requestedRedirect = searchParams?.get('redirect');
+  const redirect = requestedRedirect?.startsWith('/') && !requestedRedirect.startsWith('//') && !requestedRedirect.includes('\\')
+    ? requestedRedirect
+    : '/auth-redirect';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
