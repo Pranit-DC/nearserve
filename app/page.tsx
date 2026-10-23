@@ -1,70 +1,181 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import Lenis from "lenis";
+import { motion } from "framer-motion";
 import { MainMenusGradientCard } from "@/components/eldoraui/animatedcard";
-import { ArrowUp } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import PremiumHero from "@/components/premium-hero";
 import ScrollText from "@/components/kokonutui/scroll-text";
+import TypewriterTitle from "@/components/kokonutui/type-writer";
+import SplitText from "@/components/SplitText";
+import ShimmerText from "@/components/kokonutui/shimmer-text";
+import { TypewriterEffect } from "@/components/ui/typewriter-effect";
 import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 import CTA from "@/components/ui/cta";
+import GlassSurface from "@/components/GlassSurface";
 
 export default function Home() {
+  const [mounted, setMounted] = useState(false);
+  const [isFeaturesLoading, setIsFeaturesLoading] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const handleScroll = () => setShowScrollTop(window.scrollY > 800);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!mounted || typeof window === "undefined") return;
+
+    // Simple Lenis setup that works better with sticky elements
+    const lenis = new Lenis();
+
+    function raf(time: number) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+
+    requestAnimationFrame(raf);
+
+    // Simulate loading states
+    const featuresTimer = setTimeout(() => setIsFeaturesLoading(false), 2000);
+
+    // Scroll to top button visibility
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      setShowScrollTop(scrollY > 300);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      lenis.destroy();
+      clearTimeout(featuresTimer);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [mounted]);
+
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+
 
   return (
     <div className="relative bg-slate-900">
-      <main id="main-content" className="bg-white dark:bg-[#0B0F14] text-foreground pb-0 rounded-b-[2rem] sm:rounded-b-[3rem] overflow-hidden relative z-10">
-        <a href="#feature-section" className="sr-only z-50 rounded-lg bg-blue-600 px-4 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to features</a>
+      <div className="bg-white dark:bg-[#0B0F14] text-foreground pb-0 rounded-b-[3rem] overflow-hidden relative z-10">
         {/* Hero Section with Premium Hero */}
         <PremiumHero />
 
         {/* Platform Demo Section */}
-        <section id="platform-demo" aria-labelledby="demo-heading" className="scroll-mt-24 overflow-hidden">
+        <div className="flex flex-col overflow-hidden">
           <ContainerScroll
             titleComponent={
-              <div className="mx-auto max-w-2xl space-y-4 px-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">A closer look</p>
-                <h2 id="demo-heading" className="text-balance text-3xl font-semibold leading-tight tracking-tight text-gray-950 dark:text-white sm:text-4xl lg:text-5xl">Experience NearServe in action</h2>
-                <p className="text-pretty text-base leading-relaxed text-gray-600 dark:text-gray-400 sm:text-lg">From finding the right worker to following a booking, see how it comes together.</p>
-              </div>
+              <>
+                <h1 className="text-4xl font-semibold text-black dark:text-white">
+                  Experience NearServe in Action <br />
+                  <span className="text-4xl md:text-[6rem] font-bold mt-1 leading-none">
+                    Your Success Platform
+                  </span>
+                </h1>
+              </>
             }
             videoSrc="/premium_Hero_section.mp4"
-            poster="/mockup_3_dark.png"
-            showOnline={false}
-            autoplay={false}
+            poster="/customer_search_dark.png"
+            showOnline={true}
+            autoplay={true}
             muted={true}
             loop={true}
           >
             <></>
           </ContainerScroll>
-        </section>
+        </div>
 
         {/* Features Section */}
-        <section id="feature-section" aria-labelledby="features-heading" className="scroll-mt-24 max-w-6xl mx-auto px-5 py-16 sm:px-8 sm:py-24">
-          <div className="text-center mb-10 sm:mb-12">
-            <h2 id="features-heading" className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-gray-900 dark:text-white mb-4">
+        <section id="feature-section" className="max-w-6xl mx-auto px-6 py-20">
+          <div className="text-center mb-16">
+            <h2 className="text-5xl font-light text-gray-900 dark:text-white mb-4">
               Platform Features
             </h2>
-            <p className="text-base sm:text-lg leading-relaxed text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-              Everything you need to find local help, manage your work, and keep track of each booking.
+            <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+              Discover how NearServe empowers skilled workers and customers with
+              technology, trust, and support.
             </p>
           </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5">
+          {isFeaturesLoading ? (
+            <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-4">
+              <div className="md:col-span-3 p-2">
+                <div className="h-64 rounded-lg border p-6 space-y-4">
+                  <Skeleton className="h-6 w-24" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <div className="flex justify-center">
+                    <Skeleton className="h-16 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-32 mx-auto" />
+                </div>
+              </div>
+              <div className="md:col-span-3 p-2">
+                <div className="h-64 rounded-lg border p-6 space-y-4">
+                  <Skeleton className="h-6 w-24" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <div className="flex justify-center">
+                    <Skeleton className="h-16 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-32 mx-auto" />
+                </div>
+              </div>
+              <div className="md:col-span-4 p-2">
+                <div className="h-64 rounded-lg border p-6 space-y-4">
+                  <Skeleton className="h-6 w-36" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <div className="flex justify-center">
+                    <Skeleton className="h-16 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-36 mx-auto" />
+                </div>
+              </div>
+              <div className="md:col-span-2 p-2">
+                <div className="h-64 rounded-lg border p-6 space-y-4">
+                  <Skeleton className="h-6 w-20" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <div className="flex justify-center">
+                    <Skeleton className="h-16 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-24 mx-auto" />
+                </div>
+              </div>
+              <div className="md:col-span-3 p-2">
+                <div className="h-64 rounded-lg border p-6 space-y-4">
+                  <Skeleton className="h-6 w-28" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-4/5" />
+                  <div className="flex justify-center">
+                    <Skeleton className="h-16 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-32 mx-auto" />
+                </div>
+              </div>
+              <div className="md:col-span-3 p-2">
+                <div className="h-64 rounded-lg border p-6 space-y-4">
+                  <Skeleton className="h-6 w-32" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <div className="flex justify-center">
+                    <Skeleton className="h-16 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-5 w-28 mx-auto" />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 md:grid-cols-6 gap-4">
               {/* Card 1 - Find Work */}
-              <div className="min-w-0 lg:col-span-3">
+              <div className={cn("p-2 rounded-lg", "md:col-span-3")}>
                 <MainMenusGradientCard
                   title="Find Work"
                   description="Discover opportunities that match your skills and location preferences with our smart matching system."
@@ -90,7 +201,7 @@ export default function Home() {
               </div>
 
               {/* Card 2 - Get Paid */}
-              <div className="min-w-0 lg:col-span-3">
+              <div className={cn("p-2 rounded-lg", "md:col-span-3")}>
                 <MainMenusGradientCard
                   title="Get Paid"
                   description="Fast, reliable payments through trusted gateways. Transparent pricing for every job."
@@ -116,7 +227,7 @@ export default function Home() {
               </div>
 
               {/* Card 3 - Nearby Connections */}
-              <div className="min-w-0 lg:col-span-4">
+              <div className={cn("p-2 rounded-lg", "md:col-span-4")}>
                 <MainMenusGradientCard
                   title="Location-Based Matching"
                   description="Connect with workers in your area for quick and efficient hiring with location-based matching."
@@ -142,7 +253,7 @@ export default function Home() {
               </div>
 
               {/* Card 4 - Ratings & Reviews */}
-              <div className="min-w-0 lg:col-span-2">
+              <div className={cn("p-2 rounded-lg", "md:col-span-2")}>
                 <MainMenusGradientCard
                   title="Ratings & Reviews"
                   description="Build your reputation and choose trusted partners with transparent feedback."
@@ -168,7 +279,7 @@ export default function Home() {
               </div>
 
               {/* Card 5 - Verified Profiles */}
-              <div className="min-w-0 lg:col-span-2">
+              <div className={cn("p-2 rounded-lg", "md:col-span-2")}>
                 <MainMenusGradientCard
                   title="Detailed Profiles"
                   description="Compare skills, experience, portfolios, and customer reviews before booking."
@@ -198,7 +309,7 @@ export default function Home() {
               </div>
 
               {/* Card 6 - Trust & Safety */}
-              <div className="min-w-0 lg:col-span-4">
+              <div className={cn("p-2 rounded-lg", "md:col-span-4")}>
                 <MainMenusGradientCard
                   title="Trust & Safety"
                   description="Review worker profiles and keep job progress and payment records in one place."
@@ -223,22 +334,23 @@ export default function Home() {
                 </MainMenusGradientCard>
               </div>
             </div>
+          )}
         </section>
 
         {/* How It Works Section */}
-        <section id="how-it-works" aria-labelledby="steps-heading" className="scroll-mt-24 max-w-6xl mx-auto px-5 py-16 sm:px-8 sm:py-24">
-          <div className="text-center mb-10 sm:mb-12">
-            <h2 id="steps-heading" className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-gray-900 dark:text-gray-100 mb-4">
+        <section className="max-w-6xl mx-auto px-6 py-20">
+          <div className="text-center mb-16">
+            <h2 className="text-5xl font-light text-gray-900 dark:text-gray-100 mb-4">
               How It Works
             </h2>
-            <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300">
-              A clear path from your first profile to your first completed job.
+            <p className="text-xl text-gray-600 dark:text-gray-300">
+              Simple steps to get started and earn reliably
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             {/* Left side - Scroll Text Animation */}
-            <div aria-hidden="true" className="hidden lg:block lg:order-1">
+            <div className="order-2 lg:order-1">
               <ScrollText
                 texts={[
                   "Create Profile",
@@ -255,49 +367,49 @@ export default function Home() {
             </div>
 
             {/* Right side - Step Cards */}
-            <ol className="order-1 lg:order-2 space-y-4">
-              <li className="flex items-start gap-4 p-5 sm:gap-5 sm:p-6 bg-white/80 dark:bg-[#0B0F14]/80 rounded-2xl border border-gray-200 dark:border-[#111827] shadow-sm">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-600 to-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow">
+            <div className="order-1 lg:order-2 space-y-8">
+              <div className="flex items-start gap-6 p-6 bg-white/80 dark:bg-[#0B0F14]/80 rounded-2xl border border-gray-200 dark:border-[#111827] shadow-sm">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow">
                   <span className="text-xl font-bold text-white">1</span>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold leading-snug text-gray-900 dark:text-gray-100 mb-2">
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
                     Create Profile & Complete Onboarding
                   </h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
-                    Choose a customer or worker profile. Add your details, location and, if you offer services, your skills and rates.
+                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                    Sign up, add skills, documents, and choose your role (worker or customer). Complete onboarding to unlock bookings and access to bookings.
                   </p>
                 </div>
-              </li>
+              </div>
 
-              <li className="flex items-start gap-4 p-5 sm:gap-5 sm:p-6 bg-white/80 dark:bg-[#0B0F14]/80 rounded-2xl border border-gray-200 dark:border-[#111827] shadow-sm">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-600 to-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow">
+              <div className="flex items-start gap-6 p-6 bg-white/80 dark:bg-[#0B0F14]/80 rounded-2xl border border-gray-200 dark:border-[#111827] shadow-sm">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow">
                   <span className="text-xl font-bold text-white">2</span>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold leading-snug text-gray-900 dark:text-gray-100 mb-2">
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
                     Get Booked
                   </h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
                     Customers can request a booking with local workers — manage bookings and acceptances in-app.
                   </p>
                 </div>
-              </li>
+              </div>
 
-              <li className="flex items-start gap-4 p-5 sm:gap-5 sm:p-6 bg-white/80 dark:bg-[#0B0F14]/80 rounded-2xl border border-gray-200 dark:border-[#111827] shadow-sm">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-600 to-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow">
+              <div className="flex items-start gap-6 p-6 bg-white/80 dark:bg-[#0B0F14]/80 rounded-2xl border border-gray-200 dark:border-[#111827] shadow-sm">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow">
                   <span className="text-xl font-bold text-white">3</span>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold leading-snug text-gray-900 dark:text-gray-100 mb-2">
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
                     Work, Submit Proof & Get Paid
                   </h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
                     Track the job, submit work photos, and complete checkout after the work is done. Leave a review to share your experience.
                   </p>
                 </div>
-              </li>
-            </ol>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -307,35 +419,88 @@ export default function Home() {
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#f1f1f1_1px,transparent_1px),linear-gradient(to_bottom,#f1f1f1_1px,transparent_1px)] bg-[size:6rem_4rem] dark:bg-[linear-gradient(to_right,#1f1f1f_1px,transparent_1px),linear-gradient(to_bottom,#1f1f1f_1px,transparent_1px)] opacity-20"></div>
 
           <CTA
-            title="Ready to make your next connection?"
-            subtitle={<p className="mx-auto max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-400 sm:text-lg">Find the help you need or put your skills to work. Create your profile and take the next step.</p>}
+            title={
+              <div className="space-y-4">
+                {/* Apple-style overline */}
+                <div className="inline-flex items-center px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-800/30 mx-auto">
+                  <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                    Transform Your Future
+                  </span>
+                </div>
+
+                {/* Enhanced Headline with TypeWriter */}
+                <div>
+                  <h2 className="text-5xl md:text-6xl font-thin text-gray-900 dark:text-white mb-2 tracking-tight">
+                    Ready to
+                  </h2>
+                  <SplitText
+                    text="transform your career"
+                    tag="span"
+                    className="text-5xl md:text-6xl font-semibold text-gray-900 dark:text-white mb-2 tracking-tight inline-block"
+                    splitType="words, chars"
+                    delay={30}
+                    duration={1.1}
+                    ease="power3.out"
+                    textAlign="left"
+                  />
+                </div>
+
+                {/* Subtitle */}
+                <p className="text-lg md:text-xl font-light text-gray-600 dark:text-gray-400 max-w-4xl mx-auto leading-relaxed pt-4">
+                  Build your service profile, connect with nearby customers,
+                  and manage bookings and earnings in one place.
+                </p>
+              </div>
+            }
             buttons={[
               {
                 href: "/onboarding",
-                text: "Get started",
+                text: "Start Your Journey",
                 variant: "default",
               },
               {
-                href: "/pricing",
-                text: "View pricing",
+                href: "#feature-section",
+                text: "Learn More",
                 variant: "outline",
               },
             ]}
-            className="border-t border-gray-100 py-16 dark:border-white/5 sm:py-24 md:py-24"
+            className="py-20 sm:py-24 md:py-32"
           />
         </div>
 
         {/* Scroll to Top Button */}
         {showScrollTop && (
-          <button
+          <motion.button
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0 }}
             onClick={scrollToTop}
-            className="fixed bottom-6 left-5 z-40 inline-flex size-11 items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md backdrop-blur transition-colors hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 dark:border-white/15 dark:bg-slate-900/95 dark:text-gray-200 dark:hover:bg-slate-800 sm:left-8"
-            aria-label="Back to top"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 group inline-flex items-center justify-center w-14 h-14 rounded-full shadow-lg hover:shadow-2xl transition-all duration-300 ease-out hover:scale-110 hover:-translate-y-1 max-sm:bottom-20 bg-transparent"
+            aria-label="Scroll to top"
           >
-            <ArrowUp className="size-5" aria-hidden="true" />
-          </button>
+            <GlassSurface
+              width={56}
+              height={56}
+              borderRadius={9999}
+              backgroundOpacity={0.08}
+              blur={10}
+              saturation={1.05}
+              className="w-full h-full rounded-full flex items-center justify-center p-0"
+            >
+              <svg
+                className="w-6 h-6 relative z-10 text-gray-900 dark:text-white transition-transform duration-300 group-hover:-translate-y-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+              </svg>
+            </GlassSurface>
+          </motion.button>
         )}
-      </main>
+      </div>
     </div>
   );
 }

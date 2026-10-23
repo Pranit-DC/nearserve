@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function StickyFooterContent() {
   return (
-    <div className="bg-slate-900 px-5 pt-10 pb-24 sm:px-8 sm:pb-10 lg:px-12 h-full w-full flex flex-col justify-end text-white">
+    <div className="bg-slate-900 py-8 px-12 h-full w-full flex flex-col justify-end text-white">
       <Nav />
       <Section2 />
     </div>
@@ -13,10 +13,10 @@ export default function StickyFooterContent() {
 const Section2 = () => {
   return (
     <div className="flex flex-col gap-6 sm:flex-row sm:justify-between sm:items-end">
-      <p className="text-[14vw] md:text-[10vw] leading-[0.8] mt-10 font-bold">
+      <p className="text-[8vw] md:text-[14vw] leading-[0.8] mt-10 font-bold">
         NearServe
       </p>
-      <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">©{new Date().getFullYear()} NearServe. All rights reserved.</p>
+      <p className="text-slate-400">©{new Date().getFullYear()} NearServe. All rights reserved.</p>
     </div>
   );
 };
