@@ -1,471 +1,95 @@
-<div align="center">
+# NearServe
 
-```
-    _   __                _____                      
-   / | / /__  ____ ______/ ___/___  ______   _____   
-  /  |/ / _ \/ __ `/ ___/\__ \/ _ \/ ___/ | / / _ \  
- / /|  /  __/ /_/ / /   ___/ /  __/ /   | |/ /  __/  
-/_/ |_/\___/\__,_/_/   /____/\___/_/    |___/\___/   
-```
+NearServe connects customers with local service workers. Customers can discover workers by skill and location, book a service, follow job progress, pay through Razorpay, and leave a review. Workers can create a profile and portfolio, manage assigned jobs, and view earnings.
 
-### On-demand Local Services Marketplace
+This project grew from a college project, Rozgaarsetu. It uses Next.js App Router, React, TypeScript, Firebase Authentication, Firestore, Firebase Cloud Messaging, Cloudinary, and Razorpay.
 
-<br/>
+## Run locally
 
-[![Next.js](https://img.shields.io/badge/Next.js-15.5-000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-235a97?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org/)
-[![Firebase](https://img.shields.io/badge/Firebase-11-dd2c00?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
-[![Firestore](https://img.shields.io/badge/Firestore-NoSQL-dd2c00?style=for-the-badge&logo=firebase&logoColor=white)](https://cloud.google.com/firestore)
-
-<br/>
-
-**[Features](#features)** · **[Architecture](#architecture)** · **[Quick Start](#quick-start)** · **[API Docs](#api-reference)** · **[Development](#development-roadmap)** · **[Contributing](#contributing)**
-
-</div>
-
-<br/>
-
----
-
-<br/>
-
-## Overview
-
-NearServe is a production-ready platform that connects customers with local service providers in real-time. Designed for the Indian market, it enables quick hiring of skilled workers — plumbers, electricians, carpenters, painters, and more.
-
-<table>
-<tr>
-<td width="60%">
-
-**Key Highlights**
-
-- Real-time job matching with geolocation
-- Secure payments via Razorpay
-- Push notifications for instant alerts
-- AI-powered chatbot for user assistance
-- Professional worker portfolios with reviews
-
-</td>
-<td width="40%">
-
-**Project Origin**
-
-This project is a complete rewrite of *Rozgaarsetu*, originally developed as a college mini project. Rebuilt from the ground up with modern technologies and production-grade architecture.
-
-</td>
-</tr>
-</table>
-
-<br/>
-
----
-
-<br/>
-
-## Features
-
-<table>
-<thead>
-<tr>
-<th width="33%">For Customers</th>
-<th width="33%">For Workers</th>
-<th width="33%">Platform</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-
-- Search workers by skill
-- Location-based discovery
-- Easy booking system
-- Secure online payments
-- Rating & review system
-- Real-time notifications
-
-</td>
-<td>
-
-- Professional profile
-- Portfolio showcase
-- Job management
-- Earnings dashboard
-- Instant job alerts
-- Performance analytics
-
-</td>
-<td>
-
-- Multi-provider auth
-- Dark & light themes
-- Mobile-first design
-- AI chatbot assistant
-- Real-time sync
-- Analytics dashboard
-
-</td>
-</tr>
-</tbody>
-</table>
-
-<br/>
-
----
-
-<br/>
-
-## Tech Stack
-
-<table>
-<tr>
-<td><strong>Category</strong></td>
-<td><strong>Technologies</strong></td>
-</tr>
-<tr>
-<td>Frontend</td>
-<td>
-
-`Next.js 15` `React 19` `TypeScript` `Tailwind CSS 4` `Framer Motion`
-
-</td>
-</tr>
-<tr>
-<td>Backend</td>
-<td>
-
-`Next.js API Routes` `Firebase Firestore`
-
-</td>
-</tr>
-<tr>
-<td>Authentication</td>
-<td>
-
-`Firebase-auth`
-
-</td>
-</tr>
-<tr>
-<td>Real-time</td>
-<td>
-
-`Firebase Firestore` — Live data sync  
-`Firebase Cloud Messaging` — Push notifications
-
-</td>
-</tr>
-<tr>
-<td>Payments</td>
-<td>
-
-`Razorpay` — UPI, Cards, NetBanking, Wallets
-
-</td>
-</tr>
-<tr>
-<td>Storage</td>
-<td>
-
-`Cloudinary` — Image optimization & CDN
-
-</td>
-</tr>
-<tr>
-<td>AI</td>
-<td>
-
-`Google Gemini` — Conversational chatbot
-
-</td>
-</tr>
-</table>
-
-<br/>
-
----
-
-<br/>
-
-## Architecture
-
-```
-                                 ┌──────────────────────────────────┐
-                                 │           CLIENT LAYER           │
-                                 │    Next.js 15  ·  React 19       │
-                                 │    Tailwind CSS  ·  PWA          │
-                                 └────────────────┬─────────────────┘
-                                                  │
-                                                  ▼
-                                 ┌──────────────────────────────────┐
-                                 │         AUTHENTICATION           │
-                                 │          Firebase-auth           │
-                                 │    OAuth  ·  Email  ·  Phone     │
-                                 └────────────────┬─────────────────┘
-                                                  │
-                    ┌─────────────────────────────┼─────────────────────────────┐
-                    │                             │                             │
-                    ▼                             ▼                             ▼
-     ┌──────────────────────────┐  ┌──────────────────────────┐  ┌──────────────────────────┐
-     │       API LAYER          │  │      FIREBASE            │  │      EXTERNAL            │
-     │                          │  │                          │  │                          │
-     │  Jobs API                │  │  Firestore (Real-time)   │  │  Razorpay (Payments)     │
-     │  Workers API             │  │  FCM (Push)              │  │  Cloudinary (Images)     │
-     │  Customers API           │  │  Authentication          │  │  Google Gemini (AI)      │
-     │  Notifications API       │  │                          │  │  Google Maps API         │
-     └──────────────────────────┘  └──────────────────────────┘  └──────────────────────────┘
-```
-
-<br/>
-
----
-
-<br/>
-
-## Quick Start
-
-### Prerequisites
-
-| Requirement | Version |
-|:------------|:--------|
-| Node.js | 18.x or higher |
-| npm / pnpm | Latest |
-
-You will also need accounts for: **Firebase-auth**, **Firebase**, and optionally **Razorpay**, **Cloudinary**.
-
-<br/>
-
-### Installation
+Use Node.js 22.18 or newer. The `.nvmrc` selects Node.js 22.
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/nearserve.git
+git clone https://github.com/Pranit-DC/nearserve.git
 cd nearserve
-
-# Install dependencies
-npm install
-
-# Set up environment variables
+npm ci
 cp .env.example .env.local
-
-# Start development server
+# Fill in .env.local using your service dashboards.
+npm run check-config
 npm run dev
 ```
 
-The application will be available at `http://localhost:3000`
+Open [localhost:3000](http://localhost:3000). Configuration is required before the app can build or authenticate. The configuration check prints missing variable names without printing their values; it does not verify connectivity.
 
-<br/>
+## Service setup
 
-### Environment Configuration
+| Service | Configuration | What to verify |
+| --- | --- | --- |
+| Firebase Authentication | `NEXT_PUBLIC_FIREBASE_*` | Enable the sign-in providers you use and authorize localhost and the deployed domain. |
+| Firebase Admin | `FIREBASE_SERVICE_ACCOUNT`, or `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` | Use credentials for the same project as the browser app. Keep these server-only. |
+| Firestore | Firebase project, rules, indexes | Deploy the repository rules and indexes after testing them against your data. |
+| Google Geocoding | `GOOGLE_MAPS_API_KEY` | Enable the Geocoding API, configure billing, and restrict the server key to that API. |
+| Cloudinary | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Verify an authenticated image upload. |
+| Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Use Razorpay test credentials for checkout testing. |
+| Web push | `NEXT_PUBLIC_FIREBASE_VAPID_KEY`, `NEXT_PUBLIC_APP_URL` | Use your project's Web Push certificate and an HTTPS deployed origin. |
+| Existing chat assistant | `GOOGLE_API_KEY` | Optional; verify the configured model in your provider account. |
+| Analytics | `NEXT_PUBLIC_GA_ID` | Optional. |
 
-Copy `.env.example` to `.env.local` and configure the following:
+See [.env.example](.env.example) for exact variable names. Local and hosting environment variables must be configured separately. Never commit `.env.local` or service-account keys.
 
-```ini
-# Firebase Configuration
-NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_auth_domain
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+### Location troubleshooting
 
-# Firebase Admin (Server-side)
-FIREBASE_CLIENT_EMAIL=your_admin_email
-FIREBASE_PRIVATE_KEY=your_private_key
+“Use my location” first asks the browser for coordinates, then calls the server to look up an address. It requires HTTPS (or localhost), device location support, browser permission, and a working Google Geocoding key. `GOOGLE_MAPS_API_KEY` is a server variable; a public Maps key alone does not configure this lookup. Manual address entry remains available when location or address lookup fails.
 
-# Payment Gateway (Razorpay)
-NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_...
-RAZORPAY_KEY_SECRET=your_secret
+### Payment testing
 
-# Storage (Cloudinary)
-NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_secret
+Razorpay test keys use the normal signed checkout flow. Simulated payments require `RAZORPAY_TEST_MODE=true` and development mode (`npm run dev`); production always requires real configured credentials and valid signatures. Missing credentials never approve a payment.
 
-# AI Assistant (Google Gemini)
-GOOGLE_API_KEY=your_api_key
+### Notifications and administrative access
 
-# Maps & Geolocation
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=your_maps_key
+Job notifications are sent by the authenticated job and review endpoints. Device registration uses `/api/fcm/subscribe` and can only update the signed-in user's token. Raw send, broadcast, and live-content management endpoints require a Firebase custom claim `admin: true`, assigned through a trusted Admin SDK environment. A profile's role field does not grant this privilege. Old unauthenticated administrative requests will return 401/403.
+
+The messaging service worker loads the deployment's public Firebase configuration from `/api/firebase-config`. Device tokens are stored server-side; anonymous token collection access is disabled.
+
+## Development checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm audit --omit=dev
 ```
 
-See [.env.example](.env.example) for the complete list.
+Tests use Node's built-in test runner and SDK doubles. They cover geocoding responses, payment verification, notification ownership, administrative authorization, and booking schedules. They do not prove external service availability. The build requires configured Firebase credentials and access to download Google fonts.
 
-<br/>
+The optional Firebase Functions project is separate:
 
----
-
-<br/>
-
-## Project Structure
-
-```
-nearserve/
-│
-├── app/                          # Next.js App Router
-│   ├── (auth)/                   # Authentication pages
-│   │   ├── sign-in/
-│   │   └── sign-up/
-│   ├── (main)/                   # Application routes
-│   │   ├── customer/             # Customer dashboard & pages
-│   │   ├── worker/               # Worker dashboard & pages
-│   │   ├── onboarding/           # User onboarding flow
-│   │   └── workers/              # Public worker profiles
-│   └── api/                      # REST API endpoints
-│       ├── auth/
-│       ├── customer/
-│       ├── worker/
-│       ├── jobs/
-│       └── notifications/
-│
-├── components/                   # React components
-│   ├── ui/                       # Base UI components
-│   ├── customer/                 # Customer-specific
-│   └── worker/                   # Worker-specific
-│
-├── lib/                          # Utilities & services
-
-│   ├── firebase-admin.ts         # Firebase Admin SDK
-│   ├── firebase-client.ts        # Firebase Client SDK
-│   └── razorpay-service.ts       # Payment service
-│
-├── hooks/                        # Custom React hooks
-├── contexts/                     # React context providers
-├── types/                        # TypeScript definitions
-│
-
+```bash
+npm --prefix functions ci
+npm --prefix functions run build
 ```
 
-<br/>
+It targets Node.js 22, a [supported Firebase runtime](https://firebase.google.com/docs/functions/manage-functions#set_nodejs_version). Its HTTP notification functions require an administrator ID token. Deploying Functions requires the appropriate Firebase project plan; the Next.js job notification flow does not require those Functions.
 
----
+## Structure
 
-<br/>
+```text
+app/                 Pages, API routes, and onboarding server actions
+components/          Shared UI and marketplace components
+contexts/            Firebase authentication context
+hooks/               Location, profile, and real-time subscription hooks
+lib/                 Data types and service helpers
+functions/           Optional Firebase Cloud Functions
+scripts/             Configuration and setup utilities
+tests/               Regression tests
+firestore.rules      Client database access policy
+firestore.indexes.json
+```
 
-## API Reference
+Main API groups are `/api/auth`, `/api/user`, `/api/customer`, `/api/worker`, `/api/workers`, `/api/jobs`, `/api/reviews`, `/api/upload`, and `/api/notifications`. The `/api/user/subscription` and `/api/user/usage-stats` endpoints deliberately return 404 because those features are disabled.
 
-### Authentication
-
-| Endpoint | Method | Description |
-|:---------|:------:|:------------|
-| `/api/auth/session` | `GET` | Retrieve current session |
-| `/api/auth/callback` | `GET` | OAuth callback handler |
-| `/api/auth-check` | `GET` | Verify authentication status |
-
-### Jobs
-
-| Endpoint | Method | Description |
-|:---------|:------:|:------------|
-| `/api/jobs` | `GET` | List all jobs with filters |
-| `/api/jobs` | `POST` | Create a new job |
-| `/api/jobs/[id]` | `GET` | Get job by ID |
-| `/api/jobs/[id]` | `PATCH` | Update job status |
-
-### Workers
-
-| Endpoint | Method | Description |
-|:---------|:------:|:------------|
-| `/api/workers` | `GET` | Search workers |
-| `/api/worker/profile` | `GET` | Get worker profile |
-| `/api/worker/profile` | `PUT` | Update worker profile |
-| `/api/worker/jobs` | `GET` | Get assigned jobs |
-| `/api/worker/earnings` | `GET` | Get earnings summary |
-
-### Customers
-
-| Endpoint | Method | Description |
-|:---------|:------:|:------------|
-| `/api/customer/profile` | `GET` | Get customer profile |
-| `/api/customer/profile` | `PUT` | Update customer profile |
-| `/api/customer/jobs` | `GET` | Get customer bookings |
-| `/api/customer/dashboard-stats` | `GET` | Dashboard statistics |
-
-### Notifications
-
-| Endpoint | Method | Description |
-|:---------|:------:|:------------|
-| `/api/fcm/subscribe` | `POST` | Subscribe to push notifications |
-| `/api/notifications/send` | `POST` | Send notification |
-| `/api/notifications/mark-read` | `POST` | Mark as read |
-
-<br/>
-
----
-
-<br/>
-
-## Available Scripts
-
-| Command | Description |
-|:--------|:------------|
-| `npm run dev` | Start development server with Turbopack |
-| `npm run build` | Create production build |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
-
-
-<br/>
-
----
-
-<br/>
-
-## Development Roadmap
-
-| Phase | What We Built | Key Achievement |
-|-------|---------------|-----------------|
-| Phase 1: Foundation (e2596b0-5f273b3) | Landing page, UI components, animations, theme switching | Core design system |
-| Phase 2: Core Features (efbab7a-dbb4d26) | Maps API, Chatbot, Profiles, Jobs, Onboarding, Pricing | Feature-complete marketplace |
-| Phase 3: Real-time Shift (b5ad8b2-b4000d7) | Firestore, FCM notifications, Firebase Auth, i18n | PostgreSQL → Firestore migration |
-| Phase 4: Production Polish (0bcc2e5-f7b39ca) | Mobile optimization, Analytics, Code cleanup | Production-ready deployment |
-
-### Strategic Architectural Decisions
-
-- **Phase 3**: Migrated from PostgreSQL to Firebase Firestore for real-time data synchronization and scalability
-- **Phase 3**: Switched authentication from Clerk to Firebase-auth for unified backend integration
-- **Phase 4**: Removed unused dependencies and optimized codebase for production deployment
-
-**Current Status**: All development phases completed and deployed on Vercel
-
-<br/>
-
----
-
-<br/>
-
-## Contributing
-
-Contributions are welcome. Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Make your changes and commit: `git commit -m 'Add your feature'`
-4. Push to your fork: `git push origin feature/your-feature`
-5. Submit a Pull Request
-
-Please ensure your code follows the existing style and passes linting.
-
-<br/>
-
----
-
-<br/>
+See [service audit](docs/service-audit.md) for verification results and the remaining deployment checks. Do not interpret a successful build as proof that payment, messaging, or other external services work.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
-<br/>
-
----
-
-<br/>
-
-<div align="center">
-
-**NearServe** — Built for the Indian blue-collar workforce
-
-<br/>
-
-[Report Bug](https://github.com/yourusername/nearserve/issues) · [Request Feature](https://github.com/yourusername/nearserve/issues)
-
-</div>
+[MIT](LICENSE)
