@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -44,7 +44,7 @@ export default function CustomerDetailsPage() {
     },
   });
 
-  const { getCurrentPosition, status: geoStatus, place } = useLocation();
+  const { getCurrentPosition, status: geoStatus, place, error: geoError } = useLocation();
 
   const onSubmit = async (data: CustomerFormData) => {
     setIsLoading(true);
@@ -61,6 +61,7 @@ export default function CustomerDetailsPage() {
   // When geocode or browser location is available, set latitude/longitude into form data
   // Note: CustomerFormData already allows latitude/longitude (schema updated)
   const applyGeocode = (res: {
+    displayName?: string;
     address?: {
       city?: string;
       state?: string;
@@ -73,23 +74,25 @@ export default function CustomerDetailsPage() {
     };
   }) => {
     const addr = res?.address || {};
+    setValue("address", res.displayName || formatDisplayAddress(addr) || "", { shouldValidate: true });
     if (addr.city) setValue("city", addr.city);
     if (addr.state) setValue("state", addr.state);
     if (addr.country) setValue("country", addr.country);
     if (addr.postalCode) setValue("postalCode", addr.postalCode);
-    if (res?.coords?.lat) setValue("latitude", res.coords.lat);
-    if (res?.coords?.lng) setValue("longitude", res.coords.lng);
+    if (typeof res?.coords?.lat === "number") setValue("latitude", res.coords.lat);
+    if (typeof res?.coords?.lng === "number") setValue("longitude", res.coords.lng);
   };
 
-  if (typeof window !== "undefined" && place && geoStatus === "success") {
-    if (!watch("address")) {
-      setValue(
-        "address",
-        formatDisplayAddress(place.address) || place.displayName || ""
-      );
-      applyGeocode(place);
+  useEffect(() => {
+    if (!place || geoStatus !== "success") return;
+    const address = place.address;
+    setValue("address", place.displayName || formatDisplayAddress(address) || "", { shouldValidate: true });
+    for (const field of ["city", "state", "country", "postalCode"] as const) {
+      setValue(field, address?.[field] || "", { shouldValidate: true });
     }
-  }
+    setValue("latitude", place.coords.lat);
+    setValue("longitude", place.coords.lng);
+  }, [place, geoStatus, setValue]);
 
   return (
     <div>
@@ -180,11 +183,15 @@ export default function CustomerDetailsPage() {
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                         Full Address
                       </label>
-                      <div className="flex gap-3">
+                      <div className="flex flex-col gap-3 sm:flex-row">
                         <div className="flex-1">
                           <OpenStreetMapInput
                             value={watch("address")}
-                            onChange={(v) => setValue("address", v)}
+                            onChange={(v) => {
+                              setValue("address", v, { shouldValidate: true });
+                              setValue("latitude", undefined);
+                              setValue("longitude", undefined);
+                            }}
                             onSelect={applyGeocode}
                             placeholder="Search your address"
                             inputClassName="h-11 md:h-12 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 focus:border-blue-500 dark:focus:border-blue-500 transition-all"
@@ -208,6 +215,7 @@ export default function CustomerDetailsPage() {
                           <span className="sm:hidden">Location</span>
                         </Button>
                       </div>
+                      {geoError && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{geoError}</p>}
                       {errors.address && (
                         <p className="text-red-500 text-sm mt-2">
                           {errors.address.message}

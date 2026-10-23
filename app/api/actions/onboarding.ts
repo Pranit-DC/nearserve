@@ -35,6 +35,19 @@ export type CustomerFormData = {
   postalCode: string;
 };
 
+function parseCoordinates(formData: FormData) {
+  const lat = formData.get("latitude");
+  const lng = formData.get("longitude");
+  if (lat == null || lng == null || lat === "" || lng === "") return {};
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+  if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+      !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
+    throw new Error("Invalid location coordinates");
+  }
+  return { latitude, longitude };
+}
+
 export async function setUserRole(
   formData: FormData
 ): Promise<{ success: boolean; redirect?: string; error?: string }> {
@@ -103,6 +116,7 @@ export async function setUserRole(
         state,
         country,
         postalCode,
+        ...parseCoordinates(formData),
         updatedAt: FieldValue.serverTimestamp() as any,
       };
 
@@ -237,12 +251,6 @@ export async function setUserRole(
         };
       }
 
-      // Parse optional latitude/longitude from the form (strings -> numbers)
-      const latRaw = formData.get("latitude")?.toString();
-      const lngRaw = formData.get("longitude")?.toString();
-      const latitude = latRaw ? parseFloat(latRaw) : undefined;
-      const longitude = lngRaw ? parseFloat(lngRaw) : undefined;
-
       // Build profile payload and include lat/lng when present
       const profileData: Partial<WorkerProfile> = {
         userId,
@@ -261,12 +269,7 @@ export async function setUserRole(
         country,
         postalCode,
         availableAreas,
-        ...(typeof latitude === "number" && !Number.isNaN(latitude)
-          ? { latitude }
-          : {}),
-        ...(typeof longitude === "number" && !Number.isNaN(longitude)
-          ? { longitude }
-          : {}),
+        ...parseCoordinates(formData),
         updatedAt: FieldValue.serverTimestamp() as any,
       };
 

@@ -1,29 +1,23 @@
 import { NextResponse } from "next/server";
-import { reverseGeocodeFreeOSM } from "@/lib/geocoding";
+import { reverseGeocodeAddress } from "@/lib/geocoding";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const lat = parseFloat(searchParams.get("lat") || "");
-  const lng = parseFloat(searchParams.get("lng") || "");
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+  const lat = Number(searchParams.get("lat") || NaN);
+  const lng = Number(searchParams.get("lng") || NaN);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
     console.error("[API /reverse-geocode] Invalid coordinates:", { lat, lng });
     return NextResponse.json({ error: "lat/lng required" }, { status: 400 });
   }
   try {
-    console.log("[API /reverse-geocode] Coordinates:", lat, lng);
-    const result = await reverseGeocodeFreeOSM(lat, lng);
-    if (result) {
-      console.log("[API /reverse-geocode] Success:", result.displayName);
-    } else {
-      console.log("[API /reverse-geocode] No results found");
-    }
+    const result = await reverseGeocodeAddress(lat, lng);
     return NextResponse.json({ result });
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : "reverse geocode failed";
     console.error("[API /reverse-geocode] Error:", errorMessage);
     return NextResponse.json(
-      { error: errorMessage },
-      { status: 500 }
+      { error: "Address lookup is unavailable. You can enter your address manually." },
+      { status: 503 }
     );
   }
 }

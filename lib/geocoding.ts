@@ -1,4 +1,4 @@
-import { GeocodeResult } from "./location";
+import type { GeocodeResult } from "./location";
 
 // Google Maps Geocoding API client with in-memory caching
 
@@ -39,7 +39,7 @@ function setCache<T>(map: Map<string, CacheEntry<T>>, key: string, v: T) {
   map.set(key, { t: Date.now(), v });
 }
 
-export async function geocodeFreeOSM(
+export async function geocodeAddress(
   query: string,
   signal?: AbortSignal
 ): Promise<GeocodeResult[]> {
@@ -53,11 +53,9 @@ export async function geocodeFreeOSM(
   const q = query.trim();
   const cached = getCache(SEARCH_CACHE, q);
   if (cached) {
-    console.log("Returning cached geocode results for:", q);
     return cached;
   }
 
-  console.log("Geocoding query:", q);
   const url = new URL(GEOCODING_BASE);
   url.searchParams.set("address", query);
   url.searchParams.set("key", GOOGLE_MAPS_API_KEY);
@@ -66,7 +64,7 @@ export async function geocodeFreeOSM(
     const res = await fetch(url.toString(), {
       method: "GET",
       headers: { Accept: "application/json" },
-      signal,
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
     });
 
     if (!res.ok) {
@@ -75,7 +73,6 @@ export async function geocodeFreeOSM(
     }
 
     const data = (await res.json()) as GoogleGeocodingResponse;
-    console.log("Google Maps API response status:", data.status);
     
     if (data.status === "REQUEST_DENIED") {
       console.error("Google Maps API request denied. Check your API key and enabled APIs.");
@@ -93,7 +90,6 @@ export async function geocodeFreeOSM(
     }
 
     const results = (data.results || []).slice(0, 5).map(toGeocodeResultFromGoogle);
-    console.log(`Found ${results.length} geocode results`);
     setCache(SEARCH_CACHE, q, results);
     return results;
   } catch (error) {
@@ -105,7 +101,7 @@ export async function geocodeFreeOSM(
   }
 }
 
-export async function reverseGeocodeFreeOSM(
+export async function reverseGeocodeAddress(
   lat: number,
   lon: number,
   signal?: AbortSignal
@@ -118,11 +114,9 @@ export async function reverseGeocodeFreeOSM(
   const key = `${lat.toFixed(6)},${lon.toFixed(6)}`;
   const cached = getCache(REVERSE_CACHE, key);
   if (cached) {
-    console.log("Returning cached reverse geocode for:", key);
     return cached;
   }
 
-  console.log("Reverse geocoding:", lat, lon);
   const url = new URL(GEOCODING_BASE);
   url.searchParams.set("latlng", `${lat},${lon}`);
   url.searchParams.set("key", GOOGLE_MAPS_API_KEY);
@@ -131,29 +125,30 @@ export async function reverseGeocodeFreeOSM(
     const res = await fetch(url.toString(), {
       method: "GET",
       headers: { Accept: "application/json" },
-      signal,
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
     });
 
     if (!res.ok) {
       console.error(`Reverse geocode HTTP error: ${res.status}`);
-      return null;
+      throw new Error("Address lookup is temporarily unavailable");
     }
 
     const data = (await res.json()) as GoogleGeocodingResponse;
-    console.log("Reverse geocode status:", data.status);
     
-    if (data.status !== "OK" || !data.results || data.results.length === 0) {
+    if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
+      throw new Error("Address lookup is unavailable. Check the Geocoding API configuration.");
+    }
+    if (!data.results || data.results.length === 0) {
       console.warn("No reverse geocode results found");
       return null;
     }
 
     const result = toGeocodeResultFromGoogle(data.results[0]);
-    console.log("Reverse geocode result:", result.displayName);
     setCache(REVERSE_CACHE, key, result);
     return result;
   } catch (error) {
     console.error("Reverse geocoding error:", error);
-    return null;
+    throw new Error("Address lookup is temporarily unavailable");
   }
 }
 

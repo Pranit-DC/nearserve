@@ -20,34 +20,44 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
   const [loading, setLoading] = React.useState(false)
   const [open, setOpen] = React.useState(false)
   const [activeIndex, setActiveIndex] = React.useState<number>(-1)
+  const optionsId = React.useId()
+  const selectedRef = React.useRef(value ?? "")
+  const [error, setError] = React.useState<string | null>(null)
   const abortRef = React.useRef<AbortController | null>(null)
 
   React.useEffect(() => setQuery(value ?? ""), [value])
 
   React.useEffect(() => {
-    if (!query || query.length < 3) {
+    abortRef.current?.abort()
+    setActiveIndex(-1)
+    setError(null)
+    setLoading(false)
+    if (!query || query.length < 3 || query === selectedRef.current) {
       setResults([])
       setOpen(false)
       return
     }
+    const ac = new AbortController()
+    abortRef.current = ac
     const t = setTimeout(async () => {
       try {
         setLoading(true)
-        abortRef.current?.abort()
-        const ac = new AbortController()
-        abortRef.current = ac
         const res = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`, { signal: ac.signal })
         if (!res.ok) throw new Error("geocode failed")
         const data = await res.json()
+        if (ac.signal.aborted) return
         setResults(data.results ?? [])
         setOpen(true)
       } catch (e) {
-        // swallow
+        if (ac.signal.aborted) return
+        setResults([])
+        setError("Address search is unavailable. You can enter your address manually.")
+        setOpen(true)
       } finally {
-        setLoading(false)
+        if (!ac.signal.aborted) setLoading(false)
       }
     }, 300)
-    return () => clearTimeout(t)
+    return () => { clearTimeout(t); ac.abort() }
   }, [query])
 
   return (
@@ -55,6 +65,7 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
       <Input
         value={query}
         onChange={(e) => {
+          selectedRef.current = ""
           setQuery(e.target.value)
           onChange?.(e.target.value)
         }}
@@ -65,7 +76,9 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
         role="combobox"
         aria-expanded={open}
         aria-autocomplete="list"
-        aria-controls="osm-options"
+        aria-label="Search address"
+        aria-controls={optionsId}
+        aria-activedescendant={open && activeIndex >= 0 ? `${optionsId}-${activeIndex}` : undefined}
         onKeyDown={(e) => {
           if (!open) return
           if (e.key === "ArrowDown") {
@@ -78,6 +91,7 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
             e.preventDefault()
             const sel = results[activeIndex]
             if (sel) {
+              selectedRef.current = sel.displayName
               onSelect?.(sel)
               setQuery(sel.displayName)
               setOpen(false)
@@ -89,16 +103,18 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
       />
       {open && (
         <div className="absolute z-20 mt-2 w-full rounded-md border bg-popover text-popover-foreground shadow-sm">
-          <ul id="osm-options" role="listbox" className="max-h-64 overflow-auto p-2">
+          <ul id={optionsId} role="listbox" className="max-h-64 overflow-auto p-2">
             {loading && (
               <li className="px-2 py-1.5 text-sm text-muted-foreground">Searching…</li>
             )}
-            {!loading && results.length === 0 && (
+            {error && <li role="status" className="px-2 py-1.5 text-sm text-muted-foreground">{error}</li>}
+            {!error && !loading && results.length === 0 && (
               <li className="px-2 py-1.5 text-sm text-muted-foreground">No results</li>
             )}
             {results.map((r, idx) => (
               <li
                 key={`${r.coords.lat},${r.coords.lng}-${r.displayName}`}
+                id={`${optionsId}-${idx}`}
                 role="option"
                 aria-selected={idx === activeIndex}
                 className={cn(
@@ -107,6 +123,7 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
                 )}
                 onMouseDown={(e) => {
                   e.preventDefault()
+                  selectedRef.current = r.displayName
                   onSelect?.(r)
                   setQuery(r.displayName)
                   setOpen(false)

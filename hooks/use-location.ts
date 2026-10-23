@@ -1,7 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-// Reverse geocoding via internal API to keep provider calls server-side.
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { Coordinates, GeocodeResult } from "@/lib/location"
 
 type Status = "idle" | "locating" | "success" | "error"
@@ -14,48 +13,55 @@ export function useLocation() {
   const abortRef = useRef<AbortController | null>(null)
 
   const getCurrentPosition = useCallback(() => {
-    if (typeof window === "undefined" || !("geolocation" in navigator)) {
-      setError("Geolocation not supported")
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setError(null)
+    setPlace(null)
+    setCoords(null)
+    if (!window.isSecureContext || !("geolocation" in navigator)) {
+      setError("Location requires HTTPS and a browser with location support. You can enter your address manually.")
       setStatus("error")
       return
     }
     setStatus("locating")
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const c = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-        setCoords(c)
-        setStatus("success")
-        // reverse geocode (best-effort)
+      async (position) => {
+        if (controller.signal.aborted) return
+        const coordinates = { lat: position.coords.latitude, lng: position.coords.longitude }
+        setCoords(coordinates)
         try {
-          abortRef.current?.abort()
-          const ac = new AbortController()
-          abortRef.current = ac
-          const res = await fetch(`/api/reverse-geocode?lat=${c.lat}&lng=${c.lng}`, { signal: ac.signal })
-          if (res.ok) {
-            const data = await res.json()
-            if (data?.result) setPlace(data.result)
+          const response = await fetch(`/api/reverse-geocode?lat=${coordinates.lat}&lng=${coordinates.lng}`, {
+            signal: controller.signal,
+          })
+          const data = await response.json()
+          if (!response.ok || !data.result) {
+            throw new Error("We found your location but couldn't look up the address. Please enter it manually or try again.")
           }
-        } catch (e) {
-          // ignore reverse geocode error
+          if (controller.signal.aborted) return
+          setPlace(data.result)
+          setStatus("success")
+        } catch (error) {
+          if (controller.signal.aborted) return
+          setError(error instanceof Error ? error.message : "Address lookup failed. Please enter your address manually.")
+          setStatus("error")
         }
       },
-      (err) => {
-        setError(err.message)
+      (error) => {
+        if (controller.signal.aborted) return
+        const messages: Record<number, string> = {
+          1: "Location permission is blocked. Allow location in your browser settings, or enter your address manually.",
+          2: "Your location is unavailable. Check your device location settings, or enter your address manually.",
+          3: "Finding your location took too long. Try again, or enter your address manually.",
+        }
+        setError(messages[error.code] ?? "Unable to find your location. Please enter your address manually.")
         setStatus("error")
       },
-      { enableHighAccuracy: true, maximumAge: 30_000, timeout: 15_000 }
+      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 15_000 }
     )
   }, [])
 
-  useEffect(() => {
-    return () => abortRef.current?.abort()
-  }, [])
+  useEffect(() => () => abortRef.current?.abort(), [])
 
-  return {
-    status,
-    coords,
-    place,
-    error,
-    getCurrentPosition,
-  }
+  return { status, coords, place, error, getCurrentPosition }
 }

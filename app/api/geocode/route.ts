@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { geocodeFreeOSM } from "@/lib/geocoding";
+import { geocodeAddress } from "@/lib/geocoding";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -7,17 +7,16 @@ export async function GET(req: Request) {
   if (!q.trim()) {
     return NextResponse.json({ results: [] });
   }
+  if (q.length > 300) return NextResponse.json({ error: "Address is too long", results: [] }, { status: 400 });
   try {
-    console.log("[API /geocode] Query:", q);
-    const results = await geocodeFreeOSM(q);
-    console.log("[API /geocode] Success, found", results.length, "results");
+    const results = await geocodeAddress(q);
     return NextResponse.json({ results });
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : "geocode failed";
     console.error("[API /geocode] Error:", errorMessage);
     return NextResponse.json(
-      { error: errorMessage, results: [] },
-      { status: 500 }
+      { error: "Address search is unavailable. You can enter your address manually.", results: [] },
+      { status: 503 }
     );
   }
 }

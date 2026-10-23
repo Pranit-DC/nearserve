@@ -179,8 +179,12 @@ export default function WorkerDetailsPage() {
     },
   });
 
+  useEffect(() => {
+    register("address", { required: "Address is required", minLength: { value: 3, message: "Enter a complete address" } });
+  }, [register]);
+
   // Geolocation hook for autofill
-  const { getCurrentPosition, status: geoStatus, place } = useLocation();
+  const { getCurrentPosition, status: geoStatus, place, error: geoError } = useLocation();
 
   // Apply geocode result to form fields
   const applyGeocode = (res: {
@@ -197,26 +201,25 @@ export default function WorkerDetailsPage() {
     displayName?: string;
   }) => {
     const addr = res?.address || {};
-    setValue("address", formatDisplayAddress(addr) || res?.displayName || "");
+    setValue("address", res?.displayName || formatDisplayAddress(addr) || "");
     if (addr.city) setValue("city", addr.city);
     if (addr.state) setValue("state", addr.state);
     if (addr.country) setValue("country", addr.country);
     if (addr.postalCode) setValue("postalCode", addr.postalCode);
-    if (res?.coords?.lat) setValue("latitude", res.coords.lat);
-    if (res?.coords?.lng) setValue("longitude", res.coords.lng);
+    if (typeof res?.coords?.lat === "number") setValue("latitude", res.coords.lat);
+    if (typeof res?.coords?.lng === "number") setValue("longitude", res.coords.lng);
   };
 
-  // When user clicks "Use my location", hook updates `place`; reflect into form
-  if (typeof window !== "undefined" && place && geoStatus === "success") {
-    // best-effort: only set if address field is empty to avoid clobbering typed input
-    if (!watch("address")) {
-      applyGeocode(place);
-      if (place?.coords) {
-        setValue("latitude", place.coords.lat);
-        setValue("longitude", place.coords.lng);
-      }
+  useEffect(() => {
+    if (!place || geoStatus !== "success") return;
+    const address = place.address;
+    setValue("address", place.displayName || formatDisplayAddress(address) || "", { shouldValidate: true });
+    for (const field of ["city", "state", "country", "postalCode"] as const) {
+      setValue(field, address?.[field] || "", { shouldValidate: true });
     }
-  }
+    setValue("latitude", place.coords.lat);
+    setValue("longitude", place.coords.lng);
+  }, [place, geoStatus, setValue]);
 
   const currentStepData = steps.find((step) => step.id === currentStep);
 
@@ -842,7 +845,7 @@ export default function WorkerDetailsPage() {
                             ))}
                           </div>
 
-                          <div className="flex gap-2">
+                          <div className="flex flex-col gap-2 sm:flex-row">
                             <Input
                               placeholder="Add custom skill"
                               value={customSkill}
@@ -1095,11 +1098,15 @@ export default function WorkerDetailsPage() {
                             <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                               Full Address
                             </label>
-                            <div className="flex gap-2">
+                            <div className="flex flex-col gap-2 sm:flex-row">
                               <div className="flex-1">
                                 <OpenStreetMapInput
                                   value={watch("address")}
-                                  onChange={(v) => setValue("address", v)}
+                                  onChange={(v) => {
+                                    setValue("address", v, { shouldValidate: true });
+                                    setValue("latitude", undefined);
+                                    setValue("longitude", undefined);
+                                  }}
                                   onSelect={applyGeocode}
                                   placeholder="Street address, building name, etc."
                                   inputClassName="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
@@ -1123,6 +1130,7 @@ export default function WorkerDetailsPage() {
                                 <span className="md:hidden">Use location</span>
                               </Button>
                             </div>
+                            {geoError && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{geoError}</p>}
                             {errors.address && (
                               <p className="text-red-500 text-xs md:text-sm mt-1">
                                 {errors.address.message}
