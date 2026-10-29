@@ -80,7 +80,7 @@ export default function Home() {
                 </h1>
               </>
             }
-            videoSrc="/premium_Hero_section.mp4"
+            videoSrc="/Recording_10_25_2026_4_55_27_PM_Nearserve.mp4"
             poster="/customer_search_dark.png"
             showOnline={true}
             autoplay={true}
