@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FileDropzone } from "@/components/ui/file-dropzone";
 import StaggeredDropDown from "@/components/ui/staggered-dropdown";
-import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
   FiUser,
@@ -35,7 +34,6 @@ import {
 } from "react-icons/fi";
 import { FaRupeeSign } from "react-icons/fa";
 import { getCurrentUser } from "@/app/api/actions/onboarding";
-import ClickSpark from "@/components/ClickSpark";
 
 // Qualification options from onboarding
 const qualificationOptions = [
@@ -566,20 +564,20 @@ export default function WorkerProfilePage() {
   const SkeletonCard = () => (
     <Card className="p-6 animate-pulse">
       <div className="space-y-4">
-        <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
-        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full"></div>
-        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+        <div className="h-6 bg-muted rounded w-32"></div>
+        <div className="h-4 bg-muted rounded w-full"></div>
+        <div className="h-4 bg-muted rounded w-3/4"></div>
       </div>
     </Card>
   );
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-white dark:bg-[#212121]">
+      <div className="min-h-screen bg-card">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           <div className="mb-8">
-            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-2 animate-pulse"></div>
-            <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-64 animate-pulse"></div>
+            <div className="h-10 bg-muted rounded w-48 mb-2 animate-pulse"></div>
+            <div className="h-5 bg-muted rounded w-64 animate-pulse"></div>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-1">
@@ -591,73 +589,71 @@ export default function WorkerProfilePage() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!data || !data.workerProfile) {
     return (
-      <main className="min-h-screen bg-white dark:bg-[#212121]">
+      <div className="min-h-screen bg-card">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center py-16">
             <FiAlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h2 className="text-2xl font-semibold text-foreground mb-2">
               Profile Not Found
             </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <p className="text-muted-foreground mb-6">
               Please complete your onboarding to view your profile.
             </p>
             <Button
               onClick={() => router.push("/onboarding")}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Complete Onboarding
             </Button>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   const profile = data.workerProfile;
 
   return (
-    <main className="min-h-screen bg-white dark:bg-[#212121]">
+    <div className="min-h-screen bg-card">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex items-start justify-between">
           <div>
-            <h1 className="text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h1 className="text-3xl font-semibold text-foreground mb-2">
               My Profile
             </h1>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-muted-foreground">
               Manage your professional information and portfolio
             </p>
           </div>
           {!isEditing ? (
             <Button
               onClick={() => setIsEditing(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               <FiEdit2 className="mr-2 h-4 w-4" />
               Edit Profile
             </Button>
           ) : (
             <div className="flex gap-2">
-              <ClickSpark sparkColor="#22c55e" sparkCount={10} sparkRadius={20}>
                 <Button
                   onClick={handleSave}
                   disabled={saving}
-                  className="bg-green-600 hover:bg-green-700 text-white"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   <FiSave className="mr-2 h-4 w-4" />
                   {saving ? "Saving..." : "Save"}
                 </Button>
-              </ClickSpark>
               <Button
                 onClick={handleCancel}
                 variant="outline"
-                className="border-gray-300 dark:border-gray-600"
+                className="border-border"
               >
                 <FiX className="mr-2 h-4 w-4" />
                 Cancel
@@ -670,15 +666,13 @@ export default function WorkerProfilePage() {
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Left Sidebar - Profile Card */}
           <div className="lg:col-span-1">
-            <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323] sticky top-6">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+            <Card className="p-6 bg-card border border-border sticky top-6">
+              <div
                 className="text-center"
               >
                 {/* Profile Picture */}
                 <div className="relative inline-block mb-4">
-                  <div className="w-32 h-32 rounded-full overflow-hidden flex items-center justify-center border-4 border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-[#171717]">
+                  <div className="w-32 h-32 rounded-full overflow-hidden flex items-center justify-center border border-border bg-accent">
                     {parseImageUrl(profile.profilePic) ? (
                       <Image
                         src={parseImageUrl(profile.profilePic)!}
@@ -697,7 +691,7 @@ export default function WorkerProfilePage() {
                           ) {
                             const initialsDiv = document.createElement("div");
                             initialsDiv.className =
-                              "initials-avatar text-blue-500 dark:text-blue-400 text-4xl font-bold flex items-center justify-center w-full h-full";
+                              "initials-avatar text-primary text-4xl font-bold flex items-center justify-center w-full h-full";
                             initialsDiv.textContent = data.name
                               .split(" ")
                               .map((n: string) => n[0])
@@ -709,7 +703,7 @@ export default function WorkerProfilePage() {
                         }}
                       />
                     ) : (
-                      <div className="text-blue-500 dark:text-blue-400 text-4xl font-bold">
+                      <div className="text-primary text-4xl font-bold">
                         {data.name
                           .split(" ")
                           .map((n) => n[0])
@@ -732,7 +726,7 @@ export default function WorkerProfilePage() {
                         type="button"
                         onClick={() => profilePicInputRef.current?.click()}
                         disabled={uploadingProfilePic}
-                        className="absolute bottom-0 right-0 w-10 h-10 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-full flex items-center justify-center text-white shadow-lg transition-colors"
+                        className="absolute bottom-0 right-0 w-10 h-10 bg-primary hover:bg-primary/90 disabled:opacity-50 rounded-full flex items-center justify-center text-primary-foreground shadow-lg transition-colors"
                         title="Change profile picture"
                       >
                         {uploadingProfilePic ? (
@@ -746,13 +740,13 @@ export default function WorkerProfilePage() {
                 </div>
 
                 {/* Name */}
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                <h2 className="text-2xl font-bold text-foreground mb-1">
                   {data.name}
                 </h2>
 
                 {/* Primary Skill Badge */}
                 {profile.skilledIn && profile.skilledIn.length > 0 && (
-                  <Badge className="mb-4 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 border-0">
+                  <Badge className="mb-4 bg-muted text-foreground border-0">
                     {profile.skilledIn[0]}
                   </Badge>
                 )}
@@ -760,10 +754,10 @@ export default function WorkerProfilePage() {
                 {/* Contact Info */}
                 <div className="space-y-3 mt-6 text-left">
                   <div className="flex items-center gap-3 text-sm">
-                    <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                      <FiMail className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                      <FiMail className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <span className="text-gray-700 dark:text-gray-300 truncate">
+                    <span className="text-foreground truncate">
                       {data.email}
                     </span>
                   </div>
@@ -771,32 +765,32 @@ export default function WorkerProfilePage() {
                   {data.phone &&
                     !String(data.phone).startsWith("no-phone-") && (
                       <div className="flex items-center gap-3 text-sm">
-                        <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-[#303030] flex items-center justify-center flex-shrink-0">
-                          <FiPhone className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                        <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                          <FiPhone className="h-4 w-4 text-muted-foreground" />
                         </div>
-                        <span className="text-gray-700 dark:text-gray-300">
+                        <span className="text-foreground">
                           {data.phone}
                         </span>
                       </div>
                     )}
 
                   <div className="flex items-center gap-3 text-sm">
-                    <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-[#303030] flex items-center justify-center flex-shrink-0">
-                      <FiMapPin className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                      <FiMapPin className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <span className="text-gray-700 dark:text-gray-300">
+                    <span className="text-foreground">
                       {profile.city}, {profile.state}
                     </span>
                   </div>
                 </div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-border">
                   <div>
-                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                    <div className="text-2xl font-bold text-primary">
                       {profile.yearsExperience || 0}+
                     </div>
-                    <div className="text-xs text-gray-600 dark:text-gray-400">
+                    <div className="text-xs text-muted-foreground">
                       Years Exp.
                     </div>
                   </div>
@@ -804,27 +798,29 @@ export default function WorkerProfilePage() {
                     <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                       {profile.previousWorks?.length || 0}
                     </div>
-                    <div className="text-xs text-gray-600 dark:text-gray-400">
+                    <div className="text-xs text-muted-foreground">
                       Projects
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </Card>
           </div>
 
           {/* Right Content - Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Tabs */}
-            <div className="bg-gray-100 dark:bg-[#171717] rounded-xl p-1 flex">
+            <div className="workspace-tabs">
               {(["overview", "portfolio", "reviews"] as const).map((tab) => (
                 <button
                   key={tab}
+                  type="button"
+                  aria-pressed={activeTab === tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`flex-1 px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 capitalize ${
+                  className={`flex-1 px-3 sm:px-5 py-2 border-b-2 text-sm font-medium capitalize ${
                     activeTab === tab
-                      ? "bg-white dark:bg-[#181818] text-gray-900 dark:text-white shadow-sm"
-                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {tab}
@@ -832,20 +828,17 @@ export default function WorkerProfilePage() {
               ))}
             </div>
 
-            <AnimatePresence mode="wait">
+            <>
               {activeTab === "overview" && (
-                <motion.div
+                <div
                   key="overview"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className="space-y-6"
+                  className="motion-state-enter space-y-6"
                 >
                   {/* Bio Section */}
-                  <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                  <Card className="p-6 bg-card border border-border">
                     <div className="flex items-center gap-2 mb-4">
-                      <FiFileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      <FiFileText className="h-5 w-5 text-primary" />
+                      <h3 className="text-lg font-semibold text-foreground">
                         About Me
                       </h3>
                     </div>
@@ -859,11 +852,11 @@ export default function WorkerProfilePage() {
                           })
                         }
                         placeholder="Tell customers about yourself and your work..."
-                        className="min-h-32 bg-gray-100 dark:bg-[#303030]"
+                        className="min-h-32 bg-muted"
                         rows={4}
                       />
                     ) : (
-                      <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+                      <p className="text-foreground leading-relaxed">
                         {profile.bio ||
                           "No bio added yet. Click 'Edit Profile' to add one."}
                       </p>
@@ -871,10 +864,10 @@ export default function WorkerProfilePage() {
                   </Card>
 
                   {/* Skills */}
-                  <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                  <Card className="p-6 bg-card border border-border">
                     <div className="flex items-center gap-2 mb-4">
                       <FiBriefcase className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      <h3 className="text-lg font-semibold text-foreground">
                         Skills & Services
                       </h3>
                     </div>
@@ -890,10 +883,10 @@ export default function WorkerProfilePage() {
                                   ? "default"
                                   : "outline"
                               }
-                              className={`cursor-pointer w-full justify-center py-2 px-3 transition-all duration-200 ${
+                              className={`cursor-pointer w-full justify-center py-2 px-3  duration-200 ${
                                 (editedProfile.skilledIn || []).includes(skill)
                                   ? "bg-purple-600 hover:bg-purple-700 text-white border-purple-600"
-                                  : "hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                                  : "hover:bg-muted hover:border-gray-300 dark:hover:border-gray-600"
                               }`}
                               onClick={() =>
                                 (editedProfile.skilledIn || []).includes(skill)
@@ -918,7 +911,7 @@ export default function WorkerProfilePage() {
                             onKeyPress={(e) =>
                               e.key === "Enter" && addCustomSkill()
                             }
-                            className="bg-white dark:bg-[#303030]"
+                            className="bg-card"
                           />
                           <Button
                             type="button"
@@ -933,7 +926,7 @@ export default function WorkerProfilePage() {
                         {/* Selected Skills */}
                         {(editedProfile.skilledIn || []).length > 0 && (
                           <div className="mt-4 p-4 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/50 dark:border-purple-400/20">
-                            <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            <p className="text-sm font-semibold text-foreground mb-2">
                               Selected skills (
                               {(editedProfile.skilledIn || []).length}):
                             </p>
@@ -972,10 +965,10 @@ export default function WorkerProfilePage() {
 
                   {/* Rates */}
                   <div className="grid md:grid-cols-2 gap-6">
-                    <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                    <Card className="p-6 bg-card border border-border">
                       <div className="flex items-center gap-2 mb-4">
-                        <FaRupeeSign className="h-5 w-5 text-green-600 dark:text-green-400" />
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <FaRupeeSign className="h-5 w-5 text-success" />
+                        <h3 className="text-lg font-semibold text-foreground">
                           Hourly Rate
                         </h3>
                       </div>
@@ -990,13 +983,13 @@ export default function WorkerProfilePage() {
                             })
                           }
                           placeholder="Enter hourly rate"
-                          className="bg-white dark:bg-[#303030]"
+                          className="bg-card"
                         />
                       ) : (
-                        <div className="text-3xl font-bold text-green-600 dark:text-green-400">
+                        <div className="text-3xl font-bold text-success">
                           ₹{profile.hourlyRate?.toFixed(2) || "Not set"}
                           {profile.hourlyRate && (
-                            <span className="text-sm text-gray-600 dark:text-gray-400 ml-2">
+                            <span className="text-sm text-muted-foreground ml-2">
                               /hour
                             </span>
                           )}
@@ -1004,10 +997,10 @@ export default function WorkerProfilePage() {
                       )}
                     </Card>
 
-                    <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                    <Card className="p-6 bg-card border border-border">
                       <div className="flex items-center gap-2 mb-4">
-                        <FaRupeeSign className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <FaRupeeSign className="h-5 w-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">
                           Minimum Fee
                         </h3>
                       </div>
@@ -1022,10 +1015,10 @@ export default function WorkerProfilePage() {
                             })
                           }
                           placeholder="Enter minimum fee"
-                          className="bg-white dark:bg-[#303030]"
+                          className="bg-card"
                         />
                       ) : (
-                        <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                        <div className="text-3xl font-bold text-primary">
                           ₹{profile.minimumFee?.toFixed(2) || "Not set"}
                         </div>
                       )}
@@ -1034,10 +1027,10 @@ export default function WorkerProfilePage() {
 
                   {/* Qualification & Experience */}
                   <div className="grid md:grid-cols-2 gap-6">
-                    <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                    <Card className="p-6 bg-card border border-border">
                       <div className="flex items-center gap-2 mb-4">
-                        <FiAward className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <FiAward className="h-5 w-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">
                           Qualification
                         </h3>
                       </div>
@@ -1065,21 +1058,21 @@ export default function WorkerProfilePage() {
                                 });
                               }}
                               placeholder="Enter your qualification"
-                              className="bg-white dark:bg-[#303030]"
+                              className="bg-card"
                             />
                           )}
                         </div>
                       ) : (
-                        <p className="text-gray-700 dark:text-gray-300">
+                        <p className="text-foreground">
                           {profile.qualification || "Not specified"}
                         </p>
                       )}
                     </Card>
 
-                    <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                    <Card className="p-6 bg-card border border-border">
                       <div className="flex items-center gap-2 mb-4">
                         <FiClock className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <h3 className="text-lg font-semibold text-foreground">
                           Experience
                         </h3>
                       </div>
@@ -1094,10 +1087,10 @@ export default function WorkerProfilePage() {
                             })
                           }
                           placeholder="Years of experience"
-                          className="bg-white dark:bg-[#303030]"
+                          className="bg-card"
                         />
                       ) : (
-                        <p className="text-gray-700 dark:text-gray-300">
+                        <p className="text-foreground">
                           {profile.yearsExperience
                             ? `${profile.yearsExperience} years`
                             : "Not specified"}
@@ -1107,11 +1100,11 @@ export default function WorkerProfilePage() {
                   </div>
 
                   {/* Address */}
-                  <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                  <Card className="p-6 bg-card border border-border">
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
-                        <FiMapPin className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <FiMapPin className="h-5 w-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">
                           Address
                         </h3>
                       </div>
@@ -1137,7 +1130,7 @@ export default function WorkerProfilePage() {
                     {isEditing ? (
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          <label className="block text-sm font-medium text-foreground mb-2">
                             Street Address
                           </label>
                           <Textarea
@@ -1149,14 +1142,14 @@ export default function WorkerProfilePage() {
                               })
                             }
                             placeholder="Enter street address"
-                            className="bg-white dark:bg-[#303030]"
+                            className="bg-card"
                             rows={2}
                           />
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-sm font-medium text-foreground mb-2">
                               City
                             </label>
                             <Input
@@ -1168,12 +1161,12 @@ export default function WorkerProfilePage() {
                                 })
                               }
                               placeholder="City"
-                              className="bg-white dark:bg-[#303030]"
+                              className="bg-card"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-sm font-medium text-foreground mb-2">
                               State
                             </label>
                             <Input
@@ -1185,14 +1178,14 @@ export default function WorkerProfilePage() {
                                 })
                               }
                               placeholder="State"
-                              className="bg-white dark:bg-[#303030]"
+                              className="bg-card"
                             />
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-sm font-medium text-foreground mb-2">
                               Postal Code
                             </label>
                             <Input
@@ -1204,12 +1197,12 @@ export default function WorkerProfilePage() {
                                 })
                               }
                               placeholder="Postal Code"
-                              className="bg-white dark:bg-[#303030]"
+                              className="bg-card"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-sm font-medium text-foreground mb-2">
                               Country
                             </label>
                             <Input
@@ -1221,13 +1214,13 @@ export default function WorkerProfilePage() {
                                 })
                               }
                               placeholder="Country"
-                              className="bg-white dark:bg-[#303030]"
+                              className="bg-card"
                             />
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <p className="text-gray-700 dark:text-gray-300">
+                      <p className="text-foreground">
                         {profile.address}
                         <br />
                         {profile.city}, {profile.state} - {profile.postalCode}
@@ -1236,57 +1229,45 @@ export default function WorkerProfilePage() {
                       </p>
                     )}
                   </Card>
-                </motion.div>
+                </div>
               )}
 
               {activeTab === "portfolio" && (
-                <motion.div
+                <div
                   key="portfolio"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className="space-y-6"
+                  className="motion-state-enter space-y-6"
                 >
                   {/* Add Project Button */}
                   {!showAddForm && (
                     <div className="flex justify-between items-center">
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        <h3 className="text-lg font-semibold text-foreground">
                           Previous Work
                         </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           {profile.previousWorks?.length || 0} projects
                           completed
                         </p>
                       </div>
-                      <ClickSpark
-                        sparkColor="#60a5fa"
-                        sparkCount={10}
-                        sparkRadius={20}
-                      >
                         <Button
                           onClick={() => setShowAddForm(true)}
-                          className="bg-blue-600 hover:bg-blue-700"
+                          className="bg-primary text-primary-foreground hover:bg-primary/90"
                         >
                           <FiPlus className="mr-2 h-4 w-4" />
                           Add Project
                         </Button>
-                      </ClickSpark>
                     </div>
                   )}
 
                   {/* Add Project Form */}
-                  <AnimatePresence>
+                  <>
                     {showAddForm && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
+                      <div
                       >
-                        <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                        <Card className="p-6 bg-card border border-border">
                           <div className="space-y-6">
                             <div className="flex justify-between items-center">
-                              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                              <h3 className="text-lg font-semibold text-foreground">
                                 Add New Project
                               </h3>
                               <Button
@@ -1309,7 +1290,7 @@ export default function WorkerProfilePage() {
                             <div className="grid gap-6">
                               {/* Title */}
                               <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <label className="block text-sm font-medium text-foreground">
                                   Project Title *
                                 </label>
                                 <Input
@@ -1321,13 +1302,13 @@ export default function WorkerProfilePage() {
                                       title: e.target.value,
                                     })
                                   }
-                                  className="bg-white dark:bg-[#303030] border border-gray-200 dark:border-[#232323]"
+                                  className="bg-card border border-border"
                                 />
                               </div>
 
                               {/* Location */}
                               <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <label className="block text-sm font-medium text-foreground">
                                   Location
                                 </label>
                                 <Input
@@ -1339,13 +1320,13 @@ export default function WorkerProfilePage() {
                                       location: e.target.value,
                                     })
                                   }
-                                  className="bg-white dark:bg-[#303030] border border-gray-200 dark:border-[#232323]"
+                                  className="bg-card border border-border"
                                 />
                               </div>
 
                               {/* Project Image */}
                               <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <label className="block text-sm font-medium text-foreground">
                                   Project Image *
                                 </label>
                                 <FileDropzone
@@ -1358,7 +1339,7 @@ export default function WorkerProfilePage() {
                                     })
                                   }
                                 />
-                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                <p className="text-xs text-muted-foreground">
                                   Upload an image to showcase your work (max
                                   5MB)
                                 </p>
@@ -1366,7 +1347,7 @@ export default function WorkerProfilePage() {
 
                               {/* Description */}
                               <div className="space-y-2">
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <label className="block text-sm font-medium text-foreground">
                                   Description
                                 </label>
                                 <Textarea
@@ -1378,13 +1359,13 @@ export default function WorkerProfilePage() {
                                       description: e.target.value,
                                     })
                                   }
-                                  className="bg-white dark:bg-[#303030] border border-gray-200 dark:border-[#232323] min-h-24"
+                                  className="bg-card border border-border min-h-24"
                                   rows={4}
                                 />
                               </div>
                             </div>
 
-                            <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div className="flex justify-end gap-3 pt-4 border-t border-border">
                               <Button
                                 variant="outline"
                                 onClick={() => {
@@ -1400,11 +1381,6 @@ export default function WorkerProfilePage() {
                               >
                                 Cancel
                               </Button>
-                              <ClickSpark
-                                sparkColor="#60a5fa"
-                                sparkCount={12}
-                                sparkRadius={25}
-                              >
                                 <Button
                                   onClick={handleAddProject}
                                   disabled={
@@ -1412,7 +1388,7 @@ export default function WorkerProfilePage() {
                                     !newWork.title.trim() ||
                                     newWork.images.length === 0
                                   }
-                                  className="bg-blue-600 hover:bg-blue-700"
+                                  className="bg-primary text-primary-foreground hover:bg-primary/90"
                                 >
                                   {uploadingProject ? (
                                     <>
@@ -1426,16 +1402,15 @@ export default function WorkerProfilePage() {
                                     </>
                                   )}
                                 </Button>
-                              </ClickSpark>
                             </div>
                           </div>
                         </Card>
-                      </motion.div>
+                      </div>
                     )}
-                  </AnimatePresence>
+                  </>
 
                   {/* Portfolio Grid */}
-                  <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                  <Card className="p-6 bg-card border border-border">
                     {profile.previousWorks &&
                     profile.previousWorks.length > 0 ? (
                       <div className="grid md:grid-cols-2 gap-4">
@@ -1452,12 +1427,9 @@ export default function WorkerProfilePage() {
                           console.log("Parsed image URL:", imageUrl);
 
                           return (
-                            <motion.div
+                            <div
                               key={work.id}
-                              initial={{ opacity: 0, scale: 0.95 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: index * 0.1 }}
-                              className="group relative rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all"
+                              className="group relative rounded-lg overflow-hidden border border-border hover:shadow-lg"
                             >
                               {/* Delete button (visible on hover) */}
                               <button
@@ -1469,7 +1441,7 @@ export default function WorkerProfilePage() {
                               </button>
 
                               {imageUrl ? (
-                                <div className="aspect-video relative bg-gray-100 dark:bg-gray-700">
+                                <div className="aspect-video relative bg-muted">
                                   <Image
                                     src={imageUrl}
                                     alt={work.title || "Project"}
@@ -1488,60 +1460,57 @@ export default function WorkerProfilePage() {
                                   />
                                 </div>
                               ) : (
-                                <div className="aspect-video bg-gray-100 dark:bg-gray-700 flex flex-col items-center justify-center gap-2">
+                                <div className="aspect-video bg-muted flex flex-col items-center justify-center gap-2">
                                   <FiImage className="h-12 w-12 text-gray-400" />
-                                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                                  <p className="text-xs text-muted-foreground">
                                     No image stored
                                   </p>
                                 </div>
                               )}
                               <div className="p-4">
-                                <h4 className="font-medium text-gray-900 dark:text-white mb-1">
+                                <h4 className="font-medium text-foreground mb-1">
                                   {work.title || "Untitled Project"}
                                 </h4>
                                 {work.description && (
-                                  <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                                  <p className="text-sm text-muted-foreground line-clamp-2">
                                     {work.description}
                                   </p>
                                 )}
                                 {work.location && (
-                                  <p className="text-xs text-gray-500 dark:text-gray-500 mt-2 flex items-center gap-1">
+                                  <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
                                     <FiMapPin className="h-3 w-3" />
                                     {work.location}
                                   </p>
                                 )}
                               </div>
-                            </motion.div>
+                            </div>
                           );
                         })}
                       </div>
                     ) : (
                       <div className="text-center py-12">
                         <FiImage className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-muted-foreground">
                           No projects added yet. Add your work to showcase your
                           expertise.
                         </p>
                       </div>
                     )}
                   </Card>
-                </motion.div>
+                </div>
               )}
 
               {activeTab === "reviews" && (
-                <motion.div
+                <div
                   key="reviews"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className="space-y-6"
+                  className="motion-state-enter space-y-6"
                 >
                   {/* Rating Summary Card */}
                   {reviews.length > 0 && (
-                    <Card className="p-6 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-950/20 dark:to-orange-950/20 border border-yellow-200 dark:border-yellow-800">
+                    <Card className="p-6 bg-warning-surface border border-yellow-200 dark:border-yellow-800">
                       <div className="flex items-center justify-between">
                         <div>
-                          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                          <h3 className="text-lg font-semibold text-foreground mb-2">
                             Overall Rating
                           </h3>
                           <div className="flex items-center gap-3">
@@ -1561,14 +1530,14 @@ export default function WorkerProfilePage() {
                                   />
                                 ))}
                               </div>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
+                              <p className="text-sm text-muted-foreground">
                                 Based on {reviews.length} review
                                 {reviews.length !== 1 ? "s" : ""}
                               </p>
                             </div>
                           </div>
                         </div>
-                        <div className="w-24 h-24 rounded-full bg-white dark:bg-gray-800 flex items-center justify-center shadow-lg">
+                        <div className="hidden">
                           <FiStar className="h-12 w-12 text-yellow-500" />
                         </div>
                       </div>
@@ -1576,10 +1545,10 @@ export default function WorkerProfilePage() {
                   )}
 
                   {/* Reviews List */}
-                  <Card className="p-6 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+                  <Card className="p-6 bg-card border border-border">
                     <div className="flex items-center gap-2 mb-6">
                       <FiStar className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      <h3 className="text-lg font-semibold text-foreground">
                         Customer Reviews
                       </h3>
                     </div>
@@ -1589,24 +1558,24 @@ export default function WorkerProfilePage() {
                         {[...Array(3)].map((_, i) => (
                           <div
                             key={i}
-                            className="animate-pulse p-4 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+                            className="animate-pulse p-3 border-b border-border"
                           >
                             <div className="flex items-start gap-3 mb-3">
-                              <div className="h-10 w-10 bg-gray-200 dark:bg-gray-700 rounded-full" />
+                              <div className="h-10 w-10 bg-muted rounded-full" />
                               <div className="flex-1 space-y-2">
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32" />
-                                <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-24" />
+                                <div className="h-4 bg-muted rounded w-32" />
+                                <div className="h-3 bg-muted rounded w-24" />
                               </div>
                             </div>
-                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full mb-2" />
-                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4" />
+                            <div className="h-4 bg-muted rounded w-full mb-2" />
+                            <div className="h-4 bg-muted rounded w-3/4" />
                           </div>
                         ))}
                       </div>
                     ) : reviews.length === 0 ? (
                       <div className="text-center py-12">
                         <FiStar className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-muted-foreground">
                           No reviews yet. Complete jobs to receive customer
                           feedback.
                         </p>
@@ -1614,33 +1583,30 @@ export default function WorkerProfilePage() {
                     ) : (
                       <div className="space-y-4">
                         {reviews.map((review, index) => (
-                          <motion.div
+                          <div
                             key={review.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="p-4 rounded-lg bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323] hover:shadow-md transition-shadow"
+                            className="p-3 border-b border-border"
                           >
                             <div className="flex items-start gap-3 mb-3">
                               {/* Customer Avatar */}
-                              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center flex-shrink-0">
-                                <FiUser className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                              <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
+                                <FiUser className="h-5 w-5 text-primary" />
                               </div>
 
                               <div className="flex-1 min-w-0">
                                 {/* Customer Name and Date */}
                                 <div className="flex items-start justify-between gap-2 mb-2">
                                   <div>
-                                    <h4 className="font-medium text-gray-900 dark:text-white">
+                                    <h4 className="font-medium text-foreground">
                                       {review.customerName}
                                     </h4>
                                     {review.jobDescription && (
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                                      <p className="text-sm text-muted-foreground">
                                         {review.jobDescription}
                                       </p>
                                     )}
                                   </div>
-                                  <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                  <span className="text-xs text-muted-foreground whitespace-nowrap">
                                     {new Date(
                                       review.createdAt,
                                     ).toLocaleDateString("en-IN", {
@@ -1663,30 +1629,30 @@ export default function WorkerProfilePage() {
                                       }`}
                                     />
                                   ))}
-                                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300 ml-1">
+                                  <span className="text-sm font-medium text-foreground ml-1">
                                     {review.rating}/5
                                   </span>
                                 </div>
 
                                 {/* Review Comment */}
                                 {review.comment && (
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed italic">
+                                  <p className="text-sm text-foreground leading-relaxed italic">
                                     &quot;{review.comment}&quot;
                                   </p>
                                 )}
                               </div>
                             </div>
-                          </motion.div>
+                          </div>
                         ))}
                       </div>
                     )}
                   </Card>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
+            </>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

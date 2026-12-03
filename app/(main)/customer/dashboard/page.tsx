@@ -16,71 +16,53 @@ import {
   Sparkles,
   Leaf,
   Car,
-  ArrowRight,
   MapPin,
 } from "lucide-react";
-import { FiStar, FiUser } from "react-icons/fi";
+import { FiStar } from "react-icons/fi";
 
 const categories = [
   {
     key: "plumber",
     label: "Plumber",
     icon: Wrench,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
   {
     key: "electrician",
     label: "Electrician",
     icon: Plug,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
   {
     key: "mechanic",
     label: "Mechanic",
     icon: Settings,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
   {
     key: "carpenter",
     label: "Carpenter",
     icon: Hammer,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
   {
     key: "painter",
     label: "Painter",
     icon: Paintbrush,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
   {
     key: "cleaner",
     label: "Cleaner",
     icon: Sparkles,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
   {
     key: "gardener",
     label: "Gardener",
     icon: Leaf,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
   {
     key: "driver",
     label: "Driver",
     icon: Car,
-    color: "text-blue-600 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
   },
 ];
 
-import DashboardBgEffect from "@/components/DashboardBgEffect";
 
 // Helper to validate if a string is a valid URL
 function isValidUrl(url: string | null | undefined): boolean {
@@ -154,96 +136,44 @@ export default async function CustomerDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen space-y-8 dark:bg-dashboard-dark">
-      <DashboardBgEffect />
-      {/* Welcome Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
-              Welcome back
-            </h1>
-            <p className="mt-1 text-gray-600 dark:text-gray-400">
-              Find skilled professionals for your next project
-            </p>
-          </div>
-          <Link href="/customer/search">
-            <Button className="bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white shadow-sm">
-              Browse All Workers
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
+    <div className="workspace-dashboard">
+      <header className="workspace-page-heading">
+        <div>
+          <h1>Customer dashboard</h1>
+          <p>Find a worker or check your bookings.</p>
         </div>
+        <Link className="site-button" href="/customer/search">Browse workers</Link>
+      </header>
+      <CustomerDashboardStats />
 
-        {/* Quick Stats - Real Data */}
-        <CustomerDashboardStats />
-      </div>
-
-      {/* Categories Section */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Browse by Category
-            </h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-              Find professionals by their expertise
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {categories.map(({ key, label, icon: Icon, color, bgColor }) => (
-            <Link
-              key={key}
-              href={`/customer/search?category=${encodeURIComponent(key)}`}
-              aria-label={`Browse ${label}s`}
-              className="group block"
-            >
-              <Card className="p-6 border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/20 transition-all duration-200 hover:-translate-y-1">
-                <div className="flex flex-col items-center text-center space-y-3">
-                  <div
-                    className={`w-12 h-12 rounded-xl ${bgColor} flex items-center justify-center`}
-                  >
-                    <Icon className={`h-6 w-6 ${color}`} />
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      {label}
-                    </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                      Available now
-                    </p>
-                  </div>
-                </div>
-              </Card>
-            </Link>
+      <section aria-labelledby="dashboard-trades">
+        <h2 className="workspace-section-title" id="dashboard-trades">Browse by trade</h2>
+        <ul className="dashboard-trades">
+          {categories.map(({ key, label, icon: Icon }) => (
+            <li key={key}>
+              <Link href={`/customer/search?category=${encodeURIComponent(key)}`}>
+                <Icon size={18} aria-hidden="true" />
+                {label}
+              </Link>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
 
-      {/* Recent Workers Section */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Recently Joined
-            </h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-              New professionals on the platform
-            </p>
-          </div>
+      <section aria-labelledby="dashboard-workers">
+        <div className="workspace-section-heading">
+          <h2 className="workspace-section-title" id="dashboard-workers">Recently joined workers</h2>
           <Link
             href="/customer/search"
-            className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 text-sm font-medium"
+            className="text-link text-sm"
           >
             View all
           </Link>
         </div>
 
         {workers.length === 0 ? (
-          <Card className="p-8 text-center border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818]">
-            <div className="text-gray-500 dark:text-gray-400">
+          <Card className="p-8 text-center border border-border bg-card">
+            <div className="text-muted-foreground">
               <p className="text-lg font-medium">No workers available</p>
               <p className="text-sm mt-1">
                 Check back later for new professionals
@@ -251,15 +181,12 @@ export default async function CustomerDashboardPage() {
             </div>
           </Card>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-1 lg:grid-cols-2">
+          <div className="dashboard-worker-list">
             {workers.map((worker: any) => (
-              <Card
-                key={worker.id}
-                className="p-6 border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/20 transition-all duration-200"
-              >
-                <div className="flex items-start gap-4 mb-4">
+              <article key={worker.id} className="dashboard-worker-row">
+                <div className="flex min-w-0 items-start gap-4">
                   {/* Profile Image */}
-                  <div className="relative w-16 h-16 rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 flex-shrink-0">
+                  <div className="relative w-16 h-16 rounded-full overflow-hidden bg-primary flex-shrink-0">
                     {isValidUrl(worker.workerProfile?.profilePic) ? (
                       <Image
                         src={worker.workerProfile.profilePic}
@@ -275,14 +202,14 @@ export default async function CustomerDashboardPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
+                    <h3 className="text-lg font-semibold text-foreground truncate">
                       {worker.name ?? "Professional"}
                     </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       {worker.workerProfile?.qualification ||
                         "Skilled Professional"}
                     </p>
-                    <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-gray-400 mt-2">
+                    <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-sm text-muted-foreground mt-2">
                       <div className="flex items-center">
                         <MapPin className="h-4 w-4 mr-1" />
                         <span className="truncate">
@@ -290,19 +217,17 @@ export default async function CustomerDashboardPage() {
                             "Location not specified"}
                         </span>
                       </div>
-                      <span>•</span>
                       <span>
                         {worker.workerProfile?.yearsExperience ?? 0}+ years
                       </span>
                       {worker.rating && worker.rating.totalReviews > 0 && (
                         <>
-                          <span>•</span>
-                          <div className="flex items-center gap-1">
+                              <div className="flex items-center gap-1">
                             <FiStar className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
-                            <span className="font-medium text-gray-900 dark:text-white">
+                            <span className="font-medium text-foreground">
                               {worker.rating.avgRating.toFixed(1)}
                             </span>
-                            <span className="text-gray-500 dark:text-gray-400">
+                            <span className="text-muted-foreground">
                               ({worker.rating.totalReviews})
                             </span>
                           </div>
@@ -311,27 +236,19 @@ export default async function CustomerDashboardPage() {
                     </div>
                   </div>
                 </div>
-                <div className="flex gap-2 mt-4">
-                  <Link href={`/workers/${worker.id}`} className="flex-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
-                    >
-                      View Profile
-                    </Button>
-                  </Link>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" asChild><Link href={`/workers/${worker.id}`}>View profile</Link></Button>
                   <BookWorkerButton
                     workerId={worker.id}
                     minimumFee={worker.workerProfile?.minimumFee}
                     workerName={worker.name}
                   />
                 </div>
-              </Card>
+              </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

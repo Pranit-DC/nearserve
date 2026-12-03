@@ -149,11 +149,11 @@ export function FileDropzone({
               initial={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              <Upload className="mx-auto size-8 text-gray-400 dark:text-gray-500" />
-              <p className="mt-2 text-balance font-medium text-gray-600 dark:text-gray-400 text-sm tracking-tight">
+              <Upload className="mx-auto size-8 text-muted-foreground" />
+              <p className="mt-2 text-balance font-medium text-muted-foreground text-sm tracking-tight">
                 Drag and drop a file here, or click to select
               </p>
-              <p className="mt-1 text-gray-500 dark:text-gray-500 text-xs">
+              <p className="mt-1 text-muted-foreground text-xs">
                 {accept.includes("image") && "Images"} 
                 {accept.includes("pdf") && accept.includes("image") && " or PDFs"}
                 {accept.includes("pdf") && !accept.includes("image") && "PDFs"}
@@ -184,26 +184,26 @@ export function FileDropzone({
           >
             <motion.div
               animate={{ opacity: 1, x: 0 }}
-              className="flex items-center rounded-lg bg-gray-100 dark:bg-gray-800/50 p-3 border border-gray-200 dark:border-gray-700"
+              className="flex items-center rounded-lg bg-muted p-3 border border-border"
               exit={{ opacity: 0, x: 20 }}
               initial={{ opacity: 0, x: -20 }}
             >
               {file.type.startsWith("image/") ? (
                 <img
                   alt={file.name}
-                  className="mr-3 size-12 rounded-md object-cover border border-gray-200 dark:border-gray-700"
+                  className="mr-3 size-12 rounded-md object-cover border border-border"
                   src={file.preview}
                 />
               ) : (
-                <div className="mr-3 size-12 rounded-md bg-blue-100 dark:bg-blue-900/20 flex items-center justify-center">
-                  <File className="size-6 text-blue-600 dark:text-blue-400" />
+                <div className="mr-3 size-12 rounded-md bg-accent flex items-center justify-center">
+                  <File className="size-6 text-primary" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="truncate text-gray-700 dark:text-gray-300 text-sm font-medium">
+                <p className="truncate text-foreground text-sm font-medium">
                   {file.name}
                 </p>
-                <p className="text-gray-500 dark:text-gray-400 text-xs">
+                <p className="text-muted-foreground text-xs">
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
               </div>

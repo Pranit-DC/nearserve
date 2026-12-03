@@ -303,7 +303,7 @@ export default function MapPreview({
   if (!centerPoint) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 h-[360px] overflow-hidden flex items-center justify-center">
+        <div className="rounded-xl border border-border bg-card h-[360px] overflow-hidden flex items-center justify-center">
           <div className="text-center text-neutral-500 dark:text-neutral-400">
             <div className="text-lg font-medium mb-2">Map placeholder</div>
             <div className="text-sm">
@@ -318,7 +318,7 @@ export default function MapPreview({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
       <div
-        className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden"
+        className="rounded-xl border border-border bg-card overflow-hidden"
         style={{ height }}
       >
         {mapsError ? (

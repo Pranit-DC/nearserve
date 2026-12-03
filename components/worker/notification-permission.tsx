@@ -131,8 +131,8 @@ export function WorkerNotificationPermission() {
   if (permission === 'denied') {
     return (
       <div className="flex items-center gap-2 px-3 py-2 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg text-sm">
-        <BellOff className="w-4 h-4 text-red-600 dark:text-red-400" />
-        <span className="text-red-700 dark:text-red-300">Notifications blocked</span>
+        <BellOff className="w-4 h-4 text-destructive" />
+        <span className="text-destructive">Notifications blocked</span>
       </div>
     );
   }
@@ -141,11 +141,11 @@ export function WorkerNotificationPermission() {
   if (showPrompt) {
     return (
       <div className="fixed bottom-4 right-4 z-50 max-w-sm">
-        <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-4">
+        <div className="bg-card border border-border rounded-lg shadow-lg p-4">
           <div className="flex items-start justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <h3 className="font-semibold text-gray-900 dark:text-white">
+              <Bell className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold text-foreground">
                 Enable Notifications
               </h3>
             </div>
@@ -157,20 +157,20 @@ export function WorkerNotificationPermission() {
             </button>
           </div>
           
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             Get instant alerts when customers book your services or new jobs are available.
           </p>
           
           <div className="flex gap-2">
             <button
               onClick={handleEnableNotifications}
-              className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+              className="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors"
             >
               Enable
             </button>
             <button
               onClick={() => setShowPrompt(false)}
-              className="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors"
+              className="px-4 py-2 bg-muted hover:bg-muted text-foreground rounded-lg text-sm font-medium transition-colors"
             >
               Later
             </button>

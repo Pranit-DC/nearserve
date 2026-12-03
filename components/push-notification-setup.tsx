@@ -127,14 +127,14 @@ export function PushNotificationSetup() {
   if (permission === 'granted') {
     if (loading) {
       return (
-        <div className="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
+        <div className="flex items-center gap-2 text-sm text-primary">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>Registering push notifications...</span>
         </div>
       );
     }
     return (
-      <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+      <div className="flex items-center gap-2 text-sm text-success">
         <Check className="w-4 h-4" />
         <span>Push notifications enabled</span>
       </div>

@@ -1,11 +1,4 @@
 /**
- * Firestore Data Serialization Utilities
- * 
- * Converts Firestore Timestamp objects to plain JavaScript types
- * for safe serialization in Next.js Server/Client component boundaries
- */
-
-/**
  * Recursively converts Firestore Timestamp objects to ISO date strings
  * Safe for passing from Server Components to Client Components
  */

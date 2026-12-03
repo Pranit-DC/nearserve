@@ -9,8 +9,8 @@ const FinishLayout = async ({ children }: { children: React.ReactNode }) => {
   await checkOnboardingAccess(true);
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="max-w-3xl mx-auto">{children}</div>
+    <div className="workspace-onboarding">
+      <div className="site-width">{children}</div>
     </div>
   );
 };

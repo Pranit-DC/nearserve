@@ -157,7 +157,7 @@ export default function SmartDateTimePicker({
       </div>
 
       {open && (
-        <div className="absolute z-50 mt-2 w-full rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] shadow-xl overflow-hidden">
+        <div className="absolute z-50 mt-2 w-full rounded-lg border border-border bg-card overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] divide-y md:divide-y-0 md:divide-x divide-gray-200 dark:divide-gray-800">
             {/* Calendar Section */}
             <div className="p-2">
@@ -174,10 +174,10 @@ export default function SmartDateTimePicker({
 
             {/* Time Section */}
             <div className="p-3">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Select Time
               </label>
-              <div className="h-64 overflow-y-auto border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#303030] rounded-md">
+              <div className="h-64 overflow-y-auto border border-border bg-card rounded-md">
                 <div className="p-1.5">
                   {filteredTimeList.map((t, i) => (
                     <button
@@ -189,11 +189,11 @@ export default function SmartDateTimePicker({
                       }}
                       className={cn(
                         "text-sm w-full text-left px-3 py-2 rounded-md transition-colors",
-                        "text-gray-900 dark:text-gray-200",
+                        "text-foreground",
                         "hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400",
                         selected &&
                           format(selected, "hh:mm a") === t &&
-                          "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium"
+                          "bg-accent text-primary font-medium"
                       )}
                     >
                       {t}
