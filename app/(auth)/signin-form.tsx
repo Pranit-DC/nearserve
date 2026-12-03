@@ -52,10 +52,10 @@ export function SignInForm() {
 
   return (
     <div className="w-full">
-      <Card className="w-full shadow-xl border-none bg-white/90 dark:bg-black/90 rounded-2xl">
+      <Card className="w-full border-none bg-card rounded-2xl">
         <CardHeader className="space-y-2 pb-0">
           <CardTitle className="text-3xl font-bold text-center tracking-tight">Welcome Back</CardTitle>
-          <CardDescription className="text-center text-base text-gray-500 dark:text-gray-400">
+          <CardDescription className="text-center text-base text-muted-foreground">
             Sign in to your NearServe account
           </CardDescription>
         </CardHeader>
@@ -63,7 +63,7 @@ export function SignInForm() {
           <Button
             type="button"
             variant="outline"
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition"
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border-border hover:bg-gray-50 dark:hover:bg-gray-900 transition"
             onClick={handleGoogleSignIn}
             disabled={loading}
             aria-label="Sign in with Google"
@@ -73,14 +73,14 @@ export function SignInForm() {
           </Button>
 
           <div className="flex items-center gap-2 my-2">
-            <span className="flex-grow h-px bg-gray-200 dark:bg-gray-700" />
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">or</span>
-            <span className="flex-grow h-px bg-gray-200 dark:bg-gray-700" />
+            <span className="flex-grow h-px bg-muted" />
+            <span className="text-xs text-muted-foreground font-medium">or</span>
+            <span className="flex-grow h-px bg-muted" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <Label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Email</Label>
+              <Label htmlFor="email" className="mb-1 block text-sm font-medium text-foreground">Email</Label>
               <div className="relative">
                 <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <Input
@@ -98,7 +98,7 @@ export function SignInForm() {
             </div>
 
             <div>
-              <Label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Password</Label>
+              <Label htmlFor="password" className="mb-1 block text-sm font-medium text-foreground">Password</Label>
               <div className="relative">
                 <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <Input
@@ -127,7 +127,7 @@ export function SignInForm() {
             <div className="flex items-center justify-between">
               <Link
                 href="/reset-password"
-                className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium transition"
+                className="text-sm text-primary hover:underline font-medium transition"
               >
                 Forgot password?
               </Link>
@@ -146,10 +146,10 @@ export function SignInForm() {
           </form>
 
           <div className="text-center text-sm pt-2">
-            <span className="text-gray-600 dark:text-gray-400">Don't have an account? </span>
+            <span className="text-muted-foreground">Don't have an account? </span>
             <Link
               href="/sign-up"
-              className="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-semibold transition"
+              className="text-primary hover:underline font-semibold transition"
             >
               Sign up
             </Link>

@@ -1,0 +1,31 @@
+/* Hallmark · NearServe base · v2.0.0 */
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 5rem; scrollbar-color: var(--input) var(--background); }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+img, video { max-inline-size: 100%; }
+h1, h2, h3, h4, h5, h6, [data-slot="card-title"] {
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+:where(a, button, input, select, textarea, summary, video, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  transition: none;
+}
+::selection { background: var(--accent); color: var(--accent-foreground); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

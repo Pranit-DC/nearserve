@@ -1,21 +1,11 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { adminDb, COLLECTIONS } from "@/lib/firebase-admin";
 import { checkUser } from "@/lib/checkUser";
 import { serializeFirestoreData } from "@/lib/firestore-serialization";
 import { WorkerDashboardStats } from "@/components/worker-dashboard-stats";
-import {
-  Clock,
-  Calendar,
-  Eye,
-  Settings,
-  ArrowRight,
-  MapPin,
-} from "lucide-react";
-import { FaRupeeSign } from "react-icons/fa";
+import { Clock, MapPin } from "lucide-react";
 
-import DashboardBgEffect from "@/components/DashboardBgEffect";
 
 export const dynamic = "force-dynamic";
 
@@ -23,11 +13,11 @@ export default async function WorkerDashboardPage() {
   const worker = await checkUser();
   if (!worker || worker.role !== "WORKER") {
     return (
-      <main className="min-h-screen bg-gray-50 dark:bg-[#181818] flex items-center justify-center">
-        <div className="text-gray-500 dark:text-gray-400">
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-muted-foreground">
           Worker access required.
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -73,253 +63,134 @@ export default async function WorkerDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen space-y-8 dark:bg-dashboard-dark">
-      <DashboardBgEffect />
-      {/* Welcome Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
-              Welcome back
-            </h1>
-            <p className="mt-1 text-gray-600 dark:text-gray-400">
-              Manage your jobs and track your professional growth
-            </p>
+    <div className="workspace-dashboard">
+      <header className="workspace-page-heading">
+        <div>
+          <h1>Worker dashboard</h1>
+          <p>Manage your job requests and track earnings.</p>
+        </div>
+        <Link className="site-button" href="/worker/job">View job requests</Link>
+      </header>
+      <WorkerDashboardStats />
+
+      <div className="dashboard-workflow">
+        <section aria-labelledby="dashboard-jobs">
+          <div className="workspace-section-heading">
+            <h2 className="workspace-section-title" id="dashboard-jobs">Recent jobs</h2>
+            <Link
+              href="/worker/job"
+              className="text-link text-sm"
+            >
+              View all
+            </Link>
           </div>
-          <Link href="/worker/job">
-            <Button className="bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white shadow-sm">
-              View Job Requests
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
-        </div>
 
-        {/* Quick Stats - Real Data */}
-        <WorkerDashboardStats />
-      </div>
-
-      {/* Quick Actions Section */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Quick Actions
-            </h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-              Manage your professional activities
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <Link
-            href="/worker/job"
-            aria-label="View Job Requests"
-            className="group block"
-          >
-            <Card className="p-6 border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/20 transition-all duration-200 hover:-translate-y-1">
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950 flex items-center justify-center">
-                  <Calendar className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    Job Requests
-                  </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    {pendingJobs} pending
-                  </p>
-                </div>
+          {recentJobsWithCustomers.length === 0 ? (
+            <Card className="p-8 text-center border border-border bg-card">
+              <div className="text-muted-foreground">
+                <p className="text-lg font-medium">No jobs yet</p>
+                <p className="text-sm mt-1">Job requests will appear here</p>
               </div>
             </Card>
-          </Link>
+          ) : (
+            <div className="dashboard-worker-list">
+              {recentJobsWithCustomers.map(
+                (
+                  job: import("@/lib/firestore").Job & {
+                    customer?: { name: string };
+                  }
+                ) => (
+                  <article key={job.id} className="dashboard-job-row">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-semibold text-foreground break-words">
+                          {job.description || "Job Request"}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Customer: {job.customer?.name ?? "Unknown"}
+                        </p>
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${
+                          job.status === "PENDING"
+                            ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800"
+                            : job.status === "ACCEPTED"
+                            ? "bg-accent text-accent-foreground border border-border"
+                            : job.status === "COMPLETED"
+                            ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border border-green-200 dark:border-green-800"
+                            : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+                        }`}
+                      >
+                        {job.status.toLowerCase().replaceAll("_", " ")}
+                      </span>
+                    </div>
 
-          <Link
-            href={`/workers/${worker.id}`}
-            aria-label="View Public Profile"
-            className="group block"
-          >
-            <Card className="p-6 border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/20 transition-all duration-200 hover:-translate-y-1">
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950 flex items-center justify-center">
-                  <Eye className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    View Profile
-                  </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Public view
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
+                    <div className="space-y-2 text-sm text-muted-foreground">
+                      <div className="flex items-center">
+                        <MapPin className="h-4 w-4 mr-2 flex-shrink-0 text-primary" />
+                        <span className="truncate">{job.location}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Clock className="h-4 w-4 mr-2 flex-shrink-0 text-primary" />
+                        <span>
+                          {(() => {
+                            let dateObj: Date;
+                            if (
+                              typeof job.time === "string" ||
+                              job.time instanceof Date
+                            ) {
+                              dateObj = new Date(job.time);
+                            } else if (
+                              job.time &&
+                              typeof job.time.toDate === "function"
+                            ) {
+                              dateObj = job.time.toDate();
+                            } else if (
+                              job.time &&
+                              job.time.seconds !== undefined &&
+                              job.time.nanoseconds !== undefined
+                            ) {
+                              dateObj = new Date(
+                                job.time.seconds * 1000 +
+                                  job.time.nanoseconds / 1e6
+                              );
+                            } else {
+                              dateObj = new Date(0);
+                            }
+                            return `${dateObj.toLocaleDateString()} at ${dateObj.toLocaleTimeString(
+                              [],
+                              { hour: "2-digit", minute: "2-digit" }
+                            )}`;
+                          })()}
+                        </span>
+                      </div>
+                    </div>
 
-          <Link
-            href="/worker/profile"
-            aria-label="Profile Settings"
-            className="group block"
-          >
-            <Card className="p-6 border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/20 transition-all duration-200 hover:-translate-y-1">
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950 flex items-center justify-center">
-                  <Settings className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    Settings
-                  </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Update profile
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-
-          <Link
-            href="/worker/earnings"
-            aria-label="View Earnings"
-            className="group block"
-          >
-            <Card className="p-6 border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/20 transition-all duration-200 hover:-translate-y-1">
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950 flex items-center justify-center">
-                  <FaRupeeSign className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    Earnings
-                  </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    View details
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-        </div>
-      </div>
-
-      {/* Recent Jobs Section */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Recent Jobs
-            </h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-              Your latest job activities
-            </p>
-          </div>
-          <Link
-            href="/worker/job"
-            className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 text-sm font-medium"
-          >
-            View all
-          </Link>
-        </div>
-
-        {recentJobsWithCustomers.length === 0 ? (
-          <Card className="p-8 text-center border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818]">
-            <div className="text-gray-500 dark:text-gray-400">
-              <p className="text-lg font-medium">No jobs yet</p>
-              <p className="text-sm mt-1">Job requests will appear here</p>
+                    <div className="mt-4 pt-4 border-t border-border">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-muted-foreground">
+                          Job Charge
+                        </span>
+                        <span className="text-xl font-bold text-foreground">
+                          ₹{job.charge.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                )
+              )}
             </div>
-          </Card>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-1 lg:grid-cols-2">
-            {recentJobsWithCustomers.map(
-              (
-                job: import("@/lib/firestore").Job & {
-                  customer?: { name: string };
-                }
-              ) => (
-                <Card
-                  key={job.id}
-                  className="p-6 border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/20 transition-all duration-200"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
-                        {job.description || "Job Request"}
-                      </h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                        Customer: {job.customer?.name ?? "Unknown"}
-                      </p>
-                    </div>
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${
-                        job.status === "PENDING"
-                          ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800"
-                          : job.status === "ACCEPTED"
-                          ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
-                          : job.status === "COMPLETED"
-                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border border-green-200 dark:border-green-800"
-                          : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
-                      }`}
-                    >
-                      {job.status}
-                    </span>
-                  </div>
-
-                  <div className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-                    <div className="flex items-center">
-                      <MapPin className="h-4 w-4 mr-2 flex-shrink-0 text-blue-600 dark:text-blue-400" />
-                      <span className="truncate">{job.location}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Clock className="h-4 w-4 mr-2 flex-shrink-0 text-blue-600 dark:text-blue-400" />
-                      <span>
-                        {(() => {
-                          let dateObj: Date;
-                          if (
-                            typeof job.time === "string" ||
-                            job.time instanceof Date
-                          ) {
-                            dateObj = new Date(job.time);
-                          } else if (
-                            job.time &&
-                            typeof job.time.toDate === "function"
-                          ) {
-                            dateObj = job.time.toDate();
-                          } else if (
-                            job.time &&
-                            job.time.seconds !== undefined &&
-                            job.time.nanoseconds !== undefined
-                          ) {
-                            dateObj = new Date(
-                              job.time.seconds * 1000 +
-                                job.time.nanoseconds / 1e6
-                            );
-                          } else {
-                            dateObj = new Date(0);
-                          }
-                          return `${dateObj.toLocaleDateString()} at ${dateObj.toLocaleTimeString(
-                            [],
-                            { hour: "2-digit", minute: "2-digit" }
-                          )}`;
-                        })()}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                        Job Charge
-                      </span>
-                      <span className="text-xl font-bold text-gray-900 dark:text-white">
-                        ₹{job.charge.toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </Card>
-              )
-            )}
-          </div>
-        )}
+          )}
+        </section>
+        <section aria-labelledby="dashboard-actions">
+          <h2 className="workspace-section-title" id="dashboard-actions">Quick links</h2>
+          <ul className="dashboard-links">
+            <li><Link href="/worker/job">Job requests <span>{pendingJobs} pending</span></Link></li>
+            <li><Link href={`/workers/${worker.id}`}>View public profile</Link></li>
+            <li><Link href="/worker/profile">Edit profile</Link></li>
+            <li><Link href="/worker/earnings">View earnings</Link></li>
+          </ul>
+        </section>
       </div>
     </div>
   );

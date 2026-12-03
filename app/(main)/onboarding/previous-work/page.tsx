@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,25 +8,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { FileDropzone } from "@/components/ui/file-dropzone";
+import { PortfolioUpload } from "@/components/portfolio-upload";
 import {
   ArrowLeft,
   Plus,
   X,
   Calendar,
   Clock,
-  Star,
   Camera,
   Eye,
   Edit,
   Trash2,
-  Upload,
   Grid3X3,
   List,
 } from "lucide-react";
 import { FaRupeeSign } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
-import ClickSpark from "@/components/ClickSpark";
 
 // Work Categories
 const workCategories = [
@@ -90,7 +86,7 @@ function WorkPreviewImage({
 
   if (!src || !src.trim() || imageError) {
     return (
-      <div className="w-full h-48 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center border border-gray-200 dark:border-gray-700">
+      <div className="w-full h-48 bg-muted rounded-lg flex items-center justify-center border border-border">
         <div className="text-center">
           <Camera className="h-8 w-8 text-gray-400 mx-auto mb-2" />
           <span className="text-gray-500 text-sm">No Image</span>
@@ -106,12 +102,12 @@ function WorkPreviewImage({
         alt={alt}
         width={400}
         height={300}
-        className={`${className} transition-transform duration-300 group-hover:scale-105`}
+        className={`${className} transition-transform duration-300 `}
         style={{ width: "100%", height: "auto" }}
         onError={() => setImageError(true)}
       />
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 rounded-lg flex items-center justify-center">
-        <Eye className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <Eye className="h-6 w-6 text-white  duration-300" />
       </div>
     </div>
   );
@@ -121,15 +117,24 @@ type PreviousWork = {
   id: string;
   title: string;
   description: string;
-  images: File[];
+  imageUrl?: string;
   category: string;
   dateCompleted: string;
   duration: string;
   complexity: string;
   costRange: string;
   clientRating?: number;
-  beforeImage?: File[];
-  afterImage?: File[];
+};
+
+const initialWork = {
+  title: "",
+  description: "",
+  category: "",
+  dateCompleted: "",
+  duration: "",
+  complexity: "Simple",
+  costRange: "",
+  clientRating: 5,
 };
 
 export default function PreviousWorkPage() {
@@ -141,120 +146,120 @@ export default function PreviousWorkPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  const [newWork, setNewWork] = useState({
-    title: "",
-    description: "",
-    images: [] as File[],
-    category: "",
-    dateCompleted: "",
-    duration: "",
-    complexity: "Simple",
-    costRange: "",
-    clientRating: 5,
-    beforeImage: [] as File[],
-    afterImage: [] as File[],
-  });
+  const [newWork, setNewWork] = useState(initialWork);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string>();
 
-  const addWork = () => {
-    if (newWork.title.trim() && newWork.images.length > 0) {
-      const work: PreviousWork = {
-        id: Date.now().toString(),
-        ...newWork,
-      };
-      setPreviousWorks([...previousWorks, work]);
-      setNewWork({
-        title: "",
-        description: "",
-        images: [],
-        category: "",
-        dateCompleted: "",
-        duration: "",
-        complexity: "Simple",
-        costRange: "",
-        clientRating: 5,
-        beforeImage: [],
-        afterImage: [],
-      });
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("previousWorks");
+      if (saved) setPreviousWorks(JSON.parse(saved));
+    } catch {
+      setUploadError("The saved portfolio could not be opened.");
+    }
+  }, []);
+
+  function saveDraft(works: PreviousWork[]) {
+    sessionStorage.setItem("previousWorks", JSON.stringify(works));
+    setPreviousWorks(works);
+  }
+
+  function openForm(work?: PreviousWork) {
+    setEditingWork(work ?? null);
+    setNewWork(work ? { ...work, clientRating: work.clientRating ?? 5 } : initialWork);
+    setPhoto(null);
+    setUploadError(undefined);
+    setShowAddForm(true);
+  }
+
+  async function addWork() {
+    if (!newWork.title.trim() || (!photo && !editingWork?.imageUrl) || uploading) return;
+    setUploading(true);
+    setUploadError(undefined);
+    try {
+      let imageUrl = editingWork?.imageUrl;
+      if (photo) {
+        const body = new FormData();
+        body.set("file", photo);
+        body.set("type", "work");
+        const response = await fetch("/api/upload", { method: "POST", body });
+        const result = await response.json();
+        if (!response.ok || typeof result.url !== "string") {
+          throw new Error(result.error || "Couldn’t upload the photo. Try again.");
+        }
+        imageUrl = result.url;
+      }
+      const work = { ...newWork, id: editingWork?.id ?? crypto.randomUUID(), title: newWork.title.trim(), imageUrl };
+      saveDraft(editingWork ? previousWorks.map((item) => item.id === work.id ? work : item) : [...previousWorks, work]);
       setShowAddForm(false);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Couldn’t save the project. Try again.");
+    } finally {
+      setUploading(false);
     }
-  };
+  }
 
-  const removeWork = (id: string) => {
-    setPreviousWorks(previousWorks.filter((work) => work.id !== id));
-  };
-
-  const handleContinue = () => {
-    if (previousWorks.length > 0) {
-      sessionStorage.setItem("previousWorks", JSON.stringify(previousWorks));
-    }
+  function handleContinue() {
     router.push("/onboarding/preview");
-  };
+  }
 
-  const handleSkip = () => {
+  function handleSkip() {
     router.push("/onboarding/preview");
-  };
+  }
 
   const filteredWorks =
     selectedCategory === "All"
       ? previousWorks
       : previousWorks.filter((work) => work.category === selectedCategory);
 
-  const getImageUrl = (file: File) => {
-    return URL.createObjectURL(file);
-  };
-
   return (
     <div>
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="mb-8"
         >
           <Button
             variant="ghost"
-            onClick={() => router.push("/onboarding/worker-details")}
+            disabled={uploading} onClick={() => router.push("/onboarding/worker-details")}
             className="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 mb-6"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Details
           </Button>
 
-          <div className="text-center">
-            <h1 className="text-3xl font-semibold text-gray-900 dark:text-white mb-2">
-              Portfolio & Previous Work
+          <div>
+            <h1 className="text-3xl font-semibold text-foreground mb-2">
+              Add portfolio projects
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 text-lg">
-              Showcase your expertise to build trust with customers
+            <p className="text-muted-foreground text-lg">
+              Optional. Add a photo and a few details about a job you’ve completed.
             </p>
           </div>
-        </motion.div>
+        </div>
 
         {/* Stats and Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex flex-col md:flex-row justify-between items-center mb-8 p-6 bg-blue-50/50 dark:bg-[#181818] rounded-xl border border-blue-200/50 dark:border-[#2c2c2c]"
+        <div
+          className="flex flex-col md:flex-row justify-between items-center mb-8 p-4 bg-card rounded-lg border"
         >
           <div className="flex items-center space-x-6 mb-4 md:mb-0">
             <div className="text-center">
-              <div className="text-2xl font-semibold text-gray-900 dark:text-white">
+              <div className="text-2xl font-semibold text-foreground">
                 {previousWorks.length}
               </div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">
+              <div className="text-sm text-muted-foreground">
                 Projects
               </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-semibold text-gray-900 dark:text-white">
+              <div className="text-2xl font-semibold text-foreground">
                 {previousWorks.reduce(
-                  (acc, work) => acc + work.images.length,
+                  (acc, work) => acc + Number(Boolean(work.imageUrl)),
                   0
                 )}
               </div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">
+              <div className="text-sm text-muted-foreground">
                 Photos
               </div>
             </div>
@@ -262,7 +267,7 @@ export default function PreviousWorkPage() {
 
           <div className="flex items-center space-x-4">
             {/* View Mode Toggle */}
-            <div className="flex items-center bg-white dark:bg-[#303030] rounded-lg p-1 border border-gray-200 dark:border-[#2c2c2c]">
+            <div className="flex items-center bg-card rounded-lg p-1 border border-border">
               <Button
                 variant={viewMode === "grid" ? "default" : "ghost"}
                 size="sm"
@@ -283,21 +288,18 @@ export default function PreviousWorkPage() {
 
             {/* Add Work Button */}
             <Button
-              onClick={() => setShowAddForm(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              onClick={() => openForm()} disabled={uploading}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Project
             </Button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Category Filter */}
         {previousWorks.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+          <div
             className="mb-6"
           >
             <div className="flex flex-wrap gap-2">
@@ -328,22 +330,19 @@ export default function PreviousWorkPage() {
                 }
               )}
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Add Work Form */}
-        <AnimatePresence>
+        <>
           {showAddForm && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+            <div
               className="mb-8"
             >
-              <Card className="border-2 border-gray-200/60 dark:border-[#2c2c2c] bg-white/80 dark:bg-[#181818] backdrop-blur-sm shadow-xl">
+              <Card className="border-2 border-border bg-card">
                 <CardContent className="p-6">
                   <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    <h3 className="text-xl font-semibold text-foreground">
                       Add New Project
                     </h3>
                     <Button
@@ -359,7 +358,7 @@ export default function PreviousWorkPage() {
                     {/* Basic Info */}
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Project Title *
                         </label>
                         <Input
@@ -368,12 +367,12 @@ export default function PreviousWorkPage() {
                           onChange={(e) =>
                             setNewWork({ ...newWork, title: e.target.value })
                           }
-                          className="border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                          className="border-border bg-card focus:border-ring"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Category
                         </label>
                         <select
@@ -384,7 +383,7 @@ export default function PreviousWorkPage() {
                               category: e.target.value,
                             })
                           }
-                          className="w-full p-2 border border-gray-200 dark:border-[#2c2c2c] rounded-md bg-white dark:bg-[#303030] text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-500 focus:outline-none transition-all"
+                          className="w-full p-2 border border-border rounded-md bg-card text-foreground focus:border-ring focus:outline-none"
                         >
                           <option value="">Select category</option>
                           {workCategories.map((category) => (
@@ -396,17 +395,17 @@ export default function PreviousWorkPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Complexity Level
                         </label>
                         <div className="grid grid-cols-2 gap-2">
                           {complexityLevels.map((level) => (
                             <div
                               key={level.level}
-                              className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                              className={`p-3 rounded-lg border cursor-pointer  ${
                                 newWork.complexity === level.level
-                                  ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40 shadow-sm"
-                                  : "border-gray-200 dark:border-[#2c2c2c] hover:border-blue-300 dark:hover:border-blue-600"
+                                  ? "border-blue-500 bg-accent shadow-sm"
+                                  : "border-border hover:border-blue-300 dark:hover:border-blue-600"
                               }`}
                               onClick={() =>
                                 setNewWork({
@@ -415,10 +414,10 @@ export default function PreviousWorkPage() {
                                 })
                               }
                             >
-                              <div className="text-sm font-medium text-gray-900 dark:text-white">
+                              <div className="text-sm font-medium text-foreground">
                                 {level.level}
                               </div>
-                              <div className="text-xs text-gray-500 dark:text-gray-400">
+                              <div className="text-xs text-muted-foreground">
                                 {level.description}
                               </div>
                             </div>
@@ -428,7 +427,7 @@ export default function PreviousWorkPage() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          <label className="block text-sm font-medium text-foreground mb-2">
                             Date Completed
                           </label>
                           <Input
@@ -440,11 +439,11 @@ export default function PreviousWorkPage() {
                                 dateCompleted: e.target.value,
                               })
                             }
-                            className="border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                            className="border-border bg-card focus:border-ring"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          <label className="block text-sm font-medium text-foreground mb-2">
                             Duration
                           </label>
                           <Input
@@ -456,7 +455,7 @@ export default function PreviousWorkPage() {
                                 duration: e.target.value,
                               })
                             }
-                            className="border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                            className="border-border bg-card focus:border-ring"
                           />
                         </div>
                       </div>
@@ -465,26 +464,14 @@ export default function PreviousWorkPage() {
                     {/* Images and Details */}
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Project Image *
                         </label>
-                        <FileDropzone
-                          accept="image/*"
-                          maxSize={5 * 1024 * 1024}
-                          onChange={(file) =>
-                            setNewWork({
-                              ...newWork,
-                              images: file ? [file] : [],
-                            })
-                          }
-                        />
-                        <p className="text-xs text-gray-500 mt-1">
-                          Upload an image to showcase your work
-                        </p>
+                        <PortfolioUpload file={photo} onChange={setPhoto} uploading={uploading} existing={Boolean(editingWork?.imageUrl)} />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Description
                         </label>
                         <Textarea
@@ -496,12 +483,12 @@ export default function PreviousWorkPage() {
                               description: e.target.value,
                             })
                           }
-                          className="border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all min-h-24"
+                          className="border-border bg-card focus:border-ring min-h-24"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Cost Range (Optional)
                         </label>
                         <Input
@@ -513,41 +500,38 @@ export default function PreviousWorkPage() {
                               costRange: e.target.value,
                             })
                           }
-                          className="border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                          className="border-border bg-card focus:border-ring"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200 dark:border-[#2c2c2c]">
+                  {uploadError && <p role="alert" className="mt-3 text-sm text-destructive">{uploadError}</p>}
+                  <div className="flex justify-end space-x-3 mt-6 pt-4 border-t border-border">
                     <Button
                       variant="outline"
+                      disabled={uploading}
                       onClick={() => setShowAddForm(false)}
                     >
                       Cancel
                     </Button>
                     <Button
                       onClick={addWork}
-                      disabled={
-                        !newWork.title.trim() || newWork.images.length === 0
-                      }
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                      disabled={uploading || !newWork.title.trim() || (!photo && !editingWork?.imageUrl)}
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
-                      Add Project
+                      {uploading ? "Uploading…" : editingWork ? "Save changes" : "Add project"}
                     </Button>
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+        </>
 
         {/* Portfolio Grid */}
         {filteredWorks.length > 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+          <div
             className="mb-8"
           >
             <div
@@ -557,36 +541,33 @@ export default function PreviousWorkPage() {
                   : "grid-cols-1"
               }`}
             >
-              {filteredWorks.map((work, index) => (
-                <motion.div
+              {filteredWorks.map((work) => (
+                <div
                   key={work.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
                   className="group"
                 >
-                  <Card className="border-2 border-gray-200/60 dark:border-[#2c2c2c] bg-white/80 dark:bg-[#181818] backdrop-blur-sm hover:shadow-xl hover:shadow-blue-500/10 dark:hover:shadow-blue-500/5 transition-all duration-300">
+                  <Card className="border-2 border-border bg-card duration-300">
                     <CardContent className="p-0">
                       {/* Image */}
                       <div className="relative">
-                        {work.images.length > 0 && (
+                        {work.imageUrl && (
                           <WorkPreviewImage
-                            src={getImageUrl(work.images[0])}
+                            src={work.imageUrl!}
                             alt={work.title}
                             className="w-full h-48 object-cover rounded-t-lg"
                             onClick={() =>
-                              setLightboxImage(getImageUrl(work.images[0]))
+                              setLightboxImage(work.imageUrl!)
                             }
                           />
                         )}
 
                         {/* Action Buttons */}
-                        <div className="absolute top-2 right-2 flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute top-2 right-2 flex space-x-1 ">
                           <Button
                             variant="ghost"
                             size="sm"
                             className="h-8 w-8 p-0 bg-white/80 hover:bg-white"
-                            onClick={() => setEditingWork(work)}
+                            aria-label="Edit project" disabled={uploading} onClick={() => openForm(work)}
                           >
                             <Edit className="h-4 w-4 text-gray-600" />
                           </Button>
@@ -594,24 +575,17 @@ export default function PreviousWorkPage() {
                             variant="ghost"
                             size="sm"
                             className="h-8 w-8 p-0 bg-white/80 hover:bg-white text-red-600 hover:text-red-700"
-                            onClick={() => removeWork(work.id)}
+                            aria-label="Remove project" disabled={uploading} onClick={() => saveDraft(previousWorks.filter((item) => item.id !== work.id))}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
-
-                        {/* Image Count Badge */}
-                        {work.images.length > 1 && (
-                          <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded-full text-xs">
-                            +{work.images.length - 1} more
-                          </div>
-                        )}
                       </div>
 
                       {/* Content */}
                       <div className="p-4">
                         <div className="flex justify-between items-start mb-2">
-                          <h4 className="font-semibold text-gray-900 dark:text-white text-lg">
+                          <h4 className="font-semibold text-foreground text-lg">
                             {work.title}
                           </h4>
                           {work.category && (
@@ -622,13 +596,13 @@ export default function PreviousWorkPage() {
                         </div>
 
                         {work.description && (
-                          <p className="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">
+                          <p className="text-muted-foreground text-sm mb-3 line-clamp-2">
                             {work.description}
                           </p>
                         )}
 
                         {/* Metadata */}
-                        <div className="flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                           {work.dateCompleted && (
                             <div className="flex items-center">
                               <Calendar className="h-3 w-3 mr-1" />
@@ -667,52 +641,43 @@ export default function PreviousWorkPage() {
                       </div>
                     </CardContent>
                   </Card>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         ) : (
           /* Empty State */
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+          <div
             className="text-center py-12"
           >
-            <div className="bg-blue-50/50 dark:bg-[#181818] rounded-xl p-8 max-w-md mx-auto border-2 border-blue-200/50 dark:border-[#2c2c2c]">
+            <div className="bg-accent rounded-xl p-8 max-w-md mx-auto border-2 border-blue-200/50 border-border">
               <Camera className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 No Projects Yet
               </h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <p className="text-muted-foreground mb-6">
                 Add your first project to start building your portfolio and
                 attract more customers.
               </p>
               <Button
-                onClick={() => setShowAddForm(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                onClick={() => openForm()} disabled={uploading}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Your First Project
               </Button>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Lightbox */}
-        <AnimatePresence>
+        <>
           {lightboxImage && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+            <div
               className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
               onClick={() => setLightboxImage(null)}
             >
-              <motion.div
-                initial={{ scale: 0.8 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0.8 }}
+              <div
                 className="relative max-w-4xl max-h-full"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -731,30 +696,26 @@ export default function PreviousWorkPage() {
                 >
                   <X className="h-4 w-4" />
                 </Button>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
           )}
-        </AnimatePresence>
+        </>
 
         {/* Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+        <div
           className="flex flex-col sm:flex-row gap-4 justify-between"
         >
           <Button
             variant="outline"
-            onClick={handleSkip}
-            className="border-gray-200 dark:border-[#2c2c2c] hover:bg-gray-50 dark:hover:bg-[#303030]"
+            onClick={handleSkip} disabled={uploading}
+            className="border-border hover:bg-muted"
           >
             Skip for Now
           </Button>
 
-          <ClickSpark sparkColor="#60a5fa" sparkCount={12} sparkRadius={25}>
             <Button
-              onClick={handleContinue}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              onClick={handleContinue} disabled={uploading}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               Continue to Preview
               {previousWorks.length > 0 && (
@@ -763,8 +724,7 @@ export default function PreviousWorkPage() {
                 </span>
               )}
             </Button>
-          </ClickSpark>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

@@ -54,11 +54,17 @@ export function FirebaseUserButton() {
   return (
     <div className="relative px-3" ref={dropdownRef}>
       <button
+        type="button"
+        aria-label="Account menu"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setIsOpen(false);
+        }}
         ref={buttonRef}
         className="flex items-center gap-2 rounded-full hover:opacity-80 transition-opacity"
       >
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-medium ring-1 ring-gray-200 dark:ring-gray-700 hover:ring-gray-300 dark:hover:ring-gray-600 transition-all duration-200">
+        <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-medium ring-1 ring-gray-200 dark:ring-gray-700 hover:ring-gray-300 dark:hover:ring-gray-600 duration-200">
           {photoURL ? (
             <img src={photoURL} alt={displayName} className="w-full h-full rounded-full object-cover" />
           ) : (
@@ -89,8 +95,8 @@ export function FirebaseUserButton() {
                 if (rect.width > window.innerWidth) {
                   menu.style.left = '0px';
                   menu.style.right = 'auto';
-                  menu.style.width = '100vw';
-                  menu.style.maxWidth = '100vw';
+                  menu.style.width = 'calc(100% - 1rem)';
+                  menu.style.maxWidth = 'none';
                 }
               } else if (rect.left < 0) {
                 menu.style.left = '0px';
@@ -98,11 +104,11 @@ export function FirebaseUserButton() {
               }
             }
           }}
-          className={`absolute w-64 max-w-[90vw] bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-800 z-50 ${openUp ? 'bottom-full mb-2' : 'mt-2 top-full'} right-0`}
+          className={`absolute w-64 max-w-[90vw] bg-card rounded-xl  border border-border z-50 ${openUp ? 'bottom-full mb-2' : 'mt-2 top-full'} right-0`}
         >
-          <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+          <div className="p-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-medium">
+              <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-medium">
                 {photoURL ? (
                   <img src={photoURL} alt={displayName} className="w-full h-full rounded-full object-cover" />
                 ) : (
@@ -110,10 +116,10 @@ export function FirebaseUserButton() {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                <p className="text-sm font-medium text-foreground truncate">
                   {displayName}
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   {user.email}
                 </p>
               </div>
@@ -123,7 +129,7 @@ export function FirebaseUserButton() {
           <div className="py-2">
             <button
               onClick={() => setShowSignOutConfirm(true)}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-destructive hover:bg-muted transition-colors"
             >
               <FiLogOut className="w-4 h-4" />
               <span>Sign Out</span>
@@ -134,20 +140,20 @@ export function FirebaseUserButton() {
 
       {/* Sign Out Confirmation Dialog is now outside the popup menu for robust async handling */}
       <Dialog open={showSignOutConfirm} onOpenChange={setShowSignOutConfirm}>
-        <DialogContent className="bg-white dark:bg-[#181818] rounded-2xl border border-gray-200 dark:border-[#232323] shadow-2xl">
+        <DialogContent className="bg-card rounded-2xl border border-border">
           <DialogHeader>
-            <DialogTitle className="text-blue-600 dark:text-blue-400 font-semibold">Sign Out</DialogTitle>
+            <DialogTitle className="text-primary font-semibold">Sign Out</DialogTitle>
           </DialogHeader>
-          <div className="py-4 text-gray-700 dark:text-gray-300 text-base">Are you sure you want to sign out?</div>
-          <div className="flex gap-4 pt-6 border-t border-gray-200 dark:border-[#232323]">
+          <div className="py-4 text-foreground text-base">Are you sure you want to sign out?</div>
+          <div className="flex gap-4 pt-6 border-t border-border">
             <button
-              className="flex-1 px-4 py-3 rounded-xl bg-gray-900 dark:bg-[#232323] text-gray-100 dark:text-gray-300 hover:bg-gray-800 dark:hover:bg-[#303030] transition-colors text-lg font-medium"
+              className="flex-1 px-4 py-3 rounded-xl bg-secondary text-secondary-foreground hover:bg-muted transition-colors text-lg font-medium"
               onClick={() => setShowSignOutConfirm(false)}
             >
               Cancel
             </button>
             <button
-              className="flex-1 px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors text-lg"
+              className="flex-1 px-4 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-colors text-lg"
               onClick={async () => {
                 await signOut();
                 setShowSignOutConfirm(false);

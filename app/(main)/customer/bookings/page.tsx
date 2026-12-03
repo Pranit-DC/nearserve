@@ -1,33 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { JobListError, JobListLoading, JobTable, formatJobAmount, formatJobSchedule } from "@/components/job-table";
 import { ReviewDialog } from "@/components/review-dialog";
-import ScrollList from "@/components/ui/scroll-list";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  FiCalendar,
-  FiMapPin,
-  FiUser,
-  FiClock,
-  FiStar,
   FiSearch,
-  FiFilter,
-  FiCheck,
-  FiX,
   FiAlertCircle,
-  FiPlay,
-  FiGrid,
-  FiList,
-  FiTrendingUp,
   FiCreditCard,
-  FiLock,
 } from "react-icons/fi";
-import { FaRupeeSign } from "react-icons/fa";
-import ClickSpark from "@/components/ClickSpark";
 import { toast } from "sonner";
 import Script from "next/script";
 import { useAutoRefresh } from "@/hooks/use-auto-refresh";
@@ -70,16 +53,16 @@ export default function CustomerBookingsPage() {
   const [tab, setTab] = useState<Tab>("ONGOING");
   const [acting, setActing] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const reviewTrigger = useRef<HTMLButtonElement>(null);
   const [reviewJobId, setReviewJobId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"list">("list");
   const [paymentJobId, setPaymentJobId] = useState<string | null>(null);
   const [razorpayOrder, setRazorpayOrder] = useState<RazorpayOrder | null>(
     null,
   );
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
-  const [reviewedJobs, setReviewedJobs] = useState<Set<string>>(new Set());
+  const [reviewedJobs, setReviewedJobs] = useState<Map<string, NonNullable<Job["review"]>>>(new Map());
 
   // Real-time Firestore listener - instant updates when bookings change!
   const { jobs, loading, error } = useRealtimeJobs({
@@ -95,16 +78,11 @@ export default function CustomerBookingsPage() {
     return () => clearTimeout(t);
   }, []);
 
-  // Track whether we've completed the first successful load to avoid
-  // showing the skeleton again on background refreshes.
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-  useEffect(() => {
-    if (!loading) setHasLoadedOnce(true);
-  }, [loading]);
-
   // Fallback to API if Firestore fails
   const [apiJobs, setApiJobs] = useState<Job[]>([]);
   const [fallbackActive, setFallbackActive] = useState(false);
+  const [fallbackLoading, setFallbackLoading] = useState(false);
+  const [fallbackError, setFallbackError] = useState(false);
 
   const openReview = (jobId: string) => {
     setReviewJobId(jobId);
@@ -112,6 +90,8 @@ export default function CustomerBookingsPage() {
   };
 
   const loadFromAPI = async () => {
+    setFallbackLoading(true);
+    setFallbackError(false);
     try {
       const res = await fetch("/api/customer/jobs", {
         cache: "no-store",
@@ -125,6 +105,9 @@ export default function CustomerBookingsPage() {
       console.log(`[Bookings API] Loaded ${data.jobs?.length || 0} jobs`);
     } catch (e) {
       console.error("[Bookings API] Load error:", e);
+      setFallbackError(true);
+    } finally {
+      setFallbackLoading(false);
     }
   };
 
@@ -142,10 +125,8 @@ export default function CustomerBookingsPage() {
 
   // Use either realtime jobs or API jobs, mark reviewed jobs
   const displayJobs = (fallbackActive ? apiJobs : jobs).map((job) => {
-    if (reviewedJobs.has(job.id)) {
-      return { ...job, review: { id: "pending", rating: 5, comment: null } };
-    }
-    return job;
+    const pendingReview = reviewedJobs.get(job.id);
+    return pendingReview && !job.review ? { ...job, review: pendingReview } : job;
   });
 
   // Filter and search logic
@@ -170,6 +151,7 @@ export default function CustomerBookingsPage() {
   const completeJob = async (id: string) => {
     setActing(id);
     setPaymentJobId(id);
+    setRazorpayOrder(null);
     try {
       // Step 1: Create Razorpay order
       const res = await fetch(`/api/jobs/${id}`, {
@@ -191,7 +173,7 @@ export default function CustomerBookingsPage() {
         toast.info("Opening payment gateway...");
       } else {
         toast.success("Job completed successfully!");
-        // Real-time listener will update automatically
+        if (fallbackActive) void loadFromAPI();
       }
     } catch (error) {
       console.error("Complete job error:", error);
@@ -225,10 +207,10 @@ export default function CustomerBookingsPage() {
       });
 
       if (verifyRes.ok) {
-        toast.success("✅ TEST PAYMENT SUCCESSFUL! Job completed.");
+        toast.success("Test payment succeeded. Job completed.");
         setPaymentJobId(null);
         setRazorpayOrder(null);
-        // Real-time listener will update automatically
+        if (fallbackActive) void loadFromAPI();
       } else {
         const data = await verifyRes.json();
         toast.error(data.error || "Payment verification failed");
@@ -284,7 +266,7 @@ export default function CustomerBookingsPage() {
             toast.success("Payment successful! Job completed.");
             setPaymentJobId(null);
             setRazorpayOrder(null);
-            // Real-time listener will update automatically
+            if (fallbackActive) void loadFromAPI();
           } else {
             const data = await verifyRes.json();
             toast.error(data.error || "Payment verification failed");
@@ -317,154 +299,57 @@ export default function CustomerBookingsPage() {
     razorpay.open();
   };
 
-  // Auto-open payment modal when order is ready
+  // Simulated orders can run without the external checkout script.
+  const paymentJob = (fallbackActive ? apiJobs : jobs).find((job) => job.id === paymentJobId);
+  const paymentJobReady = Boolean(paymentJob);
+  const checkoutReady = Boolean(razorpayLoaded || razorpayOrder?.orderId.startsWith("test_order_"));
   useEffect(() => {
-    if (razorpayOrder && razorpayLoaded && paymentJobId) {
-      const job = jobs.find((j) => j.id === paymentJobId);
-      if (job) {
-        processPayment(job as unknown as Job);
-      }
+    if (razorpayOrder && paymentJob && checkoutReady) {
+      processPayment(paymentJob as Job);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [razorpayOrder, razorpayLoaded, paymentJobId]);
-
-  // Status configuration
-  const getStatusConfig = (status: Job["status"]) => {
-    switch (status) {
-      case "PENDING":
-        return {
-          label: "Pending",
-          color: "bg-orange-500",
-          bgColor: "bg-orange-50 dark:bg-[#171717]",
-          textColor: "text-orange-700 dark:text-slate-200",
-          icon: FiAlertCircle,
-        };
-      case "ACCEPTED":
-        return {
-          label: "Accepted",
-          color: "bg-blue-500",
-          bgColor: "bg-blue-50 dark:bg-[#171717]",
-          textColor: "text-blue-700 dark:text-slate-200",
-          icon: FiCheck,
-        };
-      case "IN_PROGRESS":
-        return {
-          label: "In Progress",
-          color: "bg-purple-500",
-          bgColor: "bg-purple-50 dark:bg-[#171717]",
-          textColor: "text-purple-700 dark:text-slate-200",
-          icon: FiPlay,
-        };
-      case "COMPLETED":
-        return {
-          label: "Completed",
-          color: "bg-green-500",
-          bgColor: "bg-green-50 dark:bg-[#171717]",
-          textColor: "text-green-700 dark:text-slate-200",
-          icon: FiCheck,
-        };
-      case "CANCELLED":
-        return {
-          label: "Cancelled",
-          color: "bg-red-500",
-          bgColor: "bg-red-50 dark:bg-[#171717]",
-          textColor: "text-red-700 dark:text-slate-200",
-          icon: FiX,
-        };
-    }
-  };
-
-  // Skeleton loader component (updated to match new responsive card)
-  const SkeletonCard = () => (
-    <Card className="relative p-6 animate-pulse bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
-      {/* desktop pill */}
-      <div className="hidden sm:block absolute top-4 right-4 h-4 w-16 rounded-full bg-gray-200 dark:bg-[#222]"></div>
-
-      <div className="mb-4">
-        <div className="h-5 bg-gray-200 dark:bg-[#222] rounded w-3/4 mb-2"></div>
-        <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-1/2"></div>
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <div className="h-4 w-4 bg-gray-200 dark:bg-[#222] rounded"></div>
-          <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-32"></div>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="h-4 w-4 bg-gray-200 dark:bg-[#222] rounded"></div>
-          <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-40"></div>
-        </div>
-
-        <div className="p-3 bg-gray-50 dark:bg-[#181818] rounded">
-          <div className="h-8 bg-gray-200 dark:bg-[#222] rounded w-24 mb-2"></div>
-          <div className="h-6 bg-gray-200 dark:bg-[#222] rounded w-40"></div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch gap-2">
-          <div className="h-10 w-full sm:flex-1 rounded bg-gray-200 dark:bg-[#222]"></div>
-          <div className="h-10 w-full sm:w-56 rounded bg-gray-200 dark:bg-[#222]"></div>
-        </div>
-      </div>
-    </Card>
-  );
+  }, [razorpayOrder, checkoutReady, paymentJobId, paymentJobReady]);
 
   // Empty state component
   const EmptyState = ({ type }: { type: "ongoing" | "previous" }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="text-center py-16"
+    <div
+      className="rounded-lg border bg-card px-4 py-9 text-center"
     >
-      <div className="h-32 w-32 mx-auto bg-gray-100 dark:bg-[#181818] rounded-full flex items-center justify-center mb-6">
-        <FiCalendar className="h-16 w-16 text-gray-400" />
-      </div>
-      <h3 className="text-xl font-medium text-gray-900 dark:text-white mb-2">
+      <h3 className="text-xl font-medium text-foreground mb-2">
         No {type} bookings
       </h3>
-      <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
+      <p className="text-muted-foreground mb-6 max-w-md mx-auto">
         {type === "ongoing"
           ? "You don't have any active bookings at the moment. Find skilled workers to get started."
           : "Your completed and cancelled bookings will appear here."}
       </p>
       {type === "ongoing" && (
-        <ClickSpark sparkColor="#60a5fa" sparkCount={12} sparkRadius={25}>
-          <Link href="/customer/search">
-            {" "}
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              Find Workers
-            </Button>
-          </Link>
-        </ClickSpark>
+          <Button asChild variant="outline"><Link href="/customer/search">Find workers</Link></Button>
       )}
-    </motion.div>
+    </div>
   );
 
   const list = filteredList;
 
   if (isPageLoading || (loading && currentList.length === 0)) {
     return (
-      <main className="min-h-screen bg-gray-50 dark:bg-[#212121]">
+      <div className="min-h-screen bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Header skeleton */}
           <div className="mb-8">
-            <div className="h-8 bg-gray-200 dark:bg-[#232323] rounded w-48 animate-pulse mb-2"></div>
-            <div className="h-4 bg-gray-200 dark:bg-[#232323] rounded w-80 animate-pulse"></div>
+            <div className="h-8 bg-muted rounded w-48 animate-pulse mb-2"></div>
+            <div className="h-4 bg-muted rounded w-80 animate-pulse"></div>
           </div>
 
           {/* Controls skeleton */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-            <div className="h-10 bg-gray-200 dark:bg-[#232323] rounded w-56 animate-pulse"></div>
-            <div className="h-10 bg-gray-200 dark:bg-[#232323] rounded w-80 animate-pulse"></div>
+            <div className="h-10 bg-muted rounded w-56 animate-pulse"></div>
+            <div className="h-10 bg-muted rounded w-80 animate-pulse"></div>
           </div>
 
-          {/* Grid skeleton */}
-          <div className="grid gap-5 grid-cols-1 max-w-4xl mx-auto">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </div>
+          <JobListLoading label="Loading bookings" />
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -477,13 +362,11 @@ export default function CustomerBookingsPage() {
         onError={() => toast.error("Failed to load payment system")}
       />
 
-      <main className="min-h-screen bg-white dark:bg-[#212121]">
+      <div className="min-h-screen bg-card">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Test Mode Banner */}
           {razorpayOrder?.orderId?.startsWith("test_order_") && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
+            <div
               className="mb-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-center gap-3"
             >
               <FiAlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
@@ -492,19 +375,18 @@ export default function CustomerBookingsPage() {
                   Test Payment Mode Active
                 </p>
                 <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
-                  You're using dummy payments. No real money will be charged.
-                  Perfect for testing!
+                  Checkout is simulated in this development session.
                 </p>
               </div>
-            </motion.div>
+            </div>
           )}
 
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h1 className="text-3xl font-semibold text-foreground mb-2">
               My Bookings
             </h1>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-muted-foreground">
               Manage and track your service bookings
             </p>
           </div>
@@ -512,19 +394,21 @@ export default function CustomerBookingsPage() {
           {/* Controls */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             {/* Segmented Control Tabs */}
-            <div className="bg-gray-100 dark:bg-[#171717] rounded-xl p-1 flex border border-gray-200 dark:border-[#303030]">
+            <div className="workspace-tabs">
               {(["ONGOING", "PREVIOUS"] as Tab[]).map((tabOption) => (
                 <button
                   key={tabOption}
+                  type="button"
+                  aria-pressed={tab === tabOption}
                   onClick={() => setTab(tabOption)}
-                  className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`px-3 sm:px-5 py-2 border-b-2 text-sm font-medium ${
                     tab === tabOption
-                      ? "bg-white dark:bg-[#181818] text-gray-900 dark:text-white shadow-sm"
-                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {tabOption === "ONGOING" ? "Ongoing" : "Previous"}
-                  <span className="ml-2 text-xs bg-gray-200 dark:bg-[#252525] px-2 py-1 rounded-full">
+                  <span className="ml-2 text-xs bg-muted px-2 py-1 rounded-full">
                     {tabOption === "ONGOING" ? ongoing.length : previous.length}
                   </span>
                 </button>
@@ -538,40 +422,29 @@ export default function CustomerBookingsPage() {
                 placeholder="Search bookings..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-white dark:bg-[#303030] border-gray-300 dark:border-[#303030]"
+                className="pl-10 bg-card border-border"
               />
             </div>
           </div>
 
           {/* View mode removed (only list supported) */}
           {/* Content */}
-          <AnimatePresence mode="wait">
-            {loading ? (
-              <motion.div
-                key="loading"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="grid gap-5 grid-cols-1 max-w-4xl mx-auto"
-              >
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <SkeletonCard key={i} />
-                ))}
-              </motion.div>
-            ) : list.length === 0 ? (
-              <motion.div
+          <>
+            {(loading || (fallbackLoading && !list.length)) ? (
+                <JobListLoading label="Loading bookings" />
+              ) : fallbackError ? (
+                <JobListError label="Bookings could not be loaded." onRetry={loadFromAPI} />
+              ) : list.length === 0 ? (
+              <div
                 key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
               >
                 {searchQuery ? (
                   <div className="text-center py-16">
                     <FiSearch className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                    <h3 className="text-lg font-medium text-foreground mb-2">
                       No results found
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-400">
+                    <p className="text-muted-foreground">
                       Try adjusting your search terms
                     </p>
                   </div>
@@ -580,535 +453,62 @@ export default function CustomerBookingsPage() {
                     type={tab === "ONGOING" ? "ongoing" : "previous"}
                   />
                 )}
-              </motion.div>
-            ) : false ? (
-              <ScrollList
-                data={list || []}
-                itemHeight={320}
-                renderItem={(j, index) => (
-                  <Card
-                    key={j.id}
-                    className="p-6 hover:shadow-xl transition-all duration-200 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323] w-full max-w-4xl mx-auto flex flex-col overflow-hidden"
-                  >
-                    {/* Header Section */}
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">
-                          {j.description}
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                          Worker: {j.worker?.name || "Worker"}
-                        </p>
-                      </div>
-                      <span
-                        className={`text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap ${
-                          j.status === "ACCEPTED"
-                            ? "bg-blue-50 text-blue-700 dark:bg-[#171717] dark:text-slate-200"
-                            : j.status === "PENDING"
-                              ? "bg-orange-50 text-orange-700 dark:bg-[#171717] dark:text-slate-200"
-                              : j.status === "COMPLETED"
-                                ? "bg-green-50 text-green-700 dark:bg-[#171717] dark:text-slate-200"
-                                : j.status === "CANCELLED"
-                                  ? "bg-red-50 text-red-700 dark:bg-[#171717] dark:text-slate-200"
-                                  : "bg-gray-50 text-gray-700 dark:bg-[#171717] dark:text-slate-200"
-                        }`}
-                      >
-                        {j.status}
-                      </span>
-                    </div>
-
-                    {/* Details Section */}
-                    <div className="flex-1 space-y-2">
-                      {/* Time and Location Row */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                          <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                            <svg
-                              className="w-4 h-4 text-blue-600 dark:text-slate-300"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                              />
-                            </svg>
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white text-xs">
-                              Date & Time
-                            </p>
-                            <p className="text-xs">
-                              {(() => {
-                                let d = j.time;
-                                if (
-                                  d &&
-                                  typeof d === "object" &&
-                                  typeof d.toDate === "function"
-                                )
-                                  d = d.toDate();
-                                else d = new Date(d);
-                                return d && !isNaN(d.getTime())
-                                  ? d.toLocaleString()
-                                  : "—";
-                              })()}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                          <div className="w-9 h-9 rounded-xl bg-green-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                            <svg
-                              className="w-4 h-4 text-green-600 dark:text-green-400"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                            </svg>
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white text-xs">
-                              Location
-                            </p>
-                            <p className="text-xs">{j.location}</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Charge Section */}
-                      <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-[#1a1a1a] rounded-xl border border-gray-200 dark:border-[#2a2a2a]">
-                        <div className="w-9 h-9 rounded-xl bg-yellow-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                          <svg
-                            className="w-4 h-4 text-yellow-600 dark:text-yellow-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
-                            />
-                          </svg>
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                            Total Charge
-                          </p>
-                          <p className="text-base font-bold text-gray-900 dark:text-white">
-                            ₹{j.charge.toFixed(2)}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Details Description */}
-                      {j.details && (
-                        <div className="p-3 bg-gray-50 dark:bg-[#1a1a1a] rounded-xl border border-gray-200 dark:border-[#2a2a2a]">
-                          <p className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">
-                            Additional Details
-                          </p>
-                          <p className="text-xs text-gray-700 dark:text-gray-200 line-clamp-2">
-                            {j.details}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Action Buttons Section */}
-                    <div className="mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a]">
-                      {tab === "ONGOING" && j.status === "IN_PROGRESS" && (
-                        <div className="space-y-2">
-                          <Button
-                            disabled={acting === j.id || paymentProcessing}
-                            onClick={() => completeJob(j.id)}
-                            className="bg-purple-600 hover:bg-purple-500 text-white w-full"
-                          >
-                            {acting === j.id ? (
-                              <>
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2 inline-block"></div>
-                                Initiating Payment...
-                              </>
-                            ) : (
-                              <>
-                                <FiCreditCard className="h-4 w-4 mr-2 inline" />
-                                Complete & Pay ₹{j.charge.toFixed(2)}
-                              </>
-                            )}
-                          </Button>
-                          {j.platformFee && j.workerEarnings && (
-                            <div className="text-xs text-gray-500 dark:text-gray-400 space-y-1 p-2 bg-gray-50 dark:bg-[#181818] rounded">
-                              <div className="flex justify-between">
-                                <span>Worker Earnings:</span>
-                                <span className="font-medium">
-                                  ₹{j.workerEarnings.toFixed(2)}
-                                </span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span>Platform Fee (10%):</span>
-                                <span className="font-medium">
-                                  ₹{j.platformFee.toFixed(2)}
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {tab === "ONGOING" &&
-                        (j.status === "PENDING" || j.status === "ACCEPTED") && (
-                          <div className="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-[#2a2a2a] rounded-xl p-3">
-                            <div className="flex items-center gap-2 text-blue-700 dark:text-slate-200">
-                              <FiClock className="h-5 w-5" />
-                              <span className="text-sm font-medium">
-                                {j.status === "PENDING"
-                                  ? "Waiting for worker to accept"
-                                  : "Worker accepted - waiting to start work"}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      {tab === "PREVIOUS" &&
-                        j.status === "COMPLETED" &&
-                        !j.review && (
-                          <div className="mt-4">
-                            <Button
-                              onClick={() => openReview(j.id)}
-                              className="bg-emerald-600 hover:bg-emerald-500 text-white w-full"
-                            >
-                              Review
-                            </Button>
-                          </div>
-                        )}
-                      {tab === "PREVIOUS" &&
-                        j.status === "COMPLETED" &&
-                        j.review && (
-                          <div className="mt-4 text-xs text-gray-400 flex items-center gap-2">
-                            <span className="px-2 py-1 rounded bg-gray-700 text-gray-300">
-                              Rated {j.review.rating}/5
-                            </span>
-                            {j.review.comment && (
-                              <span className="line-clamp-1">
-                                &ldquo;{j.review.comment}&rdquo;
-                              </span>
-                            )}
-                          </div>
-                        )}
-                    </div>
-                  </Card>
-                )}
-              />
-            ) : (
-              <div className="space-y-4">
-                {list.map((j) => (
-                  <Card
-                    key={j.id}
-                    className="relative p-5 hover:shadow-lg transition-all duration-200 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323] flex flex-col h-full min-h-[300px]"
-                  >
-                    {/* Desktop status pill (absolute) */}
-                    <div className="hidden sm:block sm:absolute sm:top-4 sm:right-4">
-                      <span
-                        className={`text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap ${
-                          j.status === "ACCEPTED"
-                            ? "bg-blue-50 text-blue-700 dark:bg-[#171717] dark:text-slate-200"
-                            : j.status === "PENDING"
-                              ? "bg-orange-50 text-orange-700 dark:bg-[#171717] dark:text-slate-200"
-                              : j.status === "COMPLETED"
-                                ? "bg-green-50 text-green-700 dark:bg-[#171717] dark:text-slate-200"
-                                : j.status === "CANCELLED"
-                                  ? "bg-red-50 text-red-700 dark:bg-[#171717] dark:text-slate-200"
-                                  : "bg-gray-50 text-gray-700 dark:bg-[#171717] dark:text-slate-200"
-                        }`}
-                      >
-                        {j.status}
-                      </span>
-                    </div>
-
-                    {/* Header Section */}
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">
-                          {j.description}
-                        </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                          Worker: {j.worker?.name || "Worker"}
-                        </p>
-                      </div>
-
-                      {/* Mobile status inline */}
-                      <div className="sm:hidden mt-3">
-                        <span
-                          className={`text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap ${
-                            j.status === "ACCEPTED"
-                              ? "bg-blue-50 text-blue-700 dark:bg-[#171717] dark:text-slate-200"
-                              : j.status === "PENDING"
-                                ? "bg-orange-50 text-orange-700 dark:bg-[#171717] dark:text-slate-200"
-                                : j.status === "COMPLETED"
-                                  ? "bg-green-50 text-green-700 dark:bg-[#171717] dark:text-slate-200"
-                                  : j.status === "CANCELLED"
-                                    ? "bg-red-50 text-red-700 dark:bg-[#171717] dark:text-slate-200"
-                                    : "bg-gray-50 text-gray-700 dark:bg-[#171717] dark:text-slate-200"
-                          }`}
-                        >
-                          {j.status}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Details Section */}
-                    <div className="flex-1 space-y-3">
-                      {/* Time and Location Row */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                          <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#252525] flex items-center justify-center">
-                            <svg
-                              className="w-4 h-4 text-blue-600 dark:text-slate-300"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                              />
-                            </svg>
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white text-xs">
-                              Date & Time
-                            </p>
-                            <p className="text-xs">
-                              {(() => {
-                                let d = j.time;
-                                if (
-                                  d &&
-                                  typeof d === "object" &&
-                                  typeof d.toDate === "function"
-                                )
-                                  d = d.toDate();
-                                else d = new Date(d);
-                                return d && !isNaN(d.getTime())
-                                  ? d.toLocaleString()
-                                  : "—";
-                              })()}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                          <div className="w-9 h-9 rounded-xl bg-green-50 dark:bg-[#252525] flex items-center justify-center">
-                            <svg
-                              className="w-4 h-4 text-green-600 dark:text-slate-300"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                            </svg>
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white text-xs">
-                              Location
-                            </p>
-                            <p className="text-xs">{j.location}</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Charge Section */}
-                      <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-[#181818] rounded-lg">
-                        <div className="w-9 h-9 rounded-xl bg-yellow-50 dark:bg-[#252525] flex items-center justify-center">
-                          <svg
-                            className="w-4 h-4 text-yellow-600 dark:text-yellow-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
-                            />
-                          </svg>
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                            Total Charge
-                          </p>
-                          <p className="text-lg font-bold text-gray-900 dark:text-white">
-                            ₹{j.charge.toFixed(2)}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Details Description */}
-                      {j.details && (
-                        <div className="p-3 bg-blue-50 dark:bg-[#171717] rounded-lg">
-                          <p className="text-xs font-medium text-blue-600 dark:text-slate-300 mb-1">
-                            Additional Details
-                          </p>
-                          <p className="text-sm text-gray-700 dark:text-slate-200 line-clamp-2">
-                            {j.details}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Action Buttons Section */}
-                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
-                      {tab === "ONGOING" && j.status === "IN_PROGRESS" && (
-                        <div className="space-y-3">
-                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                            <Button
-                              disabled={acting === j.id || paymentProcessing}
-                              onClick={() => completeJob(j.id)}
-                              className="w-full sm:flex-1 bg-purple-600 hover:bg-purple-500 text-white inline-flex items-center justify-center gap-2"
-                            >
-                              {acting === j.id ? (
-                                <>
-                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white inline-block"></div>
-                                  <span>Initiating Payment...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <FiCreditCard className="h-4 w-4" />
-                                  <span>
-                                    Complete &amp; Pay ₹{j.charge.toFixed(2)}
-                                  </span>
-                                </>
-                              )}
-                            </Button>
-
-                            {j.platformFee && j.workerEarnings && (
-                              <div className="hidden sm:flex flex-col text-xs text-gray-500 dark:text-gray-400 p-3 bg-gray-50 dark:bg-[#181818] rounded">
-                                <div className="flex justify-between">
-                                  <span>Worker Earnings:</span>
-                                  <span className="font-medium">
-                                    ₹{j.workerEarnings.toFixed(2)}
-                                  </span>
-                                </div>
-                                <div className="flex justify-between">
-                                  <span>Platform Fee (10%):</span>
-                                  <span className="font-medium">
-                                    ₹{j.platformFee.toFixed(2)}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Mobile earnings block */}
-                          {j.platformFee && j.workerEarnings && (
-                            <div className="sm:hidden text-xs text-gray-500 dark:text-gray-400 space-y-1 p-2 bg-gray-50 dark:bg-[#181818] rounded">
-                              <div className="flex justify-between">
-                                <span>Worker Earnings:</span>
-                                <span className="font-medium">
-                                  ₹{j.workerEarnings.toFixed(2)}
-                                </span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span>Platform Fee (10%):</span>
-                                <span className="font-medium">
-                                  ₹{j.platformFee.toFixed(2)}
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {tab === "ONGOING" &&
-                        (j.status === "PENDING" || j.status === "ACCEPTED") && (
-                          <div className="bg-blue-50 dark:bg-[#171717] border border-blue-200 dark:border-[#303030] rounded-lg p-3 w-full">
-                            <div className="flex items-center gap-2 text-blue-700 dark:text-slate-200">
-                              <FiClock className="h-5 w-5" />
-                              <span className="text-sm font-medium">
-                                {j.status === "PENDING"
-                                  ? "Waiting for worker to accept"
-                                  : "Worker accepted - waiting to start work"}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-
-                      {tab === "PREVIOUS" &&
-                        j.status === "COMPLETED" &&
-                        !j.review && (
-                          <div className="mt-4">
-                            <Button
-                              onClick={() => openReview(j.id)}
-                              className="bg-emerald-600 hover:bg-emerald-500 text-white w-full"
-                            >
-                              Review
-                            </Button>
-                          </div>
-                        )}
-
-                      {tab === "PREVIOUS" &&
-                        j.status === "COMPLETED" &&
-                        j.review && (
-                          <div className="mt-4 text-xs text-gray-400 flex items-center gap-2">
-                            <span className="px-2 py-1 rounded bg-gray-700 text-gray-300">
-                              Rated {j.review.rating}/5
-                            </span>
-                            {j.review.comment && (
-                              <span className="line-clamp-1">
-                                “{j.review.comment}”
-                              </span>
-                            )}
-                          </div>
-                        )}
-                    </div>
-                  </Card>
-                ))}
               </div>
+            ) : (
+              <JobTable label={tab === "ONGOING" ? "Ongoing bookings" : "Previous bookings"} rows={list.map((job) => ({
+                id: job.id,
+                title: job.description,
+                counterpart: `Worker: ${job.worker?.name || "Worker"}`,
+                when: formatJobSchedule(job.time),
+                status: job.status,
+                charge: job.charge,
+                actions: (
+                  <>
+                    {tab === "ONGOING" && job.status === "IN_PROGRESS" && (
+                      <Button size="sm" disabled={Boolean(acting) || paymentProcessing} onClick={() => completeJob(job.id)}>
+                        <FiCreditCard aria-hidden="true" />
+                        {acting === job.id ? "Starting checkout…" : "Complete & pay"}
+                      </Button>
+                    )}
+                    {tab === "PREVIOUS" && job.status === "COMPLETED" && !job.review && (
+                      <Button size="sm" variant="outline" onClick={(event) => { reviewTrigger.current = event.currentTarget; openReview(job.id); }}>Review</Button>
+                    )}
+                    {job.review && <span className="text-xs text-muted-foreground">Rated {job.review.rating}/5</span>}
+                  </>
+                ),
+                details: (
+                  <dl className="grid gap-3 sm:grid-cols-2">
+                    <div><dt className="text-xs font-medium text-muted-foreground">Location</dt><dd className="break-words">{job.location || "Not provided"}</dd></div>
+                    {job.details && <div><dt className="text-xs font-medium text-muted-foreground">Job details</dt><dd className="whitespace-pre-wrap break-words">{job.details}</dd></div>}
+                    {job.status === "PENDING" && <div><dt className="text-xs font-medium text-muted-foreground">Next step</dt><dd>Waiting for the worker to accept.</dd></div>}
+                    {job.status === "ACCEPTED" && <div><dt className="text-xs font-medium text-muted-foreground">Next step</dt><dd>The worker has accepted the job and will start work.</dd></div>}
+                    {job.platformFee != null && job.workerEarnings != null && (
+                      <div><dt className="text-xs font-medium text-muted-foreground">Price breakdown</dt><dd>{formatJobAmount(job.workerEarnings)} worker earnings · {formatJobAmount(job.platformFee)} platform fee</dd></div>
+                    )}
+                    {job.review?.comment && <div><dt className="text-xs font-medium text-muted-foreground">Your review</dt><dd className="whitespace-pre-wrap break-words">{job.review.comment}</dd></div>}
+                  </dl>
+                ),
+              }))} />
             )}
-          </AnimatePresence>
+          </>
         </div>
 
         <ReviewDialog
           open={reviewOpen}
+          returnFocusRef={reviewTrigger}
           onOpenChange={setReviewOpen}
           jobId={reviewJobId}
-          onSubmitted={() => {
+          onSubmitted={({ rating, comment }) => {
             // Immediately mark job as reviewed in local state
             if (reviewJobId) {
-              setReviewedJobs((prev) => new Set(prev).add(reviewJobId));
+              setReviewedJobs((prev) => new Map(prev).set(reviewJobId, { id: "pending", rating, comment }));
             }
             toast.success("Review submitted successfully!");
             setReviewOpen(false);
             setReviewJobId(null);
           }}
         />
-      </main>
+      </div>
     </>
   );
 }

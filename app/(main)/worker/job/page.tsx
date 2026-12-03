@@ -1,33 +1,20 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Card } from "@/components/ui/card";
+import { JobListError, JobListLoading, JobTable, formatJobSchedule } from "@/components/job-table";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import ScrollList from "@/components/ui/scroll-list";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  FiCalendar,
-  FiMapPin,
-  FiUser,
-  FiClock,
-  FiStar,
   FiSearch,
-  FiFilter,
   FiCheck,
   FiX,
   FiAlertCircle,
   FiPlay,
-  FiGrid,
-  FiList,
-  FiTrendingUp,
-  FiBriefcase,
   FiCamera,
   FiNavigation,
   FiUpload,
 } from "react-icons/fi";
-import { FaRupeeSign } from "react-icons/fa";
-import ClickSpark from "@/components/ClickSpark";
 import { toast } from "sonner";
 import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import { useUserProfile } from "@/hooks/use-user-profile";
@@ -54,7 +41,6 @@ export default function WorkerJobsPage() {
   const [tab, setTab] = useState<Tab>("NEW");
   const [acting, setActing] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"list">("list");
   const [startWorkJobId, setStartWorkJobId] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -64,6 +50,7 @@ export default function WorkerJobsPage() {
     lng: number;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const startWorkTrigger = useRef<HTMLButtonElement>(null);
 
   // Real-time Firestore listener - instant updates when jobs change!
   const { jobs, loading, error } = useRealtimeJobs({
@@ -75,8 +62,12 @@ export default function WorkerJobsPage() {
   // Fallback to API if Firestore fails
   const [apiJobs, setApiJobs] = useState<Job[]>([]);
   const [fallbackActive, setFallbackActive] = useState(false);
+  const [fallbackLoading, setFallbackLoading] = useState(false);
+  const [fallbackError, setFallbackError] = useState(false);
 
   const loadFromAPI = async () => {
+    setFallbackLoading(true);
+    setFallbackError(false);
     try {
       const res = await fetch("/api/worker/jobs", {
         cache: "no-store",
@@ -90,6 +81,9 @@ export default function WorkerJobsPage() {
       console.log(`[Jobs API] Loaded ${data.jobs?.length || 0} jobs`);
     } catch (e) {
       console.error("[Jobs API] Load error:", e);
+      setFallbackError(true);
+    } finally {
+      setFallbackLoading(false);
     }
   };
 
@@ -120,11 +114,13 @@ export default function WorkerJobsPage() {
         toast.success(
           action === "ACCEPT" ? "Job accepted successfully!" : "Job cancelled",
         );
-        // No need to reload - realtime listener auto-updates!
+        if (fallbackActive) void loadFromAPI();
       } else {
         const data = await res.json();
         toast.error(data.error || "Action failed");
       }
+    } catch {
+      toast.error("The job could not be updated. Try again.");
     } finally {
       setActing(null);
     }
@@ -262,12 +258,8 @@ export default function WorkerJobsPage() {
 
       if (res.ok) {
         toast.success("Work started successfully!");
-        // Reset modal state
-        setStartWorkJobId(null);
-        setPhotoFile(null);
-        setPhotoPreview(null);
-        setGpsCoords(null);
-        // No need to reload - realtime listener auto-updates!
+        closeStartWork();
+        if (fallbackActive) void loadFromAPI();
       } else {
         const data = await res.json();
         toast.error(data.error || "Failed to start work");
@@ -296,6 +288,7 @@ export default function WorkerJobsPage() {
         toast.success(
           "Work marked as complete! Customer has been notified to pay.",
         );
+        if (fallbackActive) void loadFromAPI();
       } else {
         toast.error(data.error || "Failed to mark work as complete");
       }
@@ -326,138 +319,50 @@ export default function WorkerJobsPage() {
       job.location.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  // Status configuration
-  const getStatusConfig = (status: Job["status"]) => {
-    switch (status) {
-      case "PENDING":
-        return {
-          label: "Pending",
-          color: "bg-orange-500",
-          bgColor: "bg-orange-50 dark:bg-orange-900/20",
-          textColor: "text-orange-700 dark:text-orange-300",
-          icon: FiAlertCircle,
-        };
-      case "ACCEPTED":
-        return {
-          label: "Accepted",
-          color: "bg-blue-500",
-          bgColor: "bg-blue-50 dark:bg-blue-900/20",
-          textColor: "text-blue-700 dark:text-blue-300",
-          icon: FiCheck,
-        };
-      case "IN_PROGRESS":
-        return {
-          label: "In Progress",
-          color: "bg-purple-500",
-          bgColor: "bg-purple-50 dark:bg-purple-900/20",
-          textColor: "text-purple-700 dark:text-purple-300",
-          icon: FiPlay,
-        };
-      case "COMPLETED":
-        return {
-          label: "Completed",
-          color: "bg-green-500",
-          bgColor: "bg-green-50 dark:bg-green-900/20",
-          textColor: "text-green-700 dark:text-green-300",
-          icon: FiCheck,
-        };
-      case "CANCELLED":
-        return {
-          label: "Cancelled",
-          color: "bg-red-500",
-          bgColor: "bg-red-50 dark:bg-red-900/20",
-          textColor: "text-red-700 dark:text-red-300",
-          icon: FiX,
-        };
-    }
-  };
-
-  // Skeleton loader component
-  const SkeletonCard = () => (
-    <Card className="p-6 animate-pulse bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex-1 space-y-2">
-          <div className="h-5 bg-gray-200 dark:bg-[#222] rounded w-3/4"></div>
-          <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-1/2"></div>
-        </div>
-        <div className="h-6 bg-gray-200 dark:bg-[#222] rounded-full w-20 ml-4"></div>
-      </div>
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <div className="h-4 w-4 bg-gray-200 dark:bg-[#222] rounded"></div>
-          <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-32"></div>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="h-4 w-4 bg-gray-200 dark:bg-[#222] rounded"></div>
-          <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-40"></div>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="h-4 w-4 bg-gray-200 dark:bg-[#222] rounded"></div>
-          <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-24"></div>
-        </div>
-      </div>
-    </Card>
-  );
-
   // Empty state component
   const EmptyState = ({ type }: { type: "new" | "previous" }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="text-center py-16"
+    <div
+      className="rounded-lg border bg-card px-4 py-9 text-center"
     >
-      <div className="h-32 w-32 mx-auto bg-gray-100 dark:bg-[#1a1a1a] rounded-full flex items-center justify-center mb-6">
-        <FiBriefcase className="h-16 w-16 text-gray-400" />
-      </div>
-      <h3 className="text-xl font-medium text-gray-900 dark:text-white mb-2">
+      <h3 className="text-xl font-medium text-foreground mb-2">
         No {type} jobs
       </h3>
-      <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
+      <p className="text-muted-foreground mb-6 max-w-md mx-auto">
         {type === "new"
           ? "You don't have any active job requests at the moment. New opportunities will appear here."
           : "Your completed and cancelled jobs will appear here."}
       </p>
-    </motion.div>
+    </div>
   );
 
   const list = filteredList;
 
-  // Start Work Modal Component
-  const StartWorkModal = ({ jobId }: { jobId: string }) => {
-    if (startWorkJobId !== jobId) return null;
+  function closeStartWork() {
+    setStartWorkJobId(null);
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    setGpsCoords(null);
+  }
 
+  function startWorkDialog(jobId: string) {
+    const busy = acting === `${jobId}:START`;
     return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          className="bg-white dark:bg-[#181818] rounded-2xl shadow-2xl max-w-md w-full p-4 sm:p-6"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Start Work - Proof Required
-            </h3>
-            <button
-              onClick={() => {
-                setStartWorkJobId(null);
-                setPhotoFile(null);
-                setPhotoPreview(null);
-                setGpsCoords(null);
-              }}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-            >
-              <FiX className="h-6 w-6" />
-            </button>
-          </div>
-
+      <Dialog open onOpenChange={(open) => { if (!open && !busy) closeStartWork(); }}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" showCloseButton={!busy} onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          startWorkTrigger.current?.focus();
+        }}>
+          <DialogHeader>
+            <DialogTitle>Start work</DialogTitle>
+            <DialogDescription>Attach a photo and record your current location to start this job.</DialogDescription>
+          </DialogHeader>
           <div className="space-y-4">
             {/* Photo Upload Section */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Upload Work Start Photo *
               </label>
-              <div className="border-2 border-dashed border-gray-300 dark:border-[#303030] rounded-lg p-4 text-center hover:border-gray-400 dark:hover:border-[#404040] transition-colors">
+              <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-gray-400 hover:border-input transition-colors">
                 {photoPreview ? (
                   <div className="space-y-2">
                     <img
@@ -481,7 +386,7 @@ export default function WorkerJobsPage() {
                 ) : (
                   <>
                     <FiCamera className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    <p className="text-sm text-muted-foreground mb-2">
                       Take a photo at the work location
                     </p>
                     <input
@@ -502,26 +407,26 @@ export default function WorkerJobsPage() {
                   </>
                 )}
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Max size: 5MB. This proves you are at the work location.
               </p>
             </div>
 
             {/* GPS Location Section */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 GPS Location *
               </label>
-              <div className="bg-gray-50 dark:bg-[#1a1a1a] rounded-lg p-4 border border-transparent dark:border-[#2a2a2a]">
+              <div className="bg-background rounded-lg p-4 border border-transparent border-border">
                 {gpsCoords ? (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
+                    <div className="flex items-center gap-2 text-success">
                       <FiCheck className="h-5 w-5" />
                       <span className="text-sm font-medium">
                         Location Captured
                       </span>
                     </div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                    <p className="text-xs text-muted-foreground">
                       Lat: {gpsCoords.lat.toFixed(6)}, Lng:{" "}
                       {gpsCoords.lng.toFixed(6)}
                     </p>
@@ -544,7 +449,7 @@ export default function WorkerJobsPage() {
                   </Button>
                 )}
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Your exact location will be recorded for verification.
               </p>
             </div>
@@ -566,14 +471,9 @@ export default function WorkerJobsPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a]">
+            <div className="flex gap-3 pt-3 border-t border-border">
               <Button
-                onClick={() => {
-                  setStartWorkJobId(null);
-                  setPhotoFile(null);
-                  setPhotoPreview(null);
-                  setGpsCoords(null);
-                }}
+                onClick={closeStartWork}
                 variant="outline"
                 className="flex-1"
                 disabled={acting === `${jobId}:START`}
@@ -585,7 +485,7 @@ export default function WorkerJobsPage() {
                 disabled={
                   !photoFile || !gpsCoords || acting === `${jobId}:START`
                 }
-                className="flex-1 bg-purple-600 hover:bg-purple-500 text-white"
+                className="flex-1"
               >
                 {acting === `${jobId}:START` ? (
                   <>
@@ -601,20 +501,20 @@ export default function WorkerJobsPage() {
               </Button>
             </div>
           </div>
-        </motion.div>
-      </div>
+        </DialogContent>
+      </Dialog>
     );
-  };
+  }
 
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-[#212121]">
+    <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-3xl font-semibold text-foreground mb-2">
             My Jobs
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-muted-foreground">
             Manage and track your job requests
           </p>
         </div>
@@ -622,19 +522,21 @@ export default function WorkerJobsPage() {
         {/* Controls */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           {/* Segmented Control Tabs */}
-          <div className="bg-gray-100 dark:bg-[#171717] rounded-xl p-1 flex">
+          <div className="workspace-tabs">
             {(["NEW", "PREVIOUS"] as Tab[]).map((tabOption) => (
               <button
                 key={tabOption}
-                onClick={() => setTab(tabOption)}
-                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                type="button"
+                  aria-pressed={tab === tabOption}
+                  onClick={() => setTab(tabOption)}
+                className={`px-3 sm:px-5 py-2 border-b-2 text-sm font-medium ${
                   tab === tabOption
-                    ? "bg-white dark:bg-[#181818] text-gray-900 dark:text-white shadow-sm"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tabOption === "NEW" ? "New" : "Previous"}
-                <span className="ml-2 text-xs bg-gray-200 dark:bg-[#252525] px-2 py-1 rounded-full">
+                <span className="ml-2 text-xs bg-muted px-2 py-1 rounded-full">
                   {tabOption === "NEW" ? newJobs.length : previousJobs.length}
                 </span>
               </button>
@@ -648,7 +550,7 @@ export default function WorkerJobsPage() {
               placeholder="Search jobs..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white dark:bg-[#303030] border-gray-300 dark:border-[#303030]"
+              className="pl-10 bg-card border-border"
             />
           </div>
         </div>
@@ -656,580 +558,74 @@ export default function WorkerJobsPage() {
         {/* View mode removed — list-only */}
 
         {/* Content */}
-        <AnimatePresence mode="wait">
-          {loading ? (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {Array.from({ length: 6 }).map((_, i) => (
-                <SkeletonCard key={i} />
-              ))}
-            </motion.div>
-          ) : list.length === 0 ? (
-            <motion.div
+        <>
+          {(loading || (fallbackLoading && !list.length)) ? (
+              <JobListLoading label="Loading jobs" />
+            ) : fallbackError ? (
+              <JobListError label="Jobs could not be loaded." onRetry={loadFromAPI} />
+            ) : list.length === 0 ? (
+            <div
               key="empty"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
             >
               {searchQuery ? (
                 <div className="text-center py-16">
                   <FiSearch className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  <h3 className="text-lg font-medium text-foreground mb-2">
                     No results found
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
+                  <p className="text-muted-foreground">
                     Try adjusting your search terms
                   </p>
                 </div>
               ) : (
                 <EmptyState type={tab === "NEW" ? "new" : "previous"} />
               )}
-            </motion.div>
-          ) : false ? (
-            <ScrollList
-              data={list || []}
-              itemHeight={320}
-              renderItem={(j, index) => (
-                <Card
-                  key={j.id}
-                  className="p-5 hover:shadow-lg transition-all duration-200 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323] w-full max-w-4xl mx-auto flex flex-col overflow-hidden"
-                >
-                  {/* Header Section */}
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">
-                        {j.description}
-                      </h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                        Customer: {j.customer?.name || "Customer"}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap ${
-                        j.status === "ACCEPTED"
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300"
-                          : j.status === "PENDING"
-                            ? "bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-300"
-                            : j.status === "IN_PROGRESS"
-                              ? "bg-purple-50 text-purple-700 dark:bg-purple-900/20 dark:text-purple-300"
-                              : j.status === "COMPLETED"
-                                ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300"
-                                : j.status === "CANCELLED"
-                                  ? "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300"
-                                  : "bg-gray-50 text-gray-700 dark:bg-[#252525] dark:text-gray-300"
-                      }`}
-                    >
-                      {j.status}
-                    </span>
-                  </div>
-
-                  {/* Details Section */}
-                  <div className="flex-1 space-y-2">
-                    {/* Time and Location Row */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                        <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                          <svg
-                            className="w-4 h-4 text-blue-600 dark:text-blue-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white text-xs">
-                            Date & Time
-                          </p>
-                          <p className="text-xs">
-                            {(() => {
-                              let d = j.time;
-                              if (
-                                d &&
-                                typeof d === "object" &&
-                                typeof d.toDate === "function"
-                              )
-                                d = d.toDate();
-                              else d = new Date(d);
-                              return d && !isNaN(d.getTime())
-                                ? d.toLocaleString()
-                                : "—";
-                            })()}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                        <div className="w-7 h-7 rounded-lg bg-green-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                          <svg
-                            className="w-4 h-4 text-green-600 dark:text-green-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white text-xs">
-                            Location
-                          </p>
-                          <p className="text-xs">{j.location}</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Charge Section */}
-                    <div className="flex items-center gap-2 p-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-lg border border-transparent dark:border-[#2a2a2a]">
-                      <div className="w-7 h-7 rounded-lg bg-yellow-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                        <svg
-                          className="w-4 h-4 text-yellow-600 dark:text-yellow-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
-                          />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                          Charge
-                        </p>
-                        <p className="text-base font-bold text-gray-900 dark:text-white">
-                          ₹{j.charge.toFixed(2)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Details Description */}
-                    {j.details && (
-                      <div className="p-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-lg border border-transparent dark:border-[#2a2a2a]">
-                        <p className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">
-                          Additional Details
-                        </p>
-                        <p className="text-xs text-gray-700 dark:text-gray-200 line-clamp-2">
-                          {j.details}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Review Section */}
-                    {tab === "PREVIOUS" &&
-                      j.status === "COMPLETED" &&
-                      j.review && (
-                        <div className="p-2 bg-gray-50 dark:bg-[#1a1a1a] rounded-lg border border-transparent dark:border-[#2a2a2a]">
-                          <p className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1 flex items-center gap-1.5">
-                            <FiStar className="h-3 w-3" />
-                            Customer Review
-                          </p>
-                          <div className="flex items-center gap-1 mb-1">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <FiStar
-                                key={i}
-                                className={`h-3 w-3 ${
-                                  i < j.review!.rating
-                                    ? "fill-yellow-400 text-yellow-400"
-                                    : "text-gray-300 dark:text-gray-600"
-                                }`}
-                              />
-                            ))}
-                            <span className="text-xs text-gray-600 dark:text-gray-400 ml-1">
-                              {j.review.rating}/5
-                            </span>
-                          </div>
-                          {j.review.comment && (
-                            <p className="text-xs text-gray-700 dark:text-gray-200 italic line-clamp-2">
-                              &quot;{j.review.comment}&quot;
-                            </p>
-                          )}
-                        </div>
-                      )}
-                  </div>
-
-                  {/* Action Buttons Section */}
-                  {tab === "NEW" && j.status === "PENDING" && (
-                    <div className="mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a] flex gap-2">
-                      <ClickSpark
-                        sparkColor="#22c55e"
-                        sparkCount={10}
-                        sparkRadius={20}
-                      >
-                        <Button
-                          disabled={acting === `${j.id}:ACCEPT`}
-                          onClick={() => act(j.id, "ACCEPT")}
-                          className="bg-green-600 hover:bg-green-500 text-white flex-1"
-                        >
-                          {acting === `${j.id}:ACCEPT`
-                            ? "Processing..."
-                            : "Accept"}
-                        </Button>
-                      </ClickSpark>
-                      <Button
-                        disabled={acting === `${j.id}:CANCEL`}
-                        onClick={() => act(j.id, "CANCEL")}
-                        className="bg-red-600 hover:bg-red-500 text-white flex-1"
-                      >
-                        {acting === `${j.id}:CANCEL`
-                          ? "Processing..."
-                          : "Cancel"}
-                      </Button>
-                    </div>
-                  )}
-                  {tab === "NEW" && j.status === "ACCEPTED" && (
-                    <div className="mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a]">
-                      <Button
-                        onClick={() => setStartWorkJobId(j.id)}
-                        className="w-full bg-purple-600 hover:bg-purple-500 text-white"
-                      >
-                        <FiPlay className="h-4 w-4 mr-2" />
-                        Start Work (Photo + GPS Required)
-                      </Button>
-                    </div>
-                  )}
-                  {tab === "NEW" && j.status === "IN_PROGRESS" && (
-                    <div className="mt-3 pt-3 border-t border-gray-200 dark:border-[#2a2a2a]">
-                      {j.workerMarkedComplete ? (
-                        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/30 rounded-lg p-3">
-                          <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
-                            <FiCheck className="h-5 w-5" />
-                            <span className="text-sm font-medium">
-                              Work Completed
-                            </span>
-                          </div>
-                          <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-                            Waiting for customer to confirm and make payment
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <div className="bg-purple-50 dark:bg-[#1a1a1a] border border-purple-200 dark:border-purple-800/30 rounded-lg p-3">
-                            <div className="flex items-center gap-2 text-purple-700 dark:text-purple-300">
-                              <FiPlay className="h-5 w-5 animate-pulse" />
-                              <span className="text-sm font-medium">
-                                Work in Progress
-                              </span>
-                            </div>
-                          </div>
-                          <Button
-                            onClick={() => markWorkComplete(j.id)}
-                            disabled={acting === j.id}
-                            className="w-full bg-green-600 hover:bg-green-500 text-white"
-                          >
-                            {acting === j.id ? (
-                              <>
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                Processing...
-                              </>
-                            ) : (
-                              <>
-                                <FiCheck className="h-4 w-4 mr-2" />
-                                Mark Work as Completed
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </Card>
-              )}
-            />
-          ) : (
-            <div className="space-y-4">
-              {list.map((j) => (
-                <Card
-                  key={j.id}
-                  className="p-6 hover:shadow-xl transition-all duration-200 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323] flex flex-col h-full min-h-[300px] hover:border-gray-300 dark:hover:border-[#303030]"
-                >
-                  {/* Header Section */}
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">
-                        {j.description}
-                      </h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                        Customer: {j.customer?.name || "Customer"}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-xs px-3 py-1 rounded-full font-medium whitespace-nowrap ${
-                        j.status === "ACCEPTED"
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300"
-                          : j.status === "PENDING"
-                            ? "bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-300"
-                            : j.status === "IN_PROGRESS"
-                              ? "bg-purple-50 text-purple-700 dark:bg-purple-900/20 dark:text-purple-300"
-                              : j.status === "COMPLETED"
-                                ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300"
-                                : j.status === "CANCELLED"
-                                  ? "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300"
-                                  : "bg-gray-50 text-gray-700 dark:bg-[#252525] dark:text-gray-300"
-                      }`}
-                    >
-                      {j.status}
-                    </span>
-                  </div>
-
-                  {/* Details Section */}
-                  <div className="flex-1 space-y-3">
-                    {/* Time and Location Row */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-                        <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                          <svg
-                            className="w-4 h-4 text-blue-600 dark:text-blue-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white text-xs">
-                            Date & Time
-                          </p>
-                          <p className="text-xs">
-                            {(() => {
-                              let d = j.time;
-                              if (
-                                d &&
-                                typeof d === "object" &&
-                                typeof d.toDate === "function"
-                              )
-                                d = d.toDate();
-                              else d = new Date(d);
-                              return d && !isNaN(d.getTime())
-                                ? d.toLocaleString()
-                                : "—";
-                            })()}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-                        <div className="w-9 h-9 rounded-xl bg-green-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                          <svg
-                            className="w-4 h-4 text-green-600 dark:text-green-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white text-xs">
-                            Location
-                          </p>
-                          <p className="text-xs">{j.location}</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Charge Section */}
-                    <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-[#1a1a1a] rounded-xl border border-gray-200 dark:border-[#2a2a2a]">
-                      <div className="w-9 h-9 rounded-xl bg-yellow-50 dark:bg-[#252525] flex items-center justify-center flex-shrink-0">
-                        <svg
-                          className="w-4 h-4 text-yellow-600 dark:text-yellow-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
-                          />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                          Charge
-                        </p>
-                        <p className="text-lg font-bold text-gray-900 dark:text-white">
-                          ₹{j.charge.toFixed(2)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Details Description */}
-                    {j.details && (
-                      <div className="p-3 bg-gray-50 dark:bg-[#1a1a1a] rounded-xl border border-gray-200 dark:border-[#2a2a2a]">
-                        <p className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">
-                          Additional Details
-                        </p>
-                        <p className="text-sm text-gray-700 dark:text-gray-200 line-clamp-2">
-                          {j.details}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Review Section */}
-                    {tab === "PREVIOUS" &&
-                      j.status === "COMPLETED" &&
-                      j.review && (
-                        <div className="p-3 bg-gray-50 dark:bg-[#1a1a1a] rounded-xl border border-gray-200 dark:border-[#2a2a2a]">
-                          <p className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1 flex items-center gap-1.5">
-                            <FiStar className="h-3 w-3" />
-                            Customer Review
-                          </p>
-                          <div className="flex items-center gap-1 mb-1">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <FiStar
-                                key={i}
-                                className={`h-3 w-3 ${
-                                  i < j.review!.rating
-                                    ? "fill-yellow-400 text-yellow-400"
-                                    : "text-gray-300 dark:text-gray-600"
-                                }`}
-                              />
-                            ))}
-                            <span className="text-xs text-gray-600 dark:text-gray-400 ml-1">
-                              {j.review.rating}/5
-                            </span>
-                          </div>
-                          {j.review.comment && (
-                            <p className="text-xs text-gray-700 dark:text-gray-200 italic line-clamp-2">
-                              &quot;{j.review.comment}&quot;
-                            </p>
-                          )}
-                        </div>
-                      )}
-                  </div>
-
-                  {/* Action Buttons Section */}
-                  {tab === "NEW" && j.status === "PENDING" && (
-                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-[#2a2a2a] flex gap-3">
-                      <Button
-                        disabled={acting === `${j.id}:ACCEPT`}
-                        onClick={() => act(j.id, "ACCEPT")}
-                        className="bg-green-600 hover:bg-green-500 text-white flex-1"
-                      >
-                        {acting === `${j.id}:ACCEPT`
-                          ? "Processing..."
-                          : "Accept"}
-                      </Button>
-                      <Button
-                        disabled={acting === `${j.id}:CANCEL`}
-                        onClick={() => act(j.id, "CANCEL")}
-                        className="bg-red-600 hover:bg-red-500 text-white flex-1"
-                      >
-                        {acting === `${j.id}:CANCEL`
-                          ? "Processing..."
-                          : "Cancel"}
-                      </Button>
-                    </div>
-                  )}
-                  {tab === "NEW" && j.status === "ACCEPTED" && (
-                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-[#2a2a2a]">
-                      <Button
-                        onClick={() => setStartWorkJobId(j.id)}
-                        className="w-full bg-purple-600 hover:bg-purple-500 text-white"
-                      >
-                        <FiPlay className="h-4 w-4 mr-2" />
-                        Start Work (Photo + GPS Required)
-                      </Button>
-                    </div>
-                  )}
-                  {tab === "NEW" && j.status === "IN_PROGRESS" && (
-                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-[#2a2a2a]">
-                      {j.workerMarkedComplete ? (
-                        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/30 rounded-xl p-3">
-                          <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
-                            <FiCheck className="h-5 w-5" />
-                            <span className="text-sm font-medium">
-                              Work Completed
-                            </span>
-                          </div>
-                          <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-                            Waiting for customer to confirm and make payment
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <div className="bg-purple-50 dark:bg-[#1a1a1a] border border-purple-200 dark:border-purple-800/30 rounded-xl p-3">
-                            <div className="flex items-center gap-2 text-purple-700 dark:text-purple-300">
-                              <FiPlay className="h-5 w-5 animate-pulse" />
-                              <span className="text-sm font-medium">
-                                Work in Progress
-                              </span>
-                            </div>
-                          </div>
-                          <Button
-                            onClick={() => markWorkComplete(j.id)}
-                            disabled={acting === j.id}
-                            className="w-full bg-green-600 hover:bg-green-500 text-white"
-                          >
-                            {acting === j.id ? (
-                              <>
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                Processing...
-                              </>
-                            ) : (
-                              <>
-                                <FiCheck className="h-4 w-4 mr-2" />
-                                Mark Work as Completed
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </Card>
-              ))}
             </div>
+          ) : (
+            <JobTable label={tab === "NEW" ? "Current jobs" : "Previous jobs"} rows={list.map((job) => ({
+              id: job.id,
+              title: job.description,
+              counterpart: `Customer: ${job.customer?.name || "Customer"}`,
+              when: formatJobSchedule(job.time),
+              status: job.status,
+              charge: job.charge,
+              actions: (
+                <>
+                  {tab === "NEW" && job.status === "PENDING" && (
+                    <>
+                      <Button size="sm" disabled={acting === `${job.id}:ACCEPT` || acting === `${job.id}:CANCEL`} onClick={() => act(job.id, "ACCEPT")}>
+                        {acting === `${job.id}:ACCEPT` ? "Accepting…" : "Accept"}
+                      </Button>
+                      <Button size="sm" variant="outline" disabled={acting === `${job.id}:ACCEPT` || acting === `${job.id}:CANCEL`} onClick={() => act(job.id, "CANCEL")}>
+                        {acting === `${job.id}:CANCEL` ? "Cancelling…" : "Cancel"}
+                      </Button>
+                    </>
+                  )}
+                  {tab === "NEW" && job.status === "ACCEPTED" && (
+                    <Button size="sm" onClick={(event) => { startWorkTrigger.current = event.currentTarget; setStartWorkJobId(job.id); }}>Start work</Button>
+                  )}
+                  {tab === "NEW" && job.status === "IN_PROGRESS" && (
+                    job.workerMarkedComplete
+                      ? <span className="text-xs text-muted-foreground">Awaiting checkout</span>
+                      : <Button size="sm" onClick={() => markWorkComplete(job.id)} disabled={acting === job.id}>{acting === job.id ? "Saving…" : "Mark complete"}</Button>
+                  )}
+                </>
+              ),
+              details: (
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  <div><dt className="text-xs font-medium text-muted-foreground">Location</dt><dd className="break-words">{job.location || "Not provided"}</dd></div>
+                  {job.details && <div><dt className="text-xs font-medium text-muted-foreground">Job details</dt><dd className="whitespace-pre-wrap break-words">{job.details}</dd></div>}
+                  {job.workerMarkedComplete && job.status === "IN_PROGRESS" && <div><dt className="text-xs font-medium text-muted-foreground">Next step</dt><dd>Waiting for the customer to confirm and pay.</dd></div>}
+                  {job.review && <div><dt className="text-xs font-medium text-muted-foreground">Customer review · {job.review.rating}/5</dt><dd className="whitespace-pre-wrap break-words">{job.review.comment || "No written comment"}</dd></div>}
+                </dl>
+              ),
+            }))} />
           )}
-        </AnimatePresence>
+        </>
 
         {/* Start Work Modal */}
-        {startWorkJobId && <StartWorkModal jobId={startWorkJobId} />}
+        {startWorkJobId && startWorkDialog(startWorkJobId)}
       </div>
-    </main>
+    </div>
   );
 }

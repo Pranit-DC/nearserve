@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ConditionalHeader from "@/components/conditional-header";
@@ -15,18 +13,6 @@ import { GlobalErrorHandler } from "./global-error-handler";
 import { ErrorBoundary } from "./error-boundary";
 import { FCMTokenRefresher } from "@/components/fcm-token-refresher";
 import GTagTracker from "@/components/GTagTracker";
-const inter = Inter({ subsets: ["latin"] });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   title: "NearServe",
   description: "A platform for blue-collar workers and employers",
@@ -92,7 +78,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.className}`} suppressHydrationWarning>
+      <body className="site-body" suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -106,9 +92,9 @@ export default function RootLayout({
               {/* Silent FCM token refresher */}
               <FCMTokenRefresher />
 
-              {/* Header on all pages for UI consistency */}
+              <a className="skip-link" href="#main-content">Skip to content</a>
               <ConditionalHeader />
-              <main className="min-h-screen">{children}</main>
+              <main id="main-content" tabIndex={-1}>{children}</main>
               <Toaster richColors />
               {/* Conditional footer - hidden on customer/worker dashboards */}
               <ConditionalFooter />

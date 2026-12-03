@@ -1,18 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FiCalendar, FiMapPin, FiFileText, FiCheck } from "react-icons/fi";
-import ToolbarExpandable from "@/components/ui/toolbar-expandable";
+import { FiCalendar, FiMapPin, FiFileText } from "react-icons/fi";
+import { BookingWizard } from "@/components/booking-wizard";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { FaRupeeSign } from "react-icons/fa";
 import SmartDateTimePicker from "@/components/ui/smart-date-time-picker";
 import OpenStreetMapInput from "@/components/ui/openstreetmap-input";
-import { X as XIcon, AlertCircle as AlertCircleIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import ClickSpark from "@/components/ClickSpark";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -49,15 +47,6 @@ export default function BookWorkerButton({
 
   // Track which steps are completed
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
-
-  // Effect to cleanup body scroll on unmount
-  React.useEffect(() => {
-    return () => {
-      if (typeof document !== "undefined") {
-        document.body.style.overflow = "unset";
-      }
-    };
-  }, []);
 
   // Geolocation badge component
   function GeoBadge() {
@@ -119,10 +108,10 @@ export default function BookWorkerButton({
         type="button"
         onClick={handleGeolocate}
         disabled={status === "loading"}
-        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border transition-all ${
+        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border  ${
           status === "done"
-            ? "bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-700 text-green-700 dark:text-green-300"
-            : "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400"
+            ? "bg-success-surface border-green-300 dark:border-green-700 text-success"
+            : "bg-card border-border text-foreground hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400"
         } ${status === "loading" ? "opacity-50 cursor-not-allowed" : ""}`}
       >
         <FiMapPin className="w-4 h-4" />
@@ -355,495 +344,414 @@ export default function BookWorkerButton({
     setError(null);
   };
 
-  // Open dialog and prevent body scroll
-  const openDialog = () => {
+  function openDialog() {
     if (!user) {
-      if (typeof window !== "undefined") {
-        window.location.href = "/sign-in";
-      }
+      router.push("/sign-in");
       return;
     }
     resetForm();
-    // Prefill proposed budget with worker's minimum fee when available
-    setBooking((prev) => ({
-      ...prev,
-      charge: minimumFee ? String(minimumFee) : "",
-    }));
+    setBooking((prev) => ({ ...prev, charge: minimumFee ? String(minimumFee) : "" }));
     setOpen(true);
-    // Prevent body scroll when modal is open
-    if (typeof document !== "undefined") {
-      document.body.style.overflow = "hidden";
-    }
-  };
+  }
 
-  // Close dialog and restore body scroll
-  const closeDialog = () => {
+  function closeDialog() {
     setOpen(false);
-    if (typeof document !== "undefined") {
-      document.body.style.overflow = "unset";
-    }
-  };
-
-  // Effect to cleanup body scroll on unmount
-  React.useEffect(() => {
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, []);
+  }
 
   return (
-    <>
-      <ClickSpark sparkColor="#60a5fa" sparkCount={10} sparkRadius={20}>
-        <Button
-          onClick={openDialog}
-          className={`${
-            className ?? ""
-          } bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm transition-all`}
-        >
-          Book
-        </Button>
-      </ClickSpark>
-
-      {/* Portal for full-screen modal */}
-      {open &&
-        typeof window !== "undefined" &&
-        createPortal(
-          <>
-            {/* Overlay backdrop - full screen blur */}
-            <div
-              className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
-              onClick={closeDialog}
-              style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-              }}
-            />
-
-            {/* ToolbarExpandable as main popup - prevent body scroll */}
-            <div
-              className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none animate-in fade-in zoom-in-95 duration-200"
-              style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-              }}
-            >
-              <div
-                className="pointer-events-auto w-full max-w-3xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {/* Error Display - floating above */}
-                {error && (
-                  <div className="mb-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-2 shadow-lg animate-in slide-in-from-top-2 duration-200">
-                    <AlertCircleIcon className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-red-700 dark:text-red-300 text-sm font-medium">
-                      {error}
+    <Dialog open={open} onOpenChange={(next) => {
+      if (next) openDialog();
+      else if (!loading) closeDialog();
+    }}>
+      <DialogTrigger asChild><Button className={className}>Book</Button></DialogTrigger>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-3xl" showCloseButton={!loading}>
+        <DialogHeader className="border-b px-4 py-4 pr-10 text-left sm:px-6">
+          <DialogTitle>Book a service</DialogTitle>
+          <DialogDescription>{workerName ? `Request a booking with ${workerName}.` : "Tell the worker what you need and choose a time."}</DialogDescription>
+        </DialogHeader>
+        <BookingWizard
+          completed={completedSteps}
+          error={error}
+          steps={[
+            {
+              id: "job-details",
+              title: "Job Details",
+              description: "What work needs to be done",
+              icon: FiFileText,
+              content: (
+                <div className="space-y-4 sm:space-y-6">
+                  <div>
+                    <label
+                      htmlFor="description"
+                      className="block text-xs sm:text-sm font-semibold text-foreground mb-1.5 sm:mb-2"
+                    >
+                      Job Title <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      id="description"
+                      value={booking.description}
+                      onChange={(e) =>
+                        setBooking({
+                          ...booking,
+                          description: e.target.value,
+                        })
+                      }
+                      placeholder="e.g., Fix leaking kitchen sink"
+                      className="text-sm sm:text-base py-3 sm:py-4 md:py-6"
+                      autoFocus={currentStep === "job-details"}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1 sm:mt-1.5">
+                      Briefly describe the work you need done
                     </p>
                   </div>
-                )}
 
-                <ToolbarExpandable
-                  steps={[
-                    {
-                      id: "job-details",
-                      title: "Job Details",
-                      description: "What work needs to be done",
-                      icon: FiFileText,
-                      content: (
-                        <div className="space-y-4 sm:space-y-6">
-                          <div>
-                            <label
-                              htmlFor="description"
-                              className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5 sm:mb-2"
-                            >
-                              Job Title <span className="text-red-500">*</span>
-                            </label>
-                            <Input
-                              id="description"
-                              value={booking.description}
-                              onChange={(e) =>
-                                setBooking({
-                                  ...booking,
-                                  description: e.target.value,
-                                })
-                              }
-                              placeholder="e.g., Fix leaking kitchen sink"
-                              className="text-sm sm:text-base py-3 sm:py-4 md:py-6"
-                              autoFocus={currentStep === "job-details"}
-                            />
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 sm:mt-1.5">
-                              Briefly describe the work you need done
-                            </p>
-                          </div>
+                  <div>
+                    <label
+                      htmlFor="details"
+                      className="block text-xs sm:text-sm font-semibold text-foreground mb-1.5 sm:mb-2"
+                    >
+                      Additional Details (Optional)
+                    </label>
+                    <Textarea
+                      id="details"
+                      value={booking.details}
+                      onChange={(e) =>
+                        setBooking({
+                          ...booking,
+                          details: e.target.value,
+                        })
+                      }
+                      placeholder="Add any specific requirements, materials needed, or other context..."
+                      rows={4}
+                      className="resize-none text-sm"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1 sm:mt-1.5">
+                      Provide more context to help the worker prepare
+                    </p>
+                  </div>
 
-                          <div>
-                            <label
-                              htmlFor="details"
-                              className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5 sm:mb-2"
-                            >
-                              Additional Details (Optional)
-                            </label>
-                            <Textarea
-                              id="details"
-                              value={booking.details}
-                              onChange={(e) =>
-                                setBooking({
-                                  ...booking,
-                                  details: e.target.value,
-                                })
-                              }
-                              placeholder="Add any specific requirements, materials needed, or other context..."
-                              rows={4}
-                              className="resize-none text-sm"
-                            />
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 sm:mt-1.5">
-                              Provide more context to help the worker prepare
-                            </p>
-                          </div>
+                  {/* Step Actions */}
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <Button
+                      type="button"
+                      onClick={closeDialog}
+                      variant="ghost"
+                      size="sm"
+                      disabled={loading}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handleNext}
+                      size="sm"
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                    >
+                      Next: Schedule
+                    </Button>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              id: "schedule",
+              title: "Schedule",
+              description: "When you need it",
+              icon: FiCalendar,
+              content: (
+                <div className="space-y-4 sm:space-y-6">
+                  <div>
+                    <label className="block text-xs sm:text-sm font-semibold text-foreground mb-1.5 sm:mb-2">
+                      When do you need this done?{" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <SmartDateTimePicker
+                      value={
+                        booking.datetime
+                          ? new Date(booking.datetime)
+                          : undefined
+                      }
+                      onChange={(date: Date) =>
+                        setBooking({
+                          ...booking,
+                          datetime: date.toISOString(),
+                        })
+                      }
+                      className="w-full"
+                    />
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Type naturally (e.g., &ldquo;tomorrow at
+                      2pm&rdquo;) or use the calendar picker
+                    </p>
+                  </div>
 
-                          {/* Step Actions */}
-                          <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <Button
-                              type="button"
-                              onClick={closeDialog}
-                              variant="ghost"
-                              size="sm"
-                              disabled={loading}
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              type="button"
-                              onClick={handleNext}
-                              size="sm"
-                              className="bg-blue-600 hover:bg-blue-700 text-white"
-                            >
-                              Next: Schedule
-                            </Button>
-                          </div>
+                  <div className="p-3 sm:p-4 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200/50 dark:border-blue-800/50 rounded-lg">
+                    <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-200">
+                      <strong>💡 Tip:</strong> The worker will confirm
+                      availability. Flexible timing increases chances of
+                      acceptance.
+                    </p>
+                  </div>
+
+                  {/* Step Actions */}
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        onClick={handlePrevious}
+                        variant="outline"
+                        size="sm"
+                        disabled={loading}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={closeDialog}
+                        variant="ghost"
+                        size="sm"
+                        disabled={loading}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={handleNext}
+                      size="sm"
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                    >
+                      Next: Location
+                    </Button>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              id: "location",
+              title: "Location",
+              description: "Where the work is",
+              icon: FiMapPin,
+              content: (
+                <div className="space-y-4 sm:space-y-6">
+                  <div>
+                    <label htmlFor="booking-location" className="block text-xs sm:text-sm font-semibold text-foreground mb-1.5 sm:mb-2">
+                      Work location{" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <OpenStreetMapInput
+                      id="booking-location"
+                      value={booking.location}
+                      onChange={(location) => setBooking((previous) => ({ ...previous, location, locationLat: "", locationLng: "" }))}
+                      onSelect={(sel) => {
+                        const display = sel?.displayName || "";
+                        const lat = sel?.coords?.lat || "";
+                        const lng = sel?.coords?.lng || "";
+                        setBooking({
+                          ...booking,
+                          location: display,
+                          locationLat: String(lat),
+                          locationLng: String(lng),
+                        });
+                      }}
+                      inputClassName="text-base py-6"
+                    />
+                  </div>
+
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Or use your current location:
+                    </p>
+                    <GeoBadge />
+                  </div>
+
+                  {/* Step Actions */}
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        onClick={handlePrevious}
+                        variant="outline"
+                        size="sm"
+                        disabled={loading}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={closeDialog}
+                        variant="ghost"
+                        size="sm"
+                        disabled={loading}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={handleNext}
+                      size="sm"
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                    >
+                      Next: Pricing
+                    </Button>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              id: "pricing",
+              title: "Pricing",
+              description: "Your proposed budget",
+              icon: FaRupeeSign,
+              content: (
+                <div className="space-y-4 sm:space-y-6">
+                  <div>
+                    <label
+                      htmlFor="charge"
+                      className="block text-xs sm:text-sm font-semibold text-foreground mb-1.5 sm:mb-2"
+                    >
+                      Your Proposed Budget (₹){" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-lg">
+                        ₹
+                      </span>
+                      <Input
+                        id="charge"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={booking.charge}
+                        onChange={(e) =>
+                          setBooking({
+                            ...booking,
+                            charge: e.target.value,
+                          })
+                        }
+                        placeholder="500"
+                        className="pl-10 py-6 text-lg"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1.5">
+                      You can negotiate the final price with the worker
+                    </p>
+
+                    {minimumFee ? (
+                      <div className="mt-3 text-xs text-foreground">
+                        <span className="font-medium">
+                          Minimum fee:
+                        </span>
+                        <span className="ml-2 text-primary font-semibold">
+                          ₹{minimumFee}
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {/* Review Summary */}
+                  <div className="mt-4 sm:mt-6 md:mt-8 p-4 sm:p-6 bg-background border border-border rounded-lg">
+                    <h4 className="text-xs sm:text-sm font-bold text-foreground mb-3 sm:mb-4">
+                      Booking Summary
+                    </h4>
+                    <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">
+                          Job:
+                        </span>
+                        <span className="font-medium text-foreground">
+                          {booking.description || "Not set"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">
+                          When:
+                        </span>
+                        <span className="font-medium text-foreground">
+                          {booking.datetime
+                            ? new Date(
+                                booking.datetime,
+                              ).toLocaleString()
+                            : "Not set"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">
+                          Location:
+                        </span>
+                        <span className="font-medium text-foreground text-right max-w-xs truncate">
+                          {booking.location || "Not set"}
+                        </span>
+                      </div>
+
+                      {minimumFee ? (
+                        <div className="flex justify-between mt-2">
+                          <span className="text-muted-foreground font-semibold text-xs sm:text-sm">
+                            Minimum Fee:
+                          </span>
+                          <span className="font-semibold text-foreground text-base sm:text-lg">
+                            ₹{minimumFee}
+                          </span>
                         </div>
-                      ),
-                    },
-                    {
-                      id: "schedule",
-                      title: "Schedule",
-                      description: "When you need it",
-                      icon: FiCalendar,
-                      content: (
-                        <div className="space-y-4 sm:space-y-6">
-                          <div>
-                            <label className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5 sm:mb-2">
-                              When do you need this done?{" "}
-                              <span className="text-red-500">*</span>
-                            </label>
-                            <SmartDateTimePicker
-                              value={
-                                booking.datetime
-                                  ? new Date(booking.datetime)
-                                  : undefined
-                              }
-                              onChange={(date: Date) =>
-                                setBooking({
-                                  ...booking,
-                                  datetime: date.toISOString(),
-                                })
-                              }
-                              className="w-full"
-                            />
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                              Type naturally (e.g., &ldquo;tomorrow at
-                              2pm&rdquo;) or use the calendar picker
-                            </p>
-                          </div>
+                      ) : null}
 
-                          <div className="p-3 sm:p-4 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200/50 dark:border-blue-800/50 rounded-lg">
-                            <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-200">
-                              <strong>💡 Tip:</strong> The worker will confirm
-                              availability. Flexible timing increases chances of
-                              acceptance.
-                            </p>
-                          </div>
+                      <div className="flex justify-between pt-2 sm:pt-3 border-t border-border">
+                        <span className="text-muted-foreground font-semibold text-xs sm:text-sm">
+                          Proposed Price:
+                        </span>
+                        <span className="font-bold text-primary text-base sm:text-lg">
+                          ₹{booking.charge || "0"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
 
-                          {/* Step Actions */}
-                          <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <div className="flex gap-2">
-                              <Button
-                                type="button"
-                                onClick={handlePrevious}
-                                variant="outline"
-                                size="sm"
-                                disabled={loading}
-                              >
-                                Previous
-                              </Button>
-                              <Button
-                                type="button"
-                                onClick={closeDialog}
-                                variant="ghost"
-                                size="sm"
-                                disabled={loading}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                            <Button
-                              type="button"
-                              onClick={handleNext}
-                              size="sm"
-                              className="bg-blue-600 hover:bg-blue-700 text-white"
-                            >
-                              Next: Location
-                            </Button>
-                          </div>
-                        </div>
-                      ),
-                    },
-                    {
-                      id: "location",
-                      title: "Location",
-                      description: "Where the work is",
-                      icon: FiMapPin,
-                      content: (
-                        <div className="space-y-4 sm:space-y-6">
-                          <div>
-                            <label className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5 sm:mb-2">
-                              Work Location{" "}
-                              <span className="text-red-500">*</span>
-                            </label>
-                            <OpenStreetMapInput
-                              onSelect={(sel) => {
-                                const display = sel?.displayName || "";
-                                const lat = sel?.coords?.lat || "";
-                                const lng = sel?.coords?.lng || "";
-                                setBooking({
-                                  ...booking,
-                                  location: display,
-                                  locationLat: String(lat),
-                                  locationLng: String(lng),
-                                });
-                              }}
-                              inputClassName="text-base py-6"
-                            />
-                            {booking.location && (
-                              <div className="mt-2 p-3 bg-green-50/50 dark:bg-green-950/30 border border-green-200/50 dark:border-green-800/50 rounded-md">
-                                <p className="text-sm text-green-800 dark:text-green-200">
-                                  {booking.location}
-                                </p>
-                              </div>
-                            )}
-                          </div>
+                  {/* Step Actions */}
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        onClick={handlePrevious}
+                        variant="outline"
+                        size="sm"
+                        disabled={loading}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={closeDialog}
+                        variant="ghost"
+                        size="sm"
+                        disabled={loading}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                      <Button
+                        type="button"
+                        onClick={handleSubmit}
+                        disabled={loading}
+                        size="sm"
 
-                          <div>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                              Or use your current location:
-                            </p>
-                            <GeoBadge />
-                          </div>
-
-                          {/* Step Actions */}
-                          <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <div className="flex gap-2">
-                              <Button
-                                type="button"
-                                onClick={handlePrevious}
-                                variant="outline"
-                                size="sm"
-                                disabled={loading}
-                              >
-                                Previous
-                              </Button>
-                              <Button
-                                type="button"
-                                onClick={closeDialog}
-                                variant="ghost"
-                                size="sm"
-                                disabled={loading}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                            <Button
-                              type="button"
-                              onClick={handleNext}
-                              size="sm"
-                              className="bg-blue-600 hover:bg-blue-700 text-white"
-                            >
-                              Next: Pricing
-                            </Button>
-                          </div>
-                        </div>
-                      ),
-                    },
-                    {
-                      id: "pricing",
-                      title: "Pricing",
-                      description: "Your proposed budget",
-                      icon: FaRupeeSign,
-                      content: (
-                        <div className="space-y-4 sm:space-y-6">
-                          <div>
-                            <label
-                              htmlFor="charge"
-                              className="block text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5 sm:mb-2"
-                            >
-                              Your Proposed Budget (₹){" "}
-                              <span className="text-red-500">*</span>
-                            </label>
-                            <div className="relative">
-                              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-lg">
-                                ₹
-                              </span>
-                              <Input
-                                id="charge"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                value={booking.charge}
-                                onChange={(e) =>
-                                  setBooking({
-                                    ...booking,
-                                    charge: e.target.value,
-                                  })
-                                }
-                                placeholder="500"
-                                className="pl-10 py-6 text-lg"
-                              />
-                            </div>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
-                              You can negotiate the final price with the worker
-                            </p>
-
-                            {minimumFee ? (
-                              <div className="mt-3 text-xs text-gray-700 dark:text-gray-300">
-                                <span className="font-medium">
-                                  Minimum fee:
-                                </span>
-                                <span className="ml-2 text-blue-600 dark:text-blue-400 font-semibold">
-                                  ₹{minimumFee}
-                                </span>
-                              </div>
-                            ) : null}
-                          </div>
-
-                          {/* Review Summary */}
-                          <div className="mt-4 sm:mt-6 md:mt-8 p-4 sm:p-6 bg-gray-50 dark:bg-[#171717] border border-gray-200 dark:border-gray-800 rounded-lg">
-                            <h4 className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200 mb-3 sm:mb-4">
-                              Booking Summary
-                            </h4>
-                            <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
-                              <div className="flex justify-between">
-                                <span className="text-gray-600 dark:text-gray-400">
-                                  Job:
-                                </span>
-                                <span className="font-medium text-gray-900 dark:text-white">
-                                  {booking.description || "Not set"}
-                                </span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-gray-600 dark:text-gray-400">
-                                  When:
-                                </span>
-                                <span className="font-medium text-gray-900 dark:text-white">
-                                  {booking.datetime
-                                    ? new Date(
-                                        booking.datetime,
-                                      ).toLocaleString()
-                                    : "Not set"}
-                                </span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-gray-600 dark:text-gray-400">
-                                  Location:
-                                </span>
-                                <span className="font-medium text-gray-900 dark:text-white text-right max-w-xs truncate">
-                                  {booking.location || "Not set"}
-                                </span>
-                              </div>
-
-                              {minimumFee ? (
-                                <div className="flex justify-between mt-2">
-                                  <span className="text-gray-600 dark:text-gray-400 font-semibold text-xs sm:text-sm">
-                                    Minimum Fee:
-                                  </span>
-                                  <span className="font-semibold text-gray-900 dark:text-white text-base sm:text-lg">
-                                    ₹{minimumFee}
-                                  </span>
-                                </div>
-                              ) : null}
-
-                              <div className="flex justify-between pt-2 sm:pt-3 border-t border-gray-300 dark:border-gray-700">
-                                <span className="text-gray-600 dark:text-gray-400 font-semibold text-xs sm:text-sm">
-                                  Proposed Price:
-                                </span>
-                                <span className="font-bold text-blue-600 dark:text-blue-400 text-base sm:text-lg">
-                                  ₹{booking.charge || "0"}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Step Actions */}
-                          <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <div className="flex gap-2">
-                              <Button
-                                type="button"
-                                onClick={handlePrevious}
-                                variant="outline"
-                                size="sm"
-                                disabled={loading}
-                              >
-                                Previous
-                              </Button>
-                              <Button
-                                type="button"
-                                onClick={closeDialog}
-                                variant="ghost"
-                                size="sm"
-                                disabled={loading}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                            <ClickSpark
-                              sparkColor="#22c55e"
-                              sparkCount={12}
-                              sparkRadius={25}
-                            >
-                              <Button
-                                type="button"
-                                onClick={handleSubmit}
-                                disabled={loading}
-                                size="sm"
-                                className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-md"
-                              >
-                                {loading ? "Creating..." : "Confirm & Book"}
-                              </Button>
-                            </ClickSpark>
-                          </div>
-                        </div>
-                      ),
-                    },
-                  ]}
-                  activeStep={currentStep}
-                  onActiveStepChange={(stepId) => {
-                    if (stepId && canNavigateToStep(stepId)) {
-                      setCurrentStep(stepId);
-                      setError(null);
-                    }
-                  }}
-                  expanded={true}
-                  className="max-w-full"
-                />
-              </div>
-            </div>
-          </>,
-          document.body,
-        )}
-    </>
+                      >
+                        {loading ? "Creating..." : "Confirm & Book"}
+                      </Button>
+                  </div>
+                </div>
+              ),
+            },
+          ]}
+          activeStep={currentStep}
+          onStepChange={(stepId) => {
+            if (canNavigateToStep(stepId)) {
+              setCurrentStep(stepId);
+              setError(null);
+            }
+          }}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }

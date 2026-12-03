@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent } from "@/components/ui/card";
+import { OnboardingFormSection } from "@/components/onboarding-blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,15 +13,12 @@ import {
   LocateFixed,
   Loader2,
   MapPin,
-  Sparkles,
   ArrowRight,
 } from "lucide-react";
 import { customerFormSchema, type CustomerFormData } from "@/lib/schema";
 import OpenStreetMapInput from "@/components/ui/openstreetmap-input";
 import { useLocation } from "@/hooks/use-location";
 import { formatDisplayAddress } from "@/lib/location";
-import ClickSpark from "@/components/ClickSpark";
-import { motion } from "framer-motion";
 
 export default function CustomerDetailsPage() {
   const router = useRouter();
@@ -50,6 +48,7 @@ export default function CustomerDetailsPage() {
     setIsLoading(true);
 
     // Store form data in sessionStorage for later use
+    sessionStorage.removeItem("workerDetails");
     sessionStorage.setItem("customerDetails", JSON.stringify(data));
 
     // Navigate to preview page
@@ -98,94 +97,70 @@ export default function CustomerDetailsPage() {
     <div>
       <div className="max-w-4xl mx-auto">
         {/* Header with motion */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="mb-6 space-y-3"
         >
           <Button
             variant="ghost"
             onClick={() => router.push("/onboarding")}
-            className="mb-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+            className="mb-2 text-muted-foreground hover:text-gray-900 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Role Selection
           </Button>
 
-          <div className="text-center space-y-2">
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">
+          <div className="space-y-2">
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
               Customer Profile Setup
             </h1>
-            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            <p className="text-sm text-muted-foreground max-w-2xl">
               Tell us where you&apos;re located so we can connect you with
               nearby workers
             </p>
           </div>
-        </motion.div>
+        </div>
 
         {/* Form Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+        <div
         >
-          <Card className="border-2 border-gray-200/60 dark:border-[#2c2c2c] bg-white/80 dark:bg-[#181818] backdrop-blur-sm shadow-xl">
-            <CardContent className="p-6 md:p-8">
-              {/* Step Badge */}
-              <div className="flex items-center justify-center mb-6">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200/50 dark:border-blue-400/20">
-                  <Sparkles className="h-4 w-4 text-blue-500 dark:text-blue-400" />
-                  <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
-                    Location Setup
-                  </span>
-                </div>
-              </div>
+          <Card className="bg-card">
+            <CardContent className="p-4 sm:p-6">
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                <div className="space-y-6">
-                  <div className="text-center mb-6">
-                    <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                      Address Information
-                    </h2>
-                    <p className="text-sm md:text-base text-gray-600 dark:text-gray-400">
-                      Tell us where you&apos;re located so we can find workers
-                      near you
-                    </p>
-                  </div>
+                <OnboardingFormSection title="Contact and address" description="Add a phone number and the address you use for bookings.">
 
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
+                  <div
                     className="space-y-4"
                   >
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                      <label htmlFor="customer-phone" className="block text-sm font-semibold text-foreground mb-2">
                         Phone Number
                       </label>
                       <Input
+                        id="customer-phone"
                         placeholder="10-digit mobile number"
                         {...register("phone")}
                         maxLength={10}
-                        className="h-11 md:h-12 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                        className="h-11 md:h-12 border-border bg-card focus:border-ring"
                         onChange={(e) => {
                           const value = e.target.value.replace(/\D/g, "");
                           setValue("phone", value);
                         }}
                       />
                       {errors.phone && (
-                        <p className="text-red-500 text-sm mt-2">
+                        <p className="text-destructive text-sm mt-2">
                           {errors.phone.message}
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                      <label htmlFor="customer-address" className="block text-sm font-semibold text-foreground mb-2">
                         Full Address
                       </label>
                       <div className="flex flex-col gap-3 sm:flex-row">
                         <div className="flex-1">
                           <OpenStreetMapInput
+                            id="customer-address"
                             value={watch("address")}
                             onChange={(v) => {
                               setValue("address", v, { shouldValidate: true });
@@ -194,14 +169,14 @@ export default function CustomerDetailsPage() {
                             }}
                             onSelect={applyGeocode}
                             placeholder="Search your address"
-                            inputClassName="h-11 md:h-12 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                            inputClassName="h-11 md:h-12 border-border bg-card focus:border-ring "
                           />
                         </div>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={getCurrentPosition}
-                          className="whitespace-nowrap h-11 md:h-12 px-4 border-gray-200 dark:border-gray-700"
+                          className="whitespace-nowrap h-11 md:h-12 px-4 border-border"
                           disabled={geoStatus === "locating"}
                         >
                           {geoStatus === "locating" ? (
@@ -215,102 +190,95 @@ export default function CustomerDetailsPage() {
                           <span className="sm:hidden">Location</span>
                         </Button>
                       </div>
-                      {geoError && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{geoError}</p>}
+                      {geoError && <p role="alert" className="mt-2 text-sm text-destructive">{geoError}</p>}
                       {errors.address && (
-                        <p className="text-red-500 text-sm mt-2">
+                        <p className="text-destructive text-sm mt-2">
                           {errors.address.message}
                         </p>
                       )}
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
+                      <div
                       >
+                        <label className="mb-2 block text-sm font-semibold" htmlFor="customer-city">City</label>
                         <Input
+                          id="customer-city"
                           placeholder="City"
                           {...register("city")}
-                          className="h-11 md:h-12 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                          className="h-11 md:h-12 border-border bg-card focus:border-ring"
                         />
                         {errors.city && (
-                          <p className="text-red-500 text-sm mt-1">
+                          <p className="text-destructive text-sm mt-1">
                             {errors.city.message}
                           </p>
                         )}
-                      </motion.div>
+                      </div>
 
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
+                      <div
                       >
+                        <label className="mb-2 block text-sm font-semibold" htmlFor="customer-state">State</label>
                         <Input
+                          id="customer-state"
                           placeholder="State"
                           {...register("state")}
-                          className="h-11 md:h-12 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                          className="h-11 md:h-12 border-border bg-card focus:border-ring"
                         />
                         {errors.state && (
-                          <p className="text-red-500 text-sm mt-1">
+                          <p className="text-destructive text-sm mt-1">
                             {errors.state.message}
                           </p>
                         )}
-                      </motion.div>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4 }}
+                      <div
                       >
+                        <label className="mb-2 block text-sm font-semibold" htmlFor="customer-country">Country</label>
                         <Input
+                          id="customer-country"
                           placeholder="Country"
                           {...register("country")}
-                          className="h-11 md:h-12 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                          className="h-11 md:h-12 border-border bg-card focus:border-ring"
                         />
                         {errors.country && (
-                          <p className="text-red-500 text-sm mt-1">
+                          <p className="text-destructive text-sm mt-1">
                             {errors.country.message}
                           </p>
                         )}
-                      </motion.div>
+                      </div>
 
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
+                      <div
                       >
+                        <label className="mb-2 block text-sm font-semibold" htmlFor="customer-postalCode">Postal Code</label>
                         <Input
+                          id="customer-postalCode"
                           placeholder="Postal Code"
                           {...register("postalCode")}
-                          className="h-11 md:h-12 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                          className="h-11 md:h-12 border-border bg-card focus:border-ring"
                         />
                         {errors.postalCode && (
-                          <p className="text-red-500 text-sm mt-1">
+                          <p className="text-destructive text-sm mt-1">
                             {errors.postalCode.message}
                           </p>
                         )}
-                      </motion.div>
+                      </div>
                     </div>
-                  </motion.div>
+                  </div>
 
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 }}
+                  <div
                     className="bg-blue-50/50 dark:bg-blue-950/20 p-5 md:p-6 rounded-xl border border-blue-200/50 dark:border-blue-400/20"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-8 h-8 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center">
-                        <MapPin className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <div className="flex-shrink-0 w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <MapPin className="h-4 w-4 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">
                           Why do we need your location?
                         </h3>
-                        <p className="text-xs md:text-sm text-blue-700 dark:text-blue-300 leading-relaxed">
+                        <p className="text-xs md:text-sm text-primary leading-relaxed">
                           We use your address to show you workers in your area
                           and help them understand where the job is located.
                           Your exact location is only shared with workers you
@@ -318,25 +286,17 @@ export default function CustomerDetailsPage() {
                         </p>
                       </div>
                     </div>
-                  </motion.div>
-                </div>
+                  </div>
+                </OnboardingFormSection>
 
                 {/* Submit Button */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 }}
-                  className="pt-6 border-t border-gray-200 dark:border-gray-700"
+                <div
+                  className="pt-6 border-t border-border"
                 >
-                  <ClickSpark
-                    sparkColor="#3b82f6"
-                    sparkCount={12}
-                    sparkRadius={25}
-                  >
                     <Button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white h-11 md:h-12 px-6 md:px-8 shadow-lg shadow-blue-500/30 dark:shadow-blue-500/20"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground h-11 md:h-12 px-6 md:px-8 shadow-lg"
                     >
                       {isLoading ? (
                         <Loader2 className="animate-spin h-4 w-4 mr-2" />
@@ -344,12 +304,11 @@ export default function CustomerDetailsPage() {
                       Continue to Preview
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
-                  </ClickSpark>
-                </motion.div>
+                </div>
               </form>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

@@ -12,7 +12,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(new URL("/sign-in", req.url));
     }
 
-    // Verify session
     let decodedToken;
     try {
       decodedToken = await adminAuth.verifySessionCookie(sessionCookie);

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import type { GeocodeResult } from "@/lib/location"
 
 type Props = {
+  id?: string
   value?: string
   onChange?: (value: string) => void
   onSelect?: (result: GeocodeResult) => void
@@ -14,7 +15,7 @@ type Props = {
   inputClassName?: string // forwarded to Input for consistent UI
 }
 
-export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "Search location", className, inputClassName }: Props) {
+export function OpenStreetMapInput({ id, value, onChange, onSelect, placeholder = "Search location", className, inputClassName }: Props) {
   const [query, setQuery] = React.useState(value ?? "")
   const [results, setResults] = React.useState<GeocodeResult[]>([])
   const [loading, setLoading] = React.useState(false)
@@ -63,6 +64,7 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
   return (
     <div className={cn("relative", className)}>
       <Input
+        id={id}
         value={query}
         onChange={(e) => {
           selectedRef.current = ""
@@ -76,7 +78,7 @@ export function OpenStreetMapInput({ value, onChange, onSelect, placeholder = "S
         role="combobox"
         aria-expanded={open}
         aria-autocomplete="list"
-        aria-label="Search address"
+        aria-label={id ? undefined : "Search address"}
         aria-controls={optionsId}
         aria-activedescendant={open && activeIndex >= 0 ? `${optionsId}-${activeIndex}` : undefined}
         onKeyDown={(e) => {

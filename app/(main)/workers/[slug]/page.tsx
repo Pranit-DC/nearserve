@@ -75,20 +75,20 @@ export default async function WorkerOrSpecialityPage({
 
     if (!workerDoc.exists) {
       return (
-        <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-800">
+        <div className="min-h-screen bg-background">
           <div className="flex items-center justify-center min-h-screen p-4">
-            <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200/20 shadow-xl p-8 text-center max-w-md w-full">
+            <Card className="bg-card border border-gray-200/20 p-8 text-center max-w-md w-full">
               <FiUser className="h-12 w-12 sm:h-16 sm:w-16 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
                 Worker Not Found
               </h2>
-              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+              <p className="text-sm sm:text-base text-muted-foreground">
                 The worker profile you&apos;re looking for doesn&apos;t exist or
                 has been removed.
               </p>
             </Card>
           </div>
-        </main>
+        </div>
       );
     }
 
@@ -120,38 +120,37 @@ export default async function WorkerOrSpecialityPage({
 
     if (!worker.workerProfile) {
       return (
-        <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-800">
+        <div className="min-h-screen bg-background">
           <div className="flex items-center justify-center min-h-screen p-4">
-            <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200/20 shadow-xl p-8 text-center max-w-md w-full">
+            <Card className="bg-card border border-gray-200/20 p-8 text-center max-w-md w-full">
               <FiUser className="h-12 w-12 sm:h-16 sm:w-16 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
                 Profile Incomplete
               </h2>
-              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4">
+              <p className="text-sm sm:text-base text-muted-foreground mb-4">
                 This worker ({worker.name}) hasn&apos;t completed their profile
                 setup yet.
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Worker ID: {worker.id}
               </p>
             </Card>
           </div>
-        </main>
+        </div>
       );
     }
     const wp = worker.workerProfile;
     return (
-      <main className="min-h-screen bg-gray-50 dark:bg-[#212121]">
+      <div className="min-h-screen bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
           {/* Header */}
           <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-foreground mb-2">
                 {worker.name}
               </h1>
-              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
-                Professional {wp.qualification || "Worker"} •{" "}
-                {wp.yearsExperience ?? 0} years experience
+              <p className="text-sm sm:text-base text-muted-foreground">
+                {wp.city || "Worker profile"}{wp.state ? `, ${wp.state}` : ""}
               </p>
             </div>
             {current?.role === "CUSTOMER" && (
@@ -170,11 +169,11 @@ export default async function WorkerOrSpecialityPage({
           <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
             {/* Left Sidebar - Worker Profile Card */}
             <div className="lg:col-span-1">
-              <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-2 border-gray-200/60 dark:border-[#2c2c2c] shadow-xl rounded-2xl lg:sticky lg:top-6">
+              <Card className="p-4 sm:p-6 bg-card border border-border rounded-lg lg:sticky lg:top-6">
                 <div className="text-center">
                   {/* Profile Picture */}
                   <div className="relative inline-block mb-4">
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-full overflow-hidden flex items-center justify-center border-2 sm:border-4 border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-[#303030]">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-full overflow-hidden flex items-center justify-center border border-border bg-accent">
                       {wp.profilePic && wp.profilePic.startsWith("http") ? (
                         <Image
                           src={wp.profilePic}
@@ -184,7 +183,7 @@ export default async function WorkerOrSpecialityPage({
                           className="object-cover w-full h-full"
                         />
                       ) : (
-                        <div className="text-blue-500 dark:text-blue-400 text-lg sm:text-2xl lg:text-4xl font-bold">
+                        <div className="text-primary text-lg sm:text-2xl lg:text-4xl font-bold">
                           {worker.name
                             .split(" ")
                             .map((n: string) => n[0])
@@ -196,23 +195,13 @@ export default async function WorkerOrSpecialityPage({
                     </div>
                   </div>
 
-                  {/* Name */}
-                  <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                    {worker.name}
-                  </h2>
-
-                  {/* Role Badge */}
-                  <Badge className="mb-4 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 border-0 text-xs sm:text-sm">
-                    {wp.qualification || "Professional"}
-                  </Badge>
-
                   {/* Contact Info */}
                   <div className="space-y-2 sm:space-y-3 mt-4 sm:mt-6 text-left">
                     <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-gray-100 dark:bg-[#303030] flex items-center justify-center flex-shrink-0">
-                        <FiMail className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400" />
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                        <FiMail className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                       </div>
-                      <span className="text-gray-700 dark:text-gray-300 truncate min-w-0">
+                      <span className="text-foreground truncate min-w-0">
                         {worker.email}
                       </span>
                     </div>
@@ -220,60 +209,44 @@ export default async function WorkerOrSpecialityPage({
                     {worker.phone &&
                       !String(worker.phone).startsWith("no-phone-") && (
                         <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-gray-100 dark:bg-[#303030] flex items-center justify-center flex-shrink-0">
-                            <FiPhone className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400" />
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                            <FiPhone className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                           </div>
-                          <span className="text-gray-700 dark:text-gray-300">
+                          <span className="text-foreground">
                             {worker.phone}
                           </span>
                         </div>
                       )}
 
                     <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-gray-100 dark:bg-[#303030] flex items-center justify-center flex-shrink-0">
-                        <FiMapPin className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400" />
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                        <FiMapPin className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                       </div>
-                      <span className="text-gray-700 dark:text-gray-300">
+                      <span className="text-foreground">
                         {wp.city}, {wp.state}
                       </span>
                     </div>
                   </div>
 
                   {/* Quick Stats */}
-                  <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-200 dark:border-[#2c2c2c] space-y-2">
+                  <div className="empty:hidden mt-4 border-t pt-4">
                     {worker.rating && worker.rating.totalReviews > 0 && (
-                      <div className="flex items-center justify-between text-xs sm:text-sm mb-2 pb-2 border-b border-gray-200 dark:border-[#2c2c2c]">
-                        <span className="text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center justify-between text-xs sm:text-sm mb-2 pb-2 border-b border-border">
+                        <span className="text-muted-foreground">
                           Rating
                         </span>
                         <div className="flex items-center gap-1">
                           <FiStar className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          <span className="text-gray-900 dark:text-white font-semibold">
+                          <span className="text-foreground font-semibold">
                             {worker.rating.avgRating.toFixed(1)}
                           </span>
-                          <span className="text-gray-500 dark:text-gray-400 text-xs">
+                          <span className="text-muted-foreground text-xs">
                             ({worker.rating.totalReviews} review
                             {worker.rating.totalReviews !== 1 ? "s" : ""})
                           </span>
                         </div>
                       </div>
                     )}
-                    <div className="flex items-center justify-between text-xs sm:text-sm">
-                      <span className="text-gray-600 dark:text-gray-400">
-                        Experience
-                      </span>
-                      <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 text-xs">
-                        {wp.yearsExperience ?? 0} years
-                      </Badge>
-                    </div>
-                    <div className="flex items-center justify-between text-xs sm:text-sm">
-                      <span className="text-gray-600 dark:text-gray-400">
-                        Skills
-                      </span>
-                      <span className="text-gray-900 dark:text-white font-medium">
-                        {wp.skilledIn?.length || 0} skills
-                      </span>
-                    </div>
                   </div>
                 </div>
               </Card>
@@ -282,37 +255,37 @@ export default async function WorkerOrSpecialityPage({
             {/* Right Content - Details */}
             <div className="lg:col-span-2 space-y-4 sm:space-y-6">
               {/* Professional Information */}
-              <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-2 border-gray-200/60 dark:border-[#2c2c2c] shadow-xl rounded-2xl">
+              <Card className="p-4 sm:p-6 bg-card border border-border rounded-lg">
                 <div className="flex items-center gap-2 mb-4">
-                  <FiBriefcase className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                  <FiBriefcase className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground">
                     Professional Information
                   </h3>
                 </div>
                 <div className="space-y-4">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                         Qualification
                       </label>
-                      <p className="text-sm sm:text-base text-gray-900 dark:text-white font-medium">
+                      <p className="text-sm sm:text-base text-foreground font-medium">
                         {wp.qualification || "—"}
                       </p>
                     </div>
                     <div>
-                      <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                         Experience
                       </label>
-                      <p className="text-sm sm:text-base text-gray-900 dark:text-white font-medium">
+                      <p className="text-sm sm:text-base text-foreground font-medium">
                         {wp.yearsExperience ?? 0} years
                       </p>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                       Bio
                     </label>
-                    <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">
+                    <p className="text-sm sm:text-base text-foreground">
                       {wp.bio || "No bio provided"}
                     </p>
                   </div>
@@ -320,36 +293,36 @@ export default async function WorkerOrSpecialityPage({
                 </div>
               </Card>
               {/* Skills & Services */}
-              <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-2 border-gray-200/60 dark:border-[#2c2c2c] shadow-xl rounded-2xl">
+              <Card className="p-4 sm:p-6 bg-card border border-border rounded-lg">
                 <div className="flex items-center gap-2 mb-4">
-                  <FiAward className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                  <FiAward className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground">
                     Skills & Expertise
                   </h3>
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                       Professional Skills
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {(wp.skilledIn || []).map((skill: string, i: number) => (
                         <Badge
                           key={i}
-                          className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 text-xs"
+                          className="bg-muted text-foreground text-xs"
                         >
                           {skill}
                         </Badge>
                       ))}
                       {(wp.skilledIn || []).length === 0 && (
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                        <span className="text-sm text-muted-foreground">
                           No skills listed
                         </span>
                       )}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                       Service Areas
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -357,13 +330,13 @@ export default async function WorkerOrSpecialityPage({
                         <Badge
                           key={i}
                           variant="outline"
-                          className="text-xs border-gray-300 dark:border-gray-600"
+                          className="text-xs border-border"
                         >
                           {area}
                         </Badge>
                       ))}
                       {(wp.availableAreas || []).length === 0 && (
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                        <span className="text-sm text-muted-foreground">
                           No service areas listed
                         </span>
                       )}
@@ -373,28 +346,28 @@ export default async function WorkerOrSpecialityPage({
               </Card>
 
               {/* Location & Contact */}
-              <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-2 border-gray-200/60 dark:border-[#2c2c2c] shadow-xl rounded-2xl">
+              <Card className="p-4 sm:p-6 bg-card border border-border rounded-lg">
                 <div className="flex items-center gap-2 mb-4">
-                  <FiMapPin className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                  <FiMapPin className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground">
                     Location & Address
                   </h3>
                 </div>
                 <div className="space-y-4">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                         Street Address
                       </label>
-                      <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">
+                      <p className="text-sm sm:text-base text-foreground">
                         {wp.address || "Not provided"}
                       </p>
                     </div>
                     <div>
-                      <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                         Complete Location
                       </label>
-                      <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">
+                      <p className="text-sm sm:text-base text-foreground">
                         {wp.city}, {wp.state}, {wp.country} - {wp.postalCode}
                       </p>
                     </div>
@@ -404,7 +377,7 @@ export default async function WorkerOrSpecialityPage({
             </div>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -465,27 +438,27 @@ export default async function WorkerOrSpecialityPage({
   const workers = serializeFirestoreData(workersWithRatings);
 
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-[#212121]">
+    <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
         {/* Header */}
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-foreground mb-2">
             {slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}{" "}
             Professionals
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Browse skilled professionals specializing in{" "}
             {slug.replace(/-/g, " ")}
           </p>
         </div>
 
         {workers.length === 0 ? (
-          <Card className="p-8 sm:p-12 bg-white dark:bg-[#181818] border-2 border-gray-200/60 dark:border-[#2c2c2c] shadow-xl rounded-2xl text-center">
+          <Card className="p-8 sm:p-12 bg-card border border-border rounded-lg text-center">
             <FiUser className="h-12 w-12 sm:h-16 sm:w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-            <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">
               No Workers Found
             </h3>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+            <p className="text-sm sm:text-base text-muted-foreground">
               No professionals found in this speciality. Try browsing other
               categories.
             </p>
@@ -495,11 +468,11 @@ export default async function WorkerOrSpecialityPage({
             {workers.map((w: any) => (
               <Card
                 key={w.id}
-                className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-2 border-gray-200/60 dark:border-[#2c2c2c] shadow-xl hover:shadow-2xl transition-all rounded-2xl"
+                className="p-4 sm:p-6 bg-card border border-border rounded-lg"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                    <div className="text-blue-600 dark:text-blue-400 text-lg sm:text-xl font-bold">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
+                    <div className="text-primary text-lg sm:text-xl font-bold">
                       {(w.name ?? "U")
                         .split(" ")
                         .map((n: string) => n[0])
@@ -510,18 +483,18 @@ export default async function WorkerOrSpecialityPage({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-col gap-2">
-                      <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white truncate">
+                      <h3 className="text-sm sm:text-base font-semibold text-foreground truncate">
                         {w.name ?? "Unnamed Worker"}
                       </h3>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 text-xs">
+                        <Badge className="bg-muted text-foreground text-xs">
                           {w.workerProfile?.qualification || "Professional"}
                         </Badge>
-                        <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 text-xs">
+                        <Badge className="bg-success-surface text-success text-xs">
                           {w.workerProfile?.yearsExperience ?? 0} yrs
                         </Badge>
                       </div>
-                      <div className="flex items-center gap-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground">
                         <FiMapPin className="h-3 w-3 flex-shrink-0" />
                         <span className="truncate">
                           {w.workerProfile?.city || "City"}
@@ -530,15 +503,15 @@ export default async function WorkerOrSpecialityPage({
                       {w.rating && w.rating.totalReviews > 0 && (
                         <div className="flex items-center gap-1 text-xs">
                           <FiStar className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                          <span className="font-medium text-gray-900 dark:text-white">
+                          <span className="font-medium text-foreground">
                             {w.rating.avgRating.toFixed(1)}
                           </span>
-                          <span className="text-gray-500 dark:text-gray-400">
+                          <span className="text-muted-foreground">
                             ({w.rating.totalReviews})
                           </span>
                         </div>
                       )}
-                      <div className="text-xs text-gray-500 dark:text-gray-500 truncate">
+                      <div className="text-xs text-muted-foreground truncate">
                         {(w.workerProfile?.skilledIn || [])
                           .slice(0, 3)
                           .join(" • ")}
@@ -568,6 +541,6 @@ export default async function WorkerOrSpecialityPage({
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -18,7 +18,6 @@
 
 import React from 'react';
 import { useLiveContent } from '@/hooks/use-live-content';
-import { motion, AnimatePresence } from 'motion/react';
 
 interface LiveContentDisplayProps {
   className?: string;
@@ -39,35 +38,15 @@ export function LiveContentDisplay({
 
   return (
     <div id="liveContent" className={`live-content-container ${className}`}>
-      {/* Connection Status Indicator */}
       {showConnectionStatus && (
-        <div className="flex items-center gap-2 mb-4">
-          <motion.div
-            className={`w-3 h-3 rounded-full ${
-              isConnected ? 'bg-green-500' : 'bg-red-500'
-            }`}
-            animate={{
-              scale: isConnected ? [1, 1.2, 1] : 1,
-              opacity: isConnected ? [1, 0.5, 1] : 0.5,
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          />
-          <span className="text-sm text-muted-foreground">
-            {isConnected ? 'Live' : 'Disconnected'}
-          </span>
-        </div>
+        <p role="status" className="mb-4 text-sm text-muted-foreground">
+          {isConnected ? "Connected to the live feed" : "Disconnected from the live feed"}
+        </p>
       )}
 
       {/* Loading State */}
       {loading && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+        <div
           className="flex items-center justify-center py-12"
         >
           <div className="flex flex-col items-center gap-3">
@@ -76,18 +55,16 @@ export function LiveContentDisplay({
               Connecting to live content...
             </p>
           </div>
-        </motion.div>
+        </div>
       )}
 
       {/* Error State */}
       {error && !loading && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4"
         >
           <div className="flex items-start gap-3">
-            <svg
+            <svg aria-hidden="true"
               className="w-5 h-5 text-red-500 mt-0.5"
               fill="none"
               strokeLinecap="round"
@@ -102,22 +79,20 @@ export function LiveContentDisplay({
               <h3 className="font-semibold text-red-800 dark:text-red-200">
                 Connection Error
               </h3>
-              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+              <p className="text-sm text-destructive mt-1">
                 {error}
               </p>
             </div>
           </div>
-        </motion.div>
+        </div>
       )}
 
       {/* Content Display */}
       {!loading && !error && content.length === 0 && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+        <div
           className="text-center py-12 px-4 bg-muted/30 rounded-lg border-2 border-dashed border-muted-foreground/20"
         >
-          <svg
+          <svg aria-hidden="true"
             className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3"
             fill="none"
             strokeLinecap="round"
@@ -134,70 +109,46 @@ export function LiveContentDisplay({
           <p className="text-sm text-muted-foreground/70 mt-1">
             Add data to the 'refresh_data' collection in Firestore
           </p>
-        </motion.div>
+        </div>
       )}
 
-      {/* Live Content Items with Smooth Animations */}
+      {/* Live content items */}
       {!loading && !error && content.length > 0 && (
         <div className="space-y-4">
-          <AnimatePresence mode="popLayout">
-            {content.slice(0, maxItems).map((item, index) => (
-              <motion.div
+          <>
+            {content.slice(0, maxItems).map((item) => (
+              <div
                 key={item.id}
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                transition={{
-                  duration: 0.3,
-                  delay: index * 0.05,
-                  ease: [0.4, 0, 0.2, 1]
-                }}
-                layout
                 className="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow"
               >
                 {/* Title */}
-                <motion.h2
+                <h2
                   className="text-xl font-semibold text-foreground mb-2"
-                  layout="position"
                 >
                   {item.title}
-                </motion.h2>
+                </h2>
 
                 {/* Message */}
-                <motion.p
+                <p
                   className="text-muted-foreground leading-relaxed"
-                  layout="position"
                 >
                   {item.message}
-                </motion.p>
+                </p>
 
                 {/* Timestamp (if available) */}
                 {item.timestamp && (
-                  <motion.div
+                  <div
                     className="mt-3 pt-3 border-t border-border"
-                    layout="position"
                   >
                     <p className="text-xs text-muted-foreground/70">
                       Updated: {formatTimestamp(item.timestamp)}
                     </p>
-                  </motion.div>
+                  </div>
                 )}
 
-                {/* Real-time Update Indicator */}
-                <motion.div
-                  className="absolute top-2 right-2"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                >
-                  <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full">
-                    <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                    Live
-                  </span>
-                </motion.div>
-              </motion.div>
+              </div>
             ))}
-          </AnimatePresence>
+          </>
         </div>
       )}
 
@@ -206,7 +157,7 @@ export function LiveContentDisplay({
         <div className="mt-6 p-4 bg-muted/50 rounded-lg border border-border">
           <p className="text-xs font-mono text-muted-foreground">
             🔍 Debug Info: {content.length} items | 
-            {isConnected ? ' ✅ Connected' : ' ❌ Disconnected'} | 
+            {isConnected ? 'Connected' : 'Disconnected'}.
             {loading ? ' ⏳ Loading' : ' ✓ Ready'}
           </p>
         </div>

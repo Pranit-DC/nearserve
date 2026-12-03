@@ -1,292 +1,43 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardTitle,
-} from "@/components/ui/card";
+import Link from "next/link";
+import { ArrowRight, BriefcaseBusiness, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  User,
-  Wrench,
-  CheckCircle,
-  ArrowRight,
-  Users,
-  Star,
-  Shield,
-  Sparkles,
-} from "lucide-react";
-import { motion } from "framer-motion";
-import { useState } from "react";
-import ShimmerText from "@/components/kokonutui/shimmer-text";
-import { TypewriterEffect } from "@/components/ui/typewriter-effect";
 
-const customerFeatures = [
-  "Instant booking with verified workers",
-  "Real-time job progress tracking",
-  "Secure payment processing",
-  "24/7 customer support",
-  "Quality guarantee on all services",
-];
-
-const workerFeatures = [
-  "Access to verified job opportunities",
-  "Flexible work schedule",
-  "Fair and transparent pricing",
-  "Build your professional reputation",
-  "Secure and timely payments",
-];
-
-const stats = [
-  { icon: Users, label: "Active Users", value: "10,000+" },
-  { icon: CheckCircle, label: "Jobs Completed", value: "50,000+" },
-  { icon: Star, label: "Average Rating", value: "4.8/5" },
-];
-
-const typewriterWords = [
-  { text: "Choose" },
-  { text: "how" },
-  { text: "you'd" },
-  { text: "like" },
-  { text: "to" },
-  { text: "get", className: "text-blue-500 dark:text-blue-400" },
-  { text: "started", className: "text-blue-500 dark:text-blue-400" },
+const roles = [
+  {
+    title: "Customer",
+    description: "Find local workers, request a booking, and track the job through checkout.",
+    href: "/onboarding/customer-details",
+    action: "Continue as a customer",
+    icon: Search,
+  },
+  {
+    title: "Worker",
+    description: "List your skills and rates, manage job requests, and track earnings.",
+    href: "/onboarding/worker-details",
+    action: "Continue as a worker",
+    icon: BriefcaseBusiness,
+  },
 ];
 
 export default function OnboardingPage() {
-  const router = useRouter();
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-
   return (
-    <div className="space-y-8 pb-8 bg-gray-50 dark:bg-[#212121] min-h-screen">
-      {/* Hero Section with Text Effects */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="text-center space-y-4 max-w-4xl mx-auto"
-      >
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 dark:bg-[#303030] border border-blue-200 dark:border-[#2c2c2c] backdrop-blur-sm">
-          <Sparkles className="h-4 w-4 text-blue-600 dark:text-gray-400" />
-          <span className="text-sm font-medium text-blue-700 dark:text-gray-300">
-            Welcome to your journey
-          </span>
-        </div>
-
-        <div className="text-base md:text-lg text-gray-600 dark:text-gray-400">
-          <TypewriterEffect
-            words={typewriterWords}
-            className="justify-center"
-          />
-        </div>
-      </motion.div>
-
-      {/* Role Selection Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
-        {/* Customer Card */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          onHoverStart={() => setHoveredCard("customer")}
-          onHoverEnd={() => setHoveredCard(null)}
-        >
-          <Card
-            className="h-full border-2 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#181818] cursor-pointer transition-all duration-500 hover:shadow-2xl hover:shadow-gray-900/10 dark:hover:shadow-black/40 hover:border-blue-300 dark:hover:border-[#3a3a3a] group backdrop-blur-sm hover:scale-[1.02]"
-            onClick={() => router.push("/onboarding/customer-details")}
-          >
-            <CardContent className="p-8 md:p-10">
-              {/* Header */}
-              <div className="flex items-start justify-between mb-8">
-                <div className="flex items-start space-x-4 flex-1">
-                  <div className="p-4 bg-blue-50 dark:bg-[#303030] rounded-2xl group-hover:scale-110 transition-transform duration-300 border border-blue-200 dark:border-[#2c2c2c] shadow-lg shadow-gray-900/5 dark:shadow-black/20">
-                    <User className="h-7 w-7 text-blue-600 dark:text-gray-300" />
-                  </div>
-                  <div className="flex-1">
-                    <CardTitle className="text-2xl font-semibold text-gray-900 dark:text-white mb-2 tracking-tight">
-                      Join as a Customer
-                    </CardTitle>
-                    <CardDescription className="text-base text-gray-600 dark:text-gray-300 font-medium">
-                      Find and hire skilled professionals
-                    </CardDescription>
-                  </div>
-                </div>
-                <ArrowRight
-                  className={`h-6 w-6 text-blue-400/60 dark:text-blue-400/50 transition-all duration-300 flex-shrink-0 mt-1 ${
-                    hoveredCard === "customer"
-                      ? "translate-x-2 text-blue-600 dark:text-blue-400"
-                      : ""
-                  }`}
-                />
-              </div>
-
-              {/* Features List */}
-              <div className="space-y-4 mb-8">
-                {customerFeatures.map((feature, index) => (
-                  <motion.div
-                    key={feature}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, delay: 0.5 + index * 0.1 }}
-                    className="flex items-start space-x-3 group/item"
-                  >
-                    <div className="mt-0.5">
-                      <CheckCircle className="h-5 w-5 text-blue-600 dark:text-gray-300 flex-shrink-0 group-hover/item:scale-110 transition-transform" />
-                    </div>
-                    <span className="text-sm leading-relaxed text-gray-700 dark:text-gray-200 font-medium">
-                      {feature}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* CTA Button */}
-              <Button
-                className="w-full bg-blue-600 hover:bg-blue-700 dark:bg-gradient-to-r dark:from-blue-600 dark:to-blue-500 dark:hover:from-blue-500 dark:hover:to-blue-400 text-white transition-all duration-300 group-hover:scale-[1.02] shadow-lg shadow-blue-500/30 dark:shadow-[0_8px_30px_rgba(59,130,246,0.14)] dark:ring-1 dark:ring-blue-500/20 h-12 text-base font-semibold rounded-xl"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push("/onboarding/customer-details");
-                }}
-              >
-                Get Started as Customer
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform text-white" />
-              </Button>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Worker Card */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          onHoverStart={() => setHoveredCard("worker")}
-          onHoverEnd={() => setHoveredCard(null)}
-        >
-          <Card
-            className="h-full border-2 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#181818] cursor-pointer transition-all duration-500 hover:shadow-2xl hover:shadow-gray-900/10 dark:hover:shadow-black/40 hover:border-blue-300 dark:hover:border-[#3a3a3a] group backdrop-blur-sm hover:scale-[1.02]"
-            onClick={() => router.push("/onboarding/worker-details")}
-          >
-            <CardContent className="p-8 md:p-10">
-              {/* Header */}
-              <div className="flex items-start justify-between mb-8">
-                <div className="flex items-start space-x-4 flex-1">
-                  <div className="p-4 bg-blue-50 dark:bg-[#303030] rounded-2xl group-hover:scale-110 transition-transform duration-300 border border-blue-200 dark:border-[#2c2c2c] shadow-lg shadow-gray-900/5 dark:shadow-black/20">
-                    <Wrench className="h-7 w-7 text-blue-600 dark:text-gray-300" />
-                  </div>
-                  <div className="flex-1">
-                    <CardTitle className="text-2xl font-semibold text-gray-900 dark:text-white mb-2 tracking-tight">
-                      Join as a Worker
-                    </CardTitle>
-                    <CardDescription className="text-base text-gray-600 dark:text-gray-300 font-medium">
-                      Offer your services
-                    </CardDescription>
-                  </div>
-                </div>
-                <ArrowRight
-                  className={`h-6 w-6 text-purple-400/60 dark:text-purple-400/50 transition-all duration-300 flex-shrink-0 mt-1 ${
-                    hoveredCard === "worker"
-                      ? "translate-x-2 text-purple-600 dark:text-purple-400"
-                      : ""
-                  }`}
-                />
-              </div>
-
-              {/* Features List */}
-              <div className="space-y-4 mb-8">
-                {workerFeatures.map((feature, index) => (
-                  <motion.div
-                    key={feature}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, delay: 0.7 + index * 0.1 }}
-                    className="flex items-start space-x-3 group/item"
-                  >
-                    <div className="mt-0.5">
-                      <CheckCircle className="h-5 w-5 text-blue-600 dark:text-gray-300 flex-shrink-0 group-hover/item:scale-110 transition-transform" />
-                    </div>
-                    <span className="text-sm leading-relaxed text-gray-700 dark:text-gray-200 font-medium">
-                      {feature}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* CTA Button */}
-              <Button
-                className="w-full bg-blue-600 hover:bg-blue-700 dark:bg-gradient-to-r dark:from-blue-600 dark:to-blue-500 dark:hover:from-blue-500 dark:hover:to-blue-400 text-white transition-all duration-300 group-hover:scale-[1.02] shadow-lg shadow-blue-500/30 dark:shadow-[0_8px_30px_rgba(59,130,246,0.14)] dark:ring-1 dark:ring-blue-500/20 h-12 text-base font-semibold rounded-xl"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push("/onboarding/worker-details");
-                }}
-              >
-                Get Started as Worker
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform text-white" />
-              </Button>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-
-      {/* Divider */}
-      <div className="max-w-4xl mx-auto">
-        <div className="h-px bg-gray-200 dark:bg-[#303030]"></div>
-      </div>
-
-      {/* Stats Section - Redesigned with Apple-style cards */}
-      {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
-        {stats.map((stat, index) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.8 + index * 0.1 }}
-          >
-            <Card className="text-center border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#181818] backdrop-blur-sm hover:shadow-lg transition-all duration-300">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-center mb-3">
-                  <div className="p-3 bg-blue-50 dark:bg-[#303030] rounded-2xl">
-                    <stat.icon className="h-6 w-6 text-blue-600 dark:text-gray-300" />
-                  </div>
-                </div>
-                <div className="text-3xl font-semibold text-gray-900 dark:text-white mb-1">
-                  {stat.value}
-                </div>
-                <div className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                  {stat.label}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+    <section className="onboarding-intro max-w-3xl">
+      <header className="mb-6 space-y-2">
+        <h1 className="text-3xl sm:text-4xl">How will you use NearServe?</h1>
+        <p className="text-sm text-muted-foreground">Choose a role to set up your profile.</p>
+      </header>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {roles.map(({ title, description, href, action, icon: Icon }) => (
+          <section className="flex min-w-0 flex-col rounded-lg border bg-card p-4 sm:p-5" key={href}>
+            <span className="grid size-9 place-items-center rounded-md border bg-muted"><Icon aria-hidden="true" size={17} /></span>
+            <h2 className="mt-3 text-lg">{title}</h2>
+            <p className="mb-4 mt-1 flex-1 text-sm text-muted-foreground">{description}</p>
+            <Button asChild variant="outline" className="min-h-11 w-full justify-between">
+              <Link href={href}>{action}<ArrowRight aria-hidden="true" /></Link>
+            </Button>
+          </section>
         ))}
-      </div> */}
-
-      {/* Trust Indicators - Redesigned */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 1.2 }}
-        className="text-center max-w-2xl mx-auto"
-      >
-        <div className="flex items-center justify-center gap-6 text-sm text-gray-600 dark:text-gray-300 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-blue-600 dark:text-gray-300" />
-            <span className="font-medium">Secure platform</span>
-          </div>
-          <div className="w-1 h-1 rounded-full bg-gray-300 dark:bg-[#303030]"></div>
-          <div className="flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-blue-600 dark:text-gray-300" />
-            <span className="font-medium">Verified profiles</span>
-          </div>
-          <div className="w-1 h-1 rounded-full bg-gray-300 dark:bg-[#303030]"></div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-blue-600 dark:text-gray-300" />
-            <span className="font-medium">Protected payments</span>
-          </div>
-        </div>
-      </motion.div>
-    </div>
+      </div>
+    </section>
   );
 }

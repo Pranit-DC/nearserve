@@ -17,7 +17,6 @@ import BookWorkerButton from "@/components/book-worker-button";
 const MapPreview = dynamic(() => import("@/components/ui/map-preview"), {
   ssr: false,
 });
-import { motion, AnimatePresence } from "framer-motion";
 import { FiSearch, FiMapPin, FiStar, FiUser, FiList } from "react-icons/fi";
 import StaggeredDropDown from "@/components/ui/staggered-dropdown";
 
@@ -291,30 +290,30 @@ function SearchPageContent() {
 
   // Mobile-Responsive Skeleton Loader Component (updated to match new card layout)
   const SkeletonCard = () => (
-    <Card className="relative border border-gray-200 dark:border-[#232323] bg-white dark:bg-[#181818] p-4 sm:p-6 animate-pulse">
+    <Card className="relative border border-border bg-card p-4 sm:p-6 animate-pulse">
       {/* desktop distance pill placeholder */}
       <div className="hidden sm:inline-flex absolute top-4 right-4 h-4 w-14 rounded-full bg-green-200 dark:bg-green-900/20" />
 
       <div className="flex items-start gap-4 mb-3">
-        <div className="h-14 w-14 rounded-full bg-gray-200 dark:bg-[#222] flex-shrink-0" />
+        <div className="h-14 w-14 rounded-full bg-muted flex-shrink-0" />
         <div className="flex-1 min-w-0">
-          <div className="h-5 bg-gray-200 dark:bg-[#222] rounded w-3/4 mb-2" />
-          <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-1/2 mb-3" />
+          <div className="h-5 bg-muted rounded w-3/4 mb-2" />
+          <div className="h-4 bg-muted rounded w-1/2 mb-3" />
           <div className="flex flex-wrap gap-2">
-            <div className="h-6 rounded-lg bg-gray-200 dark:bg-[#222] w-20" />
-            <div className="h-6 rounded-lg bg-gray-200 dark:bg-[#222] w-16" />
-            <div className="h-6 rounded-lg bg-gray-200 dark:bg-[#222] w-12" />
+            <div className="h-6 rounded-lg bg-muted w-20" />
+            <div className="h-6 rounded-lg bg-muted w-16" />
+            <div className="h-6 rounded-lg bg-muted w-12" />
           </div>
         </div>
       </div>
 
-      <div className="border-t border-gray-100 dark:border-[#232323] my-3" />
+      <div className="border-t border-border my-3" />
 
       <div className="flex flex-col sm:flex-row items-center gap-2">
         <div className="w-full sm:w-auto">
           <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
-            <div className="w-full sm:w-auto h-10 rounded-lg border border-gray-200 dark:border-[#353535] bg-transparent" />
-            <div className="w-full sm:w-auto h-10 rounded-lg bg-blue-600 sm:ml-2" />
+            <div className="w-full sm:w-auto h-10 rounded-lg border border-border bg-transparent" />
+            <div className="w-full sm:w-auto h-10 rounded-md bg-muted sm:ml-2" />
           </div>
         </div>
       </div>
@@ -322,21 +321,21 @@ function SearchPageContent() {
   );
 
   return (
-    <main className="min-h-screen bg-white dark:bg-[#212121]">
+    <div className="min-h-screen">
       {/* Header Section */}
-      <div className="bg-transparent border-b border-gray-200 dark:border-gray-800">
+      <div className="bg-transparent border-b border-border">
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
           <div className="mb-6">
-            <h1 className="text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h1 className="text-3xl font-semibold text-foreground mb-2">
               Find Skilled Workers
             </h1>
-            <p className="text-base text-gray-600 dark:text-gray-400">
-              Connect with verified professionals in your area
+            <p className="text-base text-muted-foreground">
+              Search by trade or location to compare local workers
             </p>
           </div>
 
           {/* Enhanced Search + Controls Container */}
-          <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#181818] p-3 sm:p-4 shadow-sm">
+          <div className="worker-search-controls">
             {/* Enhanced Search Form */}
             <form onSubmit={onSubmit} className="w-full">
               <div className="flex flex-col gap-3 mb-4">
@@ -344,10 +343,11 @@ function SearchPageContent() {
                 <div className="relative w-full">
                   <FiSearch className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 sm:h-5 sm:w-5" />
                   <Input
-                    placeholder="Search for services, skills..."
+                    aria-label="Search for services and skills"
+                    placeholder="Search by service or skill"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    className="pl-10 sm:pl-12 pr-3 sm:pr-4 h-10 sm:h-12 text-sm sm:text-base bg-white dark:bg-[#303030] border border-gray-200 dark:border-gray-800 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full"
+                    className="pl-10 sm:pl-12 pr-3 sm:pr-4 h-10 sm:h-12 text-sm sm:text-base bg-card border border-border rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full"
                   />
                 </div>
 
@@ -371,7 +371,7 @@ function SearchPageContent() {
                         }
                         setLocMenuOpen(!locMenuOpen);
                       }}
-                      className="w-full sm:w-auto h-10 sm:h-10 px-3 sm:px-4 rounded-full bg-amber-500/15 hover:bg-amber-500/20 text-amber-500 text-xs sm:text-sm inline-flex items-center justify-center sm:justify-start gap-2"
+                      className="w-full sm:w-auto h-10 sm:h-10 px-3 sm:px-4 rounded-full bg-warning-surface text-warning text-xs sm:text-sm inline-flex items-center justify-center sm:justify-start gap-2"
                       aria-expanded={locMenuOpen}
                     >
                       <FiMapPin className="h-4 w-4 sm:h-5 sm:w-5 text-amber-500 flex-shrink-0" />
@@ -391,11 +391,11 @@ function SearchPageContent() {
                             top: menuPos.top,
                             width: Math.max(240, menuPos.width),
                           }}
-                          className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-lg shadow-lg z-[99999]"
+                          className="bg-card border border-border rounded-lg shadow-lg z-[99999]"
                         >
                           <div className="p-3">
                             <button
-                              className="w-full text-left px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
+                              className="w-full text-left px-3 py-2 rounded-md hover:bg-muted"
                               onClick={() => {
                                 setLocMenuOpen(false);
                                 if (locCoords) {
@@ -414,7 +414,7 @@ function SearchPageContent() {
                             >
                               Use my current location
                             </button>
-                            <div className="border-t border-gray-100 dark:border-gray-700 my-2" />
+                            <div className="border-t border-border my-2" />
                             <div className="text-sm text-gray-500 mb-2">
                               Popular cities
                             </div>
@@ -427,7 +427,7 @@ function SearchPageContent() {
                             ].map((city) => (
                               <button
                                 key={city}
-                                className="w-full text-left px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
+                                className="w-full text-left px-3 py-2 rounded-md hover:bg-muted"
                                 onClick={() => {
                                   setLocation(city);
                                   setCoords(null);
@@ -446,7 +446,7 @@ function SearchPageContent() {
                   {/* Search Button */}
                   <Button
                     type="submit"
-                    className="w-full sm:w-auto h-10 px-4 sm:px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-sm transition-all duration-200 hover:shadow-md text-sm sm:text-base"
+                    className="w-full sm:w-auto min-h-11 px-4 text-sm sm:text-base"
                   >
                     <FiSearch className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
                     Search
@@ -461,30 +461,26 @@ function SearchPageContent() {
                   // use client-side computed counts from fetched workers
                   const count = categoryCounts[cat] ?? 0;
                   return (
-                    <motion.button
+                    <button
                       key={cat}
+                      type="button"
+                      aria-pressed={active}
                       onClick={() => onCategoryClick(cat)}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className={`inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 rounded-full text-xs font-medium transition-all duration-150 whitespace-nowrap ${
+                      className={`inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap border-b-2 ${
                         active
-                          ? "bg-white dark:bg-[#252525] text-gray-900 dark:text-white shadow-sm border"
-                          : "bg-gray-100 dark:bg-[#252525] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-[#333]"
+                          ? "border-primary text-primary"
+                          : "border-transparent text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <span className="truncate max-w-[6rem] sm:max-w-[8rem]">
                         {cat}
                       </span>
                       <span
-                        className={`flex items-center justify-center h-4 w-4 sm:h-5 sm:w-5 text-[10px] sm:text-[11px] font-semibold rounded-full ${
-                          active
-                            ? "bg-blue-600 text-white"
-                            : "bg-white dark:bg-[#252525] text-gray-700 dark:text-gray-300 border"
-                        }`}
+                        className="font-semibold tabular-nums"
                       >
                         {count}
                       </span>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
@@ -503,15 +499,16 @@ function SearchPageContent() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#171717] rounded-lg p-1 w-full sm:w-auto justify-center sm:justify-start">
+              <div className="flex items-center gap-1 w-full sm:w-auto justify-center sm:justify-start">
                 <button
                   onClick={() => setViewMode("list")}
                   className={`p-1.5 sm:p-2 rounded-md flex items-center gap-1 ${
                     viewMode === "list"
-                      ? "bg-white dark:bg-[#252525] shadow-sm"
-                      : "hover:bg-gray-200 dark:hover:bg-[#333]"
+                      ? "text-primary border-b-2 border-primary"
+                      : "hover:bg-muted"
                   }`}
-                  title="List View"
+                  aria-label="List view"
+                  aria-pressed={viewMode === "list"}
                 >
                   <FiList className="h-3 w-3 sm:h-4 sm:w-4" />
                   <span className="text-xs sm:hidden">List</span>
@@ -520,10 +517,11 @@ function SearchPageContent() {
                   onClick={() => setViewMode("map")}
                   className={`p-1.5 sm:p-2 rounded-md flex items-center gap-1 ${
                     viewMode === "map"
-                      ? "bg-white dark:bg-[#252525] shadow-sm"
-                      : "hover:bg-gray-200 dark:hover:bg-[#333]"
+                      ? "text-primary border-b-2 border-primary"
+                      : "hover:bg-muted"
                   }`}
-                  title="Map View"
+                  aria-label="Map view"
+                  aria-pressed={viewMode === "map"}
                 >
                   <FiMapPin className="h-3 w-3 sm:h-4 sm:w-4" />
                   <span className="text-xs sm:hidden">Map</span>
@@ -539,7 +537,7 @@ function SearchPageContent() {
         <div className="flex flex-col gap-4 sm:gap-6">
           {/* If user chose Map view, show a full-width map */}
           {viewMode === "map" ? (
-            <div className="w-full">
+            <div className="motion-state-enter w-full">
               <MapPreview
                 workers={workers}
                 center={coords ?? undefined}
@@ -549,33 +547,28 @@ function SearchPageContent() {
           ) : (
             <>
               {/* Left: results */}
-              <div>
+              <div className="motion-state-enter">
                 {/* Results */}
-                <AnimatePresence mode="wait">
+                <>
                   {loading ? (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
+                    <div
                       className="grid gap-5 grid-cols-1 max-w-4xl mx-auto"
                     >
                       {Array.from({ length: 6 }).map((_, i) => (
                         <SkeletonCard key={i} />
                       ))}
-                    </motion.div>
+                    </div>
                   ) : workers.length === 0 ? (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
+                    <div
                       className="text-center py-8 sm:py-12 lg:py-16 px-4"
                     >
-                      <div className="h-20 w-20 sm:h-24 sm:w-24 lg:h-32 lg:w-32 mx-auto bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4 sm:mb-6">
+                      <div className="h-20 w-20 sm:h-24 sm:w-24 lg:h-32 lg:w-32 mx-auto bg-muted rounded-full flex items-center justify-center mb-4 sm:mb-6">
                         <FiUser className="h-10 w-10 sm:h-12 sm:w-12 lg:h-16 lg:w-16 text-gray-400" />
                       </div>
-                      <h3 className="text-lg sm:text-xl font-medium text-gray-900 dark:text-white mb-2">
+                      <h3 className="text-lg sm:text-xl font-medium text-foreground mb-2">
                         No workers found
                       </h3>
-                      <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 max-w-md mx-auto">
+                      <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6 max-w-md mx-auto">
                         Try adjusting your search criteria or explore different
                         categories
                       </p>
@@ -589,11 +582,9 @@ function SearchPageContent() {
                       >
                         Clear Filters
                       </Button>
-                    </motion.div>
+                    </div>
                   ) : (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
+                    <div
                     >
                       <div className="grid gap-5 grid-cols-1 max-w-4xl mx-auto">
                         {workers.map((worker: Worker, index: number) => {
@@ -611,20 +602,17 @@ function SearchPageContent() {
                                 : `${worker.distanceKm.toFixed(1)} km`
                               : "—";
                           return (
-                            <motion.div
+                            <div
                               key={worker.id}
-                              initial={{ opacity: 0, y: 20 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: index * 0.06 }}
                             >
-                              <div className="relative bg-white dark:bg-[#171717] border border-gray-200 dark:border-[#232323] rounded-2xl shadow-md dark:shadow-lg hover:shadow-xl dark:hover:shadow-2xl transition-shadow duration-200 p-5 sm:p-6">
+                              <div className="relative border-b border-border p-4 sm:p-5">
                                 {/* Desktop distance badge */}
                                 <div className="hidden sm:absolute sm:top-4 sm:right-4 sm:inline-flex text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300">
                                   {distance}
                                 </div>
 
                                 <div className="flex items-start gap-4 mb-3">
-                                  <div className="relative h-14 w-14 rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-xl font-bold text-white border-4 border-white dark:border-[#232323] shadow flex-shrink-0">
+                                  <div className="relative h-14 w-14 rounded-full overflow-hidden bg-primary flex items-center justify-center text-xl font-bold text-primary-foreground border-4 border-white border-border shadow flex-shrink-0">
                                     {isValidUrl(
                                       worker.workerProfile?.profilePic,
                                     ) && worker.workerProfile?.profilePic ? (
@@ -648,10 +636,10 @@ function SearchPageContent() {
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-start justify-between gap-3">
                                       <div className="min-w-0">
-                                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
+                                        <h3 className="text-lg font-semibold text-foreground truncate">
                                           {name}
                                         </h3>
-                                        <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                           <span>
                                             {worker.workerProfile
                                               ?.yearsExperience ?? 0}{" "}
@@ -663,12 +651,12 @@ function SearchPageContent() {
                                                 <span>•</span>
                                                 <div className="flex items-center gap-1">
                                                   <FiStar className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
-                                                  <span className="font-medium text-gray-900 dark:text-white">
+                                                  <span className="font-medium text-foreground">
                                                     {worker.rating.avgRating.toFixed(
                                                       1,
                                                     )}
                                                   </span>
-                                                  <span className="text-gray-500 dark:text-gray-400">
+                                                  <span className="text-muted-foreground">
                                                     (
                                                     {worker.rating.totalReviews}
                                                     )
@@ -690,13 +678,13 @@ function SearchPageContent() {
                                         skills.map((s: string) => (
                                           <span
                                             key={s}
-                                            className="px-2 py-1 rounded-lg text-xs font-medium bg-gray-100 dark:bg-[#232323] text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-[#353535]"
+                                            className="px-2 py-1 rounded-lg text-xs font-medium bg-muted text-foreground border border-border"
                                           >
                                             {s}
                                           </span>
                                         ))
                                       ) : (
-                                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                                        <span className="text-xs text-muted-foreground">
                                           No skills listed
                                         </span>
                                       )}
@@ -704,7 +692,7 @@ function SearchPageContent() {
                                   </div>
                                 </div>
 
-                                <div className="border-t border-gray-100 dark:border-[#232323] my-3" />
+                                <div className="border-t border-border my-3" />
 
                                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                                   <div className="w-full sm:w-auto">
@@ -712,17 +700,17 @@ function SearchPageContent() {
                                       {/* View (outline) */}
                                       <Link
                                         href={`/workers/${worker.id}`}
-                                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs sm:text-sm px-4 py-2 rounded-lg border border-gray-200 dark:border-[#353535] bg-transparent text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#1f1f1f] transition-colors font-medium"
+                                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs sm:text-sm px-4 py-2 rounded-lg border border-border bg-transparent text-foreground hover:bg-muted transition-colors font-medium"
                                         aria-label={`View profile of ${name}`}
                                       >
-                                        <FiUser className="h-4 w-4 text-gray-600 dark:text-gray-300" />
+                                        <FiUser className="h-4 w-4 text-muted-foreground" />
                                         <span>View</span>
                                       </Link>
 
                                       {worker.role === "WORKER" ? (
                                         <BookWorkerButton
                                           workerId={worker.id}
-                                          className="w-full sm:w-auto px-4 py-2 text-xs sm:text-sm rounded-lg font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm sm:ml-2 inline-flex items-center justify-center gap-2"
+                                          className="w-full sm:w-auto px-4 py-2 text-xs sm:text-sm rounded-lg font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm sm:ml-2 inline-flex items-center justify-center gap-2"
                                           minimumFee={
                                             worker.workerProfile?.minimumFee
                                           }
@@ -737,22 +725,22 @@ function SearchPageContent() {
                                   </div>
                                 </div>
                               </div>
-                            </motion.div>
+                            </div>
                           );
                         })}
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
+                </>
               </div>
 
               {/* Map preview (stacked below results) */}
               <div className="w-full mt-4 sm:mt-6">
                 <div className="mb-3">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+                  <h3 className="text-lg font-semibold text-foreground mb-1">
                     Workers on Map
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                  <p className="text-sm text-muted-foreground">
                     See all workers in your area
                   </p>
                 </div>
@@ -766,7 +754,7 @@ function SearchPageContent() {
           )}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

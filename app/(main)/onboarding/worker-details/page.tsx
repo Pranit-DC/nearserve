@@ -4,12 +4,12 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { Card, CardContent } from "@/components/ui/card";
+import { OnboardingFormSection, SetupChecklist } from "@/components/onboarding-blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { FileDropzone } from "@/components/ui/file-dropzone";
-import StaggeredDropDown from "@/components/ui/staggered-dropdown";
 import {
   Loader2,
   ArrowLeft,
@@ -22,19 +22,13 @@ import {
   Plus,
   X,
   LocateFixed,
-  Sparkles,
-  ChevronDown,
   AlertCircle,
 } from "lucide-react";
 import { FaRupeeSign } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import OpenStreetMapInput from "@/components/ui/openstreetmap-input";
 import { useLocation } from "@/hooks/use-location";
 import { formatDisplayAddress } from "@/lib/location";
-import ShimmerText from "@/components/kokonutui/shimmer-text";
-import { TypewriterEffect } from "@/components/ui/typewriter-effect";
-import ClickSpark from "@/components/ClickSpark";
 import { OnboardingSkeleton } from "@/components/ui/skeleton";
 
 interface WorkerFormData {
@@ -221,8 +215,6 @@ export default function WorkerDetailsPage() {
     setValue("longitude", place.coords.lng);
   }, [place, geoStatus, setValue]);
 
-  const currentStepData = steps.find((step) => step.id === currentStep);
-
   // Dismiss the skeleton quickly after mount for a smoother UX
   useEffect(() => {
     const t = setTimeout(() => setIsPageLoading(false), 350);
@@ -384,6 +376,7 @@ export default function WorkerDetailsPage() {
 
     try {
       // Store form data in sessionStorage for later use
+      sessionStorage.removeItem("customerDetails");
       sessionStorage.setItem("workerDetails", JSON.stringify(data));
 
       // Navigate to previous work page
@@ -398,246 +391,121 @@ export default function WorkerDetailsPage() {
   if (isPageLoading) return <OnboardingSkeleton />;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#212121]">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-4">
         <div className="max-w-5xl mx-auto">
           {/* Header with ShimmerText */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="mb-6 space-y-3"
           >
             <Button
               variant="ghost"
               onClick={() => router.push("/onboarding")}
-              className="mb-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+              className="mb-2 text-muted-foreground hover:text-gray-900 dark:hover:text-white transition-colors"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Role Selection
             </Button>
 
-            <div className="text-center space-y-2">
+            <div className="space-y-2">
               <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
-                <ShimmerText
-                  text="Worker Profile Setup"
-                  className="text-gray-900 dark:text-white"
-                />
+                Set up your worker profile
               </h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                Let&apos;s create your professional profile in just a few steps
+              <p className="text-sm text-muted-foreground max-w-2xl">
+                Add your contact details, services, rates, and work area.
               </p>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Step Indicator - Apple Style */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mb-6"
-          >
-            <div className="flex items-center justify-center max-w-3xl mx-auto px-4">
-              {steps.map((step, index) => {
-                const StepIcon = step.icon;
-                const isActive = currentStep === step.id;
-                const isCompleted = currentStep > step.id;
+          <SetupChecklist steps={steps} current={currentStep} />
 
-                return (
-                  <div key={step.id} className="flex items-center">
-                    {/* Icon Container */}
-                    <div
-                      className={`
-                      relative flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl transition-all duration-300
-                      ${
-                        isActive
-                          ? "bg-blue-600 shadow-lg shadow-blue-500/30 dark:shadow-blue-500/20 scale-110"
-                          : isCompleted
-                            ? "bg-blue-100 dark:bg-blue-950/40 border-2 border-blue-300 dark:border-blue-600"
-                            : "bg-gray-100 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700"
-                      }
-                    `}
-                    >
-                      {isCompleted ? (
-                        <CheckCircle className="h-5 w-5 md:h-6 md:w-6 text-blue-600 dark:text-blue-400" />
-                      ) : (
-                        <StepIcon
-                          className={`h-4 w-4 md:h-5 md:w-5 ${
-                            isActive
-                              ? "text-white"
-                              : "text-gray-500 dark:text-gray-400"
-                          }`}
-                        />
-                      )}
-                    </div>
-
-                    {/* Connector Line */}
-                    {index < steps.length - 1 && (
-                      <div
-                        className={`h-0.5 transition-all duration-300 ${
-                          currentStep > step.id
-                            ? "bg-blue-500"
-                            : "bg-gray-200 dark:bg-gray-700"
-                        }`}
-                        style={{
-                          width: "calc((100vw - 40px - 200px) / 4)",
-                          maxWidth: "120px",
-                          minWidth: "40px",
-                          margin: "0 8px",
-                        }}
-                      />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-
-          {/* Form Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Card className="border-2 border-gray-200/60 dark:border-[#2c2c2c] bg-white/80 dark:bg-[#181818] backdrop-blur-sm shadow-xl">
-              <CardContent className="p-6 md:p-8">
-                <AnimatePresence mode="wait">
-                  <motion.div
+          <div className="mt-5">
+            <Card className="bg-card">
+              <CardContent className="p-4 sm:p-6">
+                <>
+                  <div
                     key={currentStep}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.3 }}
+                    className="motion-state-enter"
                   >
-                    {/* Step Badge */}
-                    <div className="flex items-center justify-center mb-6">
-                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 text-white shadow-lg shadow-blue-500/30">
-                        <Sparkles className="h-4 w-4 text-white" />
-                        <span className="text-sm font-medium">
-                          Step {currentStep} of {steps.length}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Step Content */}
                     {currentStep === 1 && (
-                      <div className="space-y-6">
-                        <div className="text-center mb-6">
-                          <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                            Personal Information
-                          </h2>
-                          <p className="text-sm md:text-base text-gray-600 dark:text-gray-400">
-                            Tell us about your background and experience
-                          </p>
-                        </div>
+                      <OnboardingFormSection title="Personal Information" description="Tell us about your background and experience">
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                          <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.05 }}
+                          <div
                             className="space-y-2"
                           >
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            <label htmlFor="worker-phone" className="block text-sm font-semibold text-foreground">
                               Phone Number
                             </label>
-                            <Input
+                            <Input id="worker-phone"
                               placeholder="10-digit mobile number"
                               {...register("phone")}
                               maxLength={10}
-                              className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                              className="h-11 md:h-12 border-border bg-card focus:border-ring"
                               onChange={(e) => {
                                 const value = e.target.value.replace(/\D/g, "");
                                 setValue("phone", value);
                               }}
                             />
                             {errors.phone && (
-                              <p className="text-red-500 text-xs md:text-sm mt-1">
+                              <p className="text-destructive text-xs md:text-sm mt-1">
                                 {errors.phone.message}
                               </p>
                             )}
                             {watch("phone") && watch("phone").length === 10 && (
-                              <p className="text-green-600 dark:text-green-400 text-xs flex items-center gap-1">
+                              <p className="text-success text-xs flex items-center gap-1">
                                 <CheckCircle className="h-3 w-3" />
                                 Valid phone number
                               </p>
                             )}
-                          </motion.div>
+                          </div>
 
-                          <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
+                          <div
                             className="space-y-2"
                           >
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            <label htmlFor="worker-id" className="block text-sm font-semibold text-foreground">
                               Aadhar Number
                             </label>
-                            <Input
+                            <Input id="worker-id"
                               placeholder="XXXX-XXXX-XXXX"
                               value={watch("aadharNumber") || ""}
                               onChange={handleAadharChange}
                               maxLength={14}
-                              className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all font-mono tracking-wider"
+                              className="h-11 md:h-12 border-border bg-card focus:border-ring font-mono tracking-wider"
                             />
                             {errors.aadharNumber && (
-                              <p className="text-red-500 text-xs md:text-sm mt-1">
+                              <p className="text-destructive text-xs md:text-sm mt-1">
                                 {errors.aadharNumber.message}
                               </p>
                             )}
                             {watch("aadharNumber") &&
                               watch("aadharNumber").replace(/\D/g, "")
                                 .length === 12 && (
-                                <p className="text-green-600 dark:text-green-400 text-xs flex items-center gap-1">
+                                <p className="text-success text-xs flex items-center gap-1">
                                   <CheckCircle className="h-3 w-3" />
                                   Valid Aadhar number
                                 </p>
                               )}
-                          </motion.div>
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                          <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2 }}
+                          <div
                             className="space-y-2"
                           >
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            <label htmlFor="worker-education" className="block text-sm font-semibold text-foreground">
                               Education
                             </label>
 
-                            {/* Staggered Dropdown */}
-                            <StaggeredDropDown
-                              items={qualificationOptions}
-                              selected={selectedQualification}
-                              onSelectAction={(value) => {
-                                if (value === "other") {
-                                  setSelectedQualification("");
-                                } else {
-                                  setSelectedQualification(value);
-                                  setCustomQualification("");
-                                  setValue(
-                                    "qualification",
-                                    qualificationOptions.find(
-                                      (q) => q.value === value,
-                                    )?.label || value,
-                                  );
-                                }
-                              }}
-                              label={
-                                selectedQualification
-                                  ? qualificationOptions.find(
-                                      (q) => q.value === selectedQualification,
-                                    )?.label
-                                  : "Select your education level"
-                              }
-                            />
+                            <select id="worker-education" value={selectedQualification}
+                              onChange={(event) => handleQualificationChange(event.target.value)}
+                              className="min-h-11 w-full rounded-md border bg-background px-2 text-sm">
+                              <option value="" disabled>Select your education level</option>
+                              {qualificationOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                            </select>
 
                             {selectedQualification === "other" && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
+                              <div
                               >
                                 <Input
                                   placeholder="Enter your qualification"
@@ -646,44 +514,38 @@ export default function WorkerDetailsPage() {
                                     setCustomQualification(e.target.value);
                                     setValue("qualification", e.target.value);
                                   }}
-                                  className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                                  className="h-11 md:h-12 border-border bg-card focus:border-ring"
                                 />
-                              </motion.div>
+                              </div>
                             )}
 
                             {errors.qualification && (
-                              <p className="text-red-500 text-xs md:text-sm mt-1">
+                              <p className="text-destructive text-xs md:text-sm mt-1">
                                 {errors.qualification.message}
                               </p>
                             )}
-                          </motion.div>
+                          </div>
                         </div>
 
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 }}
+                        <div
                           className="space-y-3"
                         >
-                          <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                          <label className="block text-sm font-semibold text-foreground">
                             Experience Level
                           </label>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            {experienceLevels.map((level, idx) => {
+                            {experienceLevels.map((level) => {
                               const isSelected =
                                 selectedExperience === level.years;
                               return (
-                                <motion.div
+                                <button
+                                  type="button"
+                                  aria-pressed={isSelected}
                                   key={level.range}
-                                  initial={{ opacity: 0, scale: 0.9 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  transition={{ delay: 0.4 + idx * 0.05 }}
-                                  whileHover={{ scale: 1.03 }}
-                                  whileTap={{ scale: 0.98 }}
-                                  className={`p-3 md:p-4 rounded-xl border-2 cursor-pointer transition-all duration-300 ${
+                                  className={`rounded-md border p-3 text-left ${
                                     isSelected
-                                      ? "border-blue-600 bg-blue-50 dark:bg-blue-950/40 shadow-md shadow-blue-500/30 ring-2 ring-blue-500/20"
-                                      : "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm"
+                                      ? "border-primary bg-accent"
+                                      : "hover:bg-muted"
                                   }`}
                                   onClick={() =>
                                     handleExperienceSelect(level.years)
@@ -692,8 +554,8 @@ export default function WorkerDetailsPage() {
                                   <div
                                     className={`text-sm font-semibold ${
                                       isSelected
-                                        ? "text-blue-700 dark:text-blue-300"
-                                        : "text-gray-900 dark:text-white"
+                                        ? "text-primary"
+                                        : "text-foreground"
                                     }`}
                                   >
                                     {level.label}
@@ -701,33 +563,30 @@ export default function WorkerDetailsPage() {
                                   <div
                                     className={`text-xs mt-0.5 ${
                                       isSelected
-                                        ? "text-blue-600 dark:text-blue-400"
-                                        : "text-gray-500 dark:text-gray-400"
+                                        ? "text-primary"
+                                        : "text-muted-foreground"
                                     }`}
                                   >
                                     {level.range} years
                                   </div>
                                   {isSelected && (
-                                    <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-1" />
+                                    <CheckCircle className="h-4 w-4 text-primary mt-1" />
                                   )}
-                                </motion.div>
+                                </button>
                               );
                             })}
                           </div>
-                        </motion.div>
+                        </div>
 
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.5 }}
+                        <div
                           className="space-y-3"
                         >
-                          <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                          <label className="block text-sm font-semibold text-foreground">
                             About Yourself
                           </label>
 
                           {/* Tips Box */}
-                          <div className="bg-gray-100 dark:bg-[#303030] p-3 rounded-lg border border-gray-200 dark:border-[#2c2c2c]">
+                          <div className="bg-muted p-3 rounded-lg border border-border">
                             <p className="text-sm font-semibold text-gray-800 dark:text-gray-300 mb-2">
                               What to write:
                             </p>
@@ -740,7 +599,7 @@ export default function WorkerDetailsPage() {
 
                           {/* Example Templates */}
                           <div className="space-y-2">
-                            <p className="text-xs font-semibold text-gray-600 dark:text-gray-400">
+                            <p className="text-xs font-semibold text-muted-foreground">
                               Examples - Click to use:
                             </p>
                             <div className="space-y-2">
@@ -749,9 +608,9 @@ export default function WorkerDetailsPage() {
                                   key={idx}
                                   type="button"
                                   onClick={() => setValue("bio", example)}
-                                  className="w-full text-left p-2 text-xs bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg transition-colors"
+                                  className="w-full text-left p-2 text-xs bg-gray-50 dark:bg-gray-800/50 hover:bg-muted border border-border rounded-lg transition-colors"
                                 >
-                                  <span className="text-gray-700 dark:text-gray-300">
+                                  <span className="text-foreground">
                                     {example}
                                   </span>
                                 </button>
@@ -768,18 +627,18 @@ export default function WorkerDetailsPage() {
                                 message: "Please write at least 30 characters",
                               },
                             })}
-                            className="min-h-28 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all resize-none"
+                            className="min-h-28 border-border bg-card focus:border-ring resize-none"
                           />
                           <div className="flex justify-between items-center mt-1">
                             {errors.bio && (
-                              <p className="text-red-500 text-xs md:text-sm">
+                              <p className="text-destructive text-xs md:text-sm">
                                 {errors.bio.message}
                               </p>
                             )}
                             <p
                               className={`text-xs ml-auto ${
                                 (watch("bio")?.length || 0) >= 30
-                                  ? "text-green-600 dark:text-green-400"
+                                  ? "text-success"
                                   : "text-gray-400"
                               }`}
                             >
@@ -787,48 +646,28 @@ export default function WorkerDetailsPage() {
                               {(watch("bio")?.length || 0) >= 30 && " ✓"}
                             </p>
                           </div>
-                        </motion.div>
-                      </div>
+                        </div>
+                      </OnboardingFormSection>
                     )}
 
                     {currentStep === 2 && (
-                      <div className="space-y-6">
-                        <div className="text-center mb-6">
-                          <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                            Skills & Services
-                          </h2>
-                          <p className="text-sm md:text-base text-gray-600 dark:text-gray-400">
-                            What services do you provide?
-                          </p>
-                        </div>
+                      <OnboardingFormSection title="Skills & Services" description="What services do you provide?">
 
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.1 }}
+                        <div
                         >
-                          <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                          <label className="block text-sm font-semibold text-foreground mb-3">
                             Select your skills
                           </label>
 
-                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-3 mb-4">
-                            {popularSkills.map((skill, index) => (
-                              <motion.div
+                          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 md:gap-3 mb-4">
+                            {popularSkills.map((skill) => (
+                              <div
                                 key={skill}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: index * 0.03 }}
                               >
-                                <Badge
-                                  variant={
+                                <button type="button" aria-pressed={selectedSkills.includes(skill)} className={`min-h-11 w-full rounded-md border px-2 py-1.5 text-sm font-medium ${
                                     selectedSkills.includes(skill)
-                                      ? "default"
-                                      : "outline"
-                                  }
-                                  className={`cursor-pointer w-full justify-center py-2 px-3 transition-all duration-200 ${
-                                    selectedSkills.includes(skill)
-                                      ? "bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-sm"
-                                      : "hover:bg-gray-100 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                                      ? "border-primary bg-accent text-accent-foreground"
+                                      : "hover:bg-muted"
                                   }`}
                                   onClick={() =>
                                     selectedSkills.includes(skill)
@@ -838,10 +677,10 @@ export default function WorkerDetailsPage() {
                                 >
                                   {skill}
                                   {selectedSkills.includes(skill) && (
-                                    <X className="h-3 w-3 ml-1" />
+                                    <X aria-hidden="true" className="ml-1 inline size-3" />
                                   )}
-                                </Badge>
-                              </motion.div>
+                                </button>
+                              </div>
                             ))}
                           </div>
 
@@ -853,25 +692,23 @@ export default function WorkerDetailsPage() {
                               onKeyPress={(e) =>
                                 e.key === "Enter" && addCustomSkill()
                               }
-                              className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                              className="h-11 md:h-12 border-border bg-card focus:border-ring"
                             />
                             <Button
                               type="button"
                               onClick={addCustomSkill}
                               disabled={!customSkill.trim()}
-                              className="bg-blue-600 hover:bg-blue-700 h-11 md:h-12 px-4"
+                              className="bg-primary text-primary-foreground hover:bg-primary/90 h-11 md:h-12 px-4"
                             >
                               <Plus className="h-4 w-4" />
                             </Button>
                           </div>
 
                           {selectedSkills.length > 0 && (
-                            <motion.div
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
+                            <div
                               className="mt-4 p-4 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/50 dark:border-blue-400/20"
                             >
-                              <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                              <p className="text-sm font-semibold text-foreground mb-2">
                                 Selected skills ({selectedSkills.length}):
                               </p>
                               <div className="flex flex-wrap gap-2">
@@ -889,54 +726,41 @@ export default function WorkerDetailsPage() {
                                   </Badge>
                                 ))}
                               </div>
-                            </motion.div>
+                            </div>
                           )}
 
                           {selectedSkills.length === 0 && (
-                            <motion.div
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
+                            <div
                               className="flex items-center justify-center gap-2 text-sm mt-4 p-3 rounded-lg bg-blue-50 text-blue-900 border border-blue-100 dark:bg-blue-950/20 dark:text-blue-300 dark:border-blue-400/20"
                             >
-                              <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              <AlertCircle className="h-4 w-4 text-primary" />
                               <span>Select at least one skill to continue</span>
-                            </motion.div>
+                            </div>
                           )}
-                        </motion.div>
-                      </div>
+                        </div>
+                      </OnboardingFormSection>
                     )}
 
                     {currentStep === 3 && (
-                      <div className="space-y-6">
-                        <div className="text-center mb-6">
-                          <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                            Set Your Rates
-                          </h2>
-                          <p className="text-sm md:text-base text-gray-600 dark:text-gray-400">
-                            Configure your pricing to attract customers
-                          </p>
-                        </div>
+                      <OnboardingFormSection title="Set Your Rates" description="Configure your pricing to attract customers">
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                          <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
+                          <div
                             className="space-y-2"
                           >
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            <label htmlFor="worker-hourly-rate" className="block text-sm font-semibold text-foreground">
                               Hourly Rate (₹)
                             </label>
                             <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 z-10">
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground z-10">
                                 ₹
                               </span>
-                              <Input
+                              <Input id="worker-hourly-rate"
                                 placeholder="500"
                                 type="number"
                                 step="50"
                                 min="100"
-                                className="h-11 md:h-12 pl-8 pr-3 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="h-11 md:h-12 pl-8 pr-3 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 {...register("hourlyRate", {
                                   required: "Hourly rate is required",
                                   min: {
@@ -970,34 +794,31 @@ export default function WorkerDetailsPage() {
                               />
                             </div>
                             {errors.hourlyRate && (
-                              <p className="text-red-500 text-xs md:text-sm">
+                              <p className="text-destructive text-xs md:text-sm">
                                 {errors.hourlyRate.message}
                               </p>
                             )}
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                            <p className="text-xs text-muted-foreground">
                               Competitive rates: ₹300-800/hour
                             </p>
-                          </motion.div>
+                          </div>
 
-                          <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2 }}
+                          <div
                             className="space-y-2"
                           >
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            <label htmlFor="worker-minimum-fee" className="block text-sm font-semibold text-foreground">
                               Minimum Job Fee (₹)
                             </label>
                             <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 z-10">
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground z-10">
                                 ₹
                               </span>
-                              <Input
+                              <Input id="worker-minimum-fee"
                                 placeholder="1000"
                                 type="number"
                                 step="50"
                                 min="200"
-                                className="h-11 md:h-12 pl-8 pr-3 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="h-11 md:h-12 pl-8 pr-3 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 {...register("minimumFee", {
                                   required: "Minimum fee is required",
                                   min: {
@@ -1032,27 +853,24 @@ export default function WorkerDetailsPage() {
                               />
                             </div>
                             {errors.minimumFee && (
-                              <p className="text-red-500 text-xs md:text-sm">
+                              <p className="text-destructive text-xs md:text-sm">
                                 {errors.minimumFee.message}
                               </p>
                             )}
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                            <p className="text-xs text-muted-foreground">
                               For small jobs regardless of time spent
                             </p>
-                          </motion.div>
+                          </div>
                         </div>
 
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 }}
-                          className="bg-blue-50/50 dark:bg-[#303030] p-4 md:p-5 rounded-xl border border-blue-200/50 dark:border-[#2c2c2c]"
+                        <div
+                          className="bg-accent p-4 md:p-5 rounded-xl border border-border"
                         >
-                          <h3 className="font-semibold text-blue-900 dark:text-gray-300 mb-3 flex items-center gap-2">
-                            <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                          <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                            <CheckCircle className="h-5 w-5 text-primary" />
                             Pricing Tips
                           </h3>
-                          <ul className="text-sm text-blue-800 dark:text-gray-400 space-y-2">
+                          <ul className="text-sm text-muted-foreground space-y-2">
                             <li className="flex items-start gap-2">
                               <span className="h-2 w-2 rounded-full bg-blue-500 dark:bg-blue-400 mt-1.5 flex-shrink-0" />
                               <span>
@@ -1074,33 +892,22 @@ export default function WorkerDetailsPage() {
                               <span>Factor in travel time and materials</span>
                             </li>
                           </ul>
-                        </motion.div>
-                      </div>
+                        </div>
+                      </OnboardingFormSection>
                     )}
 
                     {currentStep === 4 && (
-                      <div className="space-y-6">
-                        <div className="text-center mb-6">
-                          <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                            Service Location
-                          </h2>
-                          <p className="text-sm md:text-base text-gray-600 dark:text-gray-400">
-                            Where do you provide your services?
-                          </p>
-                        </div>
+                      <OnboardingFormSection title="Service Location" description="Where do you provide your services?">
 
                         <div className="space-y-4">
-                          <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
+                          <div
                           >
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            <label htmlFor="worker-address" className="block text-sm font-semibold text-foreground mb-2">
                               Full Address
                             </label>
                             <div className="flex flex-col gap-2 sm:flex-row">
                               <div className="flex-1">
-                                <OpenStreetMapInput
+                                <OpenStreetMapInput id="worker-address"
                                   value={watch("address")}
                                   onChange={(v) => {
                                     setValue("address", v, { shouldValidate: true });
@@ -1109,14 +916,14 @@ export default function WorkerDetailsPage() {
                                   }}
                                   onSelect={applyGeocode}
                                   placeholder="Street address, building name, etc."
-                                  inputClassName="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                                  inputClassName="h-11 md:h-12 border-border bg-card focus:border-ring "
                                 />
                               </div>
                               <Button
                                 type="button"
                                 variant="outline"
                                 onClick={getCurrentPosition}
-                                className="whitespace-nowrap h-11 md:h-12 border-gray-200 dark:border-gray-700"
+                                className="whitespace-nowrap h-11 md:h-12 border-border"
                                 disabled={geoStatus === "locating"}
                               >
                                 {geoStatus === "locating" ? (
@@ -1130,131 +937,108 @@ export default function WorkerDetailsPage() {
                                 <span className="md:hidden">Use location</span>
                               </Button>
                             </div>
-                            {geoError && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{geoError}</p>}
+                            {geoError && <p role="alert" className="mt-2 text-sm text-destructive">{geoError}</p>}
                             {errors.address && (
-                              <p className="text-red-500 text-xs md:text-sm mt-1">
+                              <p className="text-destructive text-xs md:text-sm mt-1">
                                 {errors.address.message}
                               </p>
                             )}
-                          </motion.div>
+                          </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <motion.div
-                              initial={{ opacity: 0, y: 20 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: 0.2 }}
+                            <div
                               className="space-y-2"
                             >
-                              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                              <label htmlFor="worker-city" className="block text-sm font-semibold text-foreground">
                                 City
                               </label>
-                              <Input
+                              <Input id="worker-city"
                                 placeholder="Enter city name"
-                                className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                                className="h-11 md:h-12 border-border bg-card focus:border-ring"
                                 {...register("city", {
                                   required: "City is required",
                                 })}
                               />
                               {errors.city && (
-                                <p className="text-red-500 text-xs md:text-sm mt-1">
+                                <p className="text-destructive text-xs md:text-sm mt-1">
                                   {errors.city.message}
                                 </p>
                               )}
-                            </motion.div>
+                            </div>
 
-                            <motion.div
-                              initial={{ opacity: 0, y: 20 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: 0.3 }}
+                            <div
                               className="space-y-2"
                             >
-                              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                              <label htmlFor="worker-state" className="block text-sm font-semibold text-foreground">
                                 State
                               </label>
-                              <Input
+                              <Input id="worker-state"
                                 placeholder="Enter state name"
-                                className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                                className="h-11 md:h-12 border-border bg-card focus:border-ring"
                                 {...register("state", {
                                   required: "State is required",
                                 })}
                               />
                               {errors.state && (
-                                <p className="text-red-500 text-xs md:text-sm mt-1">
+                                <p className="text-destructive text-xs md:text-sm mt-1">
                                   {errors.state.message}
                                 </p>
                               )}
-                            </motion.div>
+                            </div>
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <motion.div
-                              initial={{ opacity: 0, y: 20 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: 0.4 }}
+                            <div
                               className="space-y-2"
                             >
-                              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                              <label htmlFor="worker-country" className="block text-sm font-semibold text-foreground">
                                 Country
                               </label>
-                              <Input
+                              <Input id="worker-country"
                                 placeholder="Enter country"
-                                className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                                className="h-11 md:h-12 border-border bg-card focus:border-ring"
                                 {...register("country", {
                                   required: "Country is required",
                                 })}
                               />
                               {errors.country && (
-                                <p className="text-red-500 text-xs md:text-sm mt-1">
+                                <p className="text-destructive text-xs md:text-sm mt-1">
                                   {errors.country.message}
                                 </p>
                               )}
-                            </motion.div>
+                            </div>
 
-                            <motion.div
-                              initial={{ opacity: 0, y: 20 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: 0.5 }}
+                            <div
                               className="space-y-2"
                             >
-                              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                              <label htmlFor="worker-postal-code" className="block text-sm font-semibold text-foreground">
                                 Postal Code
                               </label>
-                              <Input
+                              <Input id="worker-postal-code"
                                 placeholder="Enter postal code"
-                                className="h-11 md:h-12 border-gray-200 dark:border-[#2c2c2c] bg-white dark:bg-[#303030] focus:border-blue-500 dark:focus:border-blue-500 transition-all"
+                                className="h-11 md:h-12 border-border bg-card focus:border-ring"
                                 {...register("postalCode", {
                                   required: "Postal code is required",
                                 })}
                               />
                               {errors.postalCode && (
-                                <p className="text-red-500 text-xs md:text-sm mt-1">
+                                <p className="text-destructive text-xs md:text-sm mt-1">
                                   {errors.postalCode.message}
                                 </p>
                               )}
-                            </motion.div>
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      </OnboardingFormSection>
                     )}
 
                     {currentStep === 5 && (
-                      <div className="space-y-6">
-                        <div className="text-center mb-6">
-                          <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                            Complete Your Profile
-                          </h2>
-                          <p className="text-sm md:text-base text-gray-600 dark:text-gray-400">
-                            Add a profile picture to build trust
-                          </p>
-                        </div>
+                      <OnboardingFormSection title="Complete Your Profile" description="Add a profile picture to build trust">
 
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.1 }}
+                        <div
                           className="space-y-4"
                         >
-                          <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 text-center">
+                          <label className="block text-sm font-semibold text-foreground mb-3 text-center">
                             Profile Picture (Optional)
                           </label>
 
@@ -1272,66 +1056,61 @@ export default function WorkerDetailsPage() {
                             )}
                           />
 
-                          <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="flex items-center justify-center gap-2 text-sm mt-3 p-3 rounded-lg bg-blue-50 text-blue-900 border border-blue-100 dark:bg-[#303030] dark:text-blue-300 dark:border-blue-400/20"
+                          <div
+                            className="flex items-center justify-center gap-2 text-sm mt-3 p-3 rounded-lg bg-accent text-accent-foreground border border-border"
                           >
-                            <Camera className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                            <Camera className="h-4 w-4 text-primary" />
                             <span>
                               Upload a clear, professional photo to increase
                               your booking chances by 3x
                             </span>
-                          </motion.div>
-                        </motion.div>
+                          </div>
+                        </div>
 
-                        <motion.div
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.2 }}
-                          className="bg-blue-50/50 dark:bg-[#303030] p-5 md:p-6 rounded-xl border border-blue-200/50 dark:border-[#2c2c2c]"
+                        <div
+                          className="bg-accent p-5 md:p-6 rounded-xl border border-border"
                         >
-                          <h3 className="font-semibold text-blue-900 dark:text-gray-300 mb-3 flex items-center gap-2">
-                            <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                          <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                            <CheckCircle className="h-5 w-5 text-primary" />
                             You&apos;re almost done!
                           </h3>
-                          <p className="text-sm text-blue-800 dark:text-gray-400 mb-4">
+                          <p className="text-sm text-muted-foreground mb-4">
                             Your profile is looking great. Next, you&apos;ll be
                             able to showcase your previous work and start
                             receiving job requests.
                           </p>
-                          <ul className="text-sm text-blue-700 dark:text-gray-400 space-y-2">
+                          <ul className="text-sm text-muted-foreground space-y-2">
                             <li className="flex items-center gap-2">
-                              <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              <CheckCircle className="h-4 w-4 text-primary" />
                               <span>Personal information completed</span>
                             </li>
                             <li className="flex items-center gap-2">
-                              <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              <CheckCircle className="h-4 w-4 text-primary" />
                               <span>Skills and services added</span>
                             </li>
                             <li className="flex items-center gap-2">
-                              <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              <CheckCircle className="h-4 w-4 text-primary" />
                               <span>Pricing configured</span>
                             </li>
                             <li className="flex items-center gap-2">
-                              <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              <CheckCircle className="h-4 w-4 text-primary" />
                               <span>Location details provided</span>
                             </li>
                           </ul>
-                        </motion.div>
-                      </div>
+                        </div>
+                      </OnboardingFormSection>
                     )}
-                  </motion.div>
-                </AnimatePresence>
+                  </div>
+                </>
 
                 {/* Navigation Buttons */}
-                <div className="flex justify-between items-center mt-6 md:mt-8 pt-6 border-t border-gray-200 dark:border-[#2c2c2c]">
+                <div className="flex justify-between items-center mt-6 md:mt-8 pt-6 border-t border-border">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={prevStep}
                     disabled={isFirstStep}
-                    className="border-gray-200 dark:border-[#2c2c2c] h-11 md:h-12 px-4 md:px-6"
+                    className="border-border h-11 md:h-12 px-4 md:px-6"
                   >
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     <span className="hidden sm:inline">Previous</span>
@@ -1339,16 +1118,11 @@ export default function WorkerDetailsPage() {
                   </Button>
 
                   {isLastStep ? (
-                    <ClickSpark
-                      sparkColor="#60a5fa"
-                      sparkCount={12}
-                      sparkRadius={25}
-                    >
                       <Button
                         type="button"
                         onClick={handleSubmit(onSubmit)}
                         disabled={isLoading}
-                        className="bg-blue-600 hover:bg-blue-700 text-white h-11 md:h-12 px-6 md:px-8 shadow-lg shadow-blue-500/30 dark:shadow-blue-500/20 ml-4"
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground h-11 md:h-12 px-6 md:px-8 shadow-lg ml-4"
                       >
                         {isLoading ? (
                           <Loader2 className="animate-spin h-4 w-4 mr-2" />
@@ -1356,12 +1130,11 @@ export default function WorkerDetailsPage() {
                         Complete Setup
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Button>
-                    </ClickSpark>
                   ) : (
                     <Button
                       type="button"
                       onClick={nextStep}
-                      className="bg-blue-600 hover:bg-blue-700 text-white h-11 md:h-12 px-6 md:px-8 shadow-lg shadow-blue-500/30 dark:shadow-blue-500/20"
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground h-11 md:h-12 px-6 md:px-8 shadow-lg"
                     >
                       Next
                       <ArrowRight className="h-4 w-4 ml-2" />
@@ -1370,7 +1143,7 @@ export default function WorkerDetailsPage() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

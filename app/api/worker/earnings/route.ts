@@ -29,11 +29,13 @@ export async function GET(request: NextRequest) {
         const customerDoc = await usersRef.doc(jobData.customerId).get();
         customerName = customerDoc.data()?.name || null;
       }
+      const completedAt = jobData.completedAt ? new Date(jobData.completedAt) : null;
       return {
         id: jobDoc.id,
         description: jobData.description,
         charge: jobData.charge,
         createdAt: new Date(jobData.createdAt),
+        completedAt: completedAt && Number.isFinite(completedAt.getTime()) ? completedAt.toISOString() : null,
         customer: { name: customerName },
       };
     }));
@@ -77,6 +79,7 @@ export async function GET(request: NextRequest) {
         description: j.description,
         charge: j.charge,
         date: j.createdAt,
+        completedAt: j.completedAt,
         customer: j.customer?.name || "Customer",
       })),
     });

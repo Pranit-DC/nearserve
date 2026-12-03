@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   FiUser,
   FiMapPin,
@@ -26,7 +25,6 @@ import {
   FiStar,
 } from "react-icons/fi";
 import { getCurrentUser } from "@/app/api/actions/onboarding";
-import ClickSpark from "@/components/ClickSpark";
 import { ReviewDialog } from "@/components/review-dialog";
 import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import { toast } from "sonner";
@@ -273,22 +271,22 @@ export default function CustomerProfilePage() {
 
   // Skeleton loader component
   const SkeletonCard = () => (
-    <Card className="p-6 animate-pulse bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#232323]">
+    <Card className="p-6 animate-pulse bg-card border border-border">
       <div className="space-y-4">
-        <div className="h-6 bg-gray-200 dark:bg-[#222] rounded w-32"></div>
-        <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-full"></div>
-        <div className="h-4 bg-gray-200 dark:bg-[#222] rounded w-3/4"></div>
+        <div className="h-6 bg-muted rounded w-32"></div>
+        <div className="h-4 bg-muted rounded w-full"></div>
+        <div className="h-4 bg-muted rounded w-3/4"></div>
       </div>
     </Card>
   );
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-white dark:bg-[#212121]">
+      <div className="min-h-screen bg-card">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           <div className="mb-8">
-            <div className="h-10 bg-gray-200 dark:bg-[#222] rounded w-48 mb-2 animate-pulse"></div>
-            <div className="h-5 bg-gray-200 dark:bg-[#222] rounded w-64 animate-pulse"></div>
+            <div className="h-10 bg-muted rounded w-48 mb-2 animate-pulse"></div>
+            <div className="h-5 bg-muted rounded w-64 animate-pulse"></div>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-1">
@@ -300,73 +298,71 @@ export default function CustomerProfilePage() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!data || !data.customerProfile) {
     return (
-      <main className="min-h-screen bg-white dark:bg-[#212121] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-card flex items-center justify-center p-4">
         <div className="text-center max-w-md w-full">
           <div className="mb-6">
             <FiAlertCircle className="h-12 w-12 sm:h-16 sm:w-16 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
               Profile Not Found
             </h2>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-sm sm:text-base text-muted-foreground mb-4">
               Please complete your onboarding to view your profile.
             </p>
             <Button
               onClick={() => router.push("/onboarding")}
-              className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto"
             >
               Complete Onboarding
             </Button>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   const profile = data.customerProfile;
 
   return (
-    <main className="min-h-screen bg-white dark:bg-[#212121]">
+    <div className="min-h-screen bg-card">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
         {/* Header */}
         <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground mb-2">
               My Profile
             </h1>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+            <p className="text-sm sm:text-base text-muted-foreground">
               Manage your account information and preferences
             </p>
           </div>
           {!isEditing ? (
             <Button
               onClick={() => setIsEditing(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base w-full sm:w-auto"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm sm:text-base w-full sm:w-auto"
             >
               <FiEdit2 className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
               Edit Profile
             </Button>
           ) : (
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <ClickSpark sparkColor="#22c55e" sparkCount={10} sparkRadius={20}>
                 <Button
                   onClick={handleSave}
                   disabled={saving}
-                  className="bg-green-600 hover:bg-green-700 text-white text-sm sm:text-base"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm sm:text-base"
                 >
                   <FiSave className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                   {saving ? "Saving..." : "Save"}
                 </Button>
-              </ClickSpark>
               <Button
                 onClick={handleCancel}
                 variant="outline"
-                className="border-gray-300 dark:border-gray-600 text-sm sm:text-base"
+                className="border-border text-sm sm:text-base"
               >
                 <FiX className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                 Cancel
@@ -379,15 +375,13 @@ export default function CustomerProfilePage() {
         <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
           {/* Left Sidebar - Profile Card */}
           <div className="lg:col-span-1">
-            <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323] lg:sticky lg:top-6">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+            <Card className="p-4 sm:p-6 bg-card border-border lg:sticky lg:top-6">
+              <div
                 className="text-center"
               >
                 {/* Profile Picture */}
                 <div className="relative inline-block mb-4">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-full overflow-hidden flex items-center justify-center border-2 sm:border-4 border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-[#171717]">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-full overflow-hidden flex items-center justify-center border border-border bg-accent">
                     {(() => {
                       // Try to get profile picture from available properties
                       const photoURL = (data as any)?.photoURL || (data as any)?.profilePic || null;
@@ -410,7 +404,7 @@ export default function CustomerProfilePage() {
                               ) {
                                 const initialsDiv = document.createElement("div");
                                 initialsDiv.className =
-                                  "initials-avatar text-blue-500 dark:text-blue-400 text-lg sm:text-2xl lg:text-4xl font-bold flex items-center justify-center w-full h-full";
+                                  "initials-avatar text-primary text-lg sm:text-2xl lg:text-4xl font-bold flex items-center justify-center w-full h-full";
                                 initialsDiv.textContent = data.name
                                   .split(" ")
                                   .map((n: string) => n[0])
@@ -425,7 +419,7 @@ export default function CustomerProfilePage() {
                       }
                       // Fallback to initials avatar
                       return (
-                        <div className="text-blue-500 dark:text-blue-400 text-lg sm:text-2xl lg:text-4xl font-bold">
+                        <div className="text-primary text-lg sm:text-2xl lg:text-4xl font-bold">
                           {data.name
                             .split(" ")
                             .map((n) => n[0])
@@ -439,22 +433,22 @@ export default function CustomerProfilePage() {
                 </div>
 
                 {/* Name */}
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground mb-1">
                   {data.name}
                 </h2>
 
                 {/* Role Badge */}
-                <Badge className="mb-4 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 border-0 text-xs sm:text-sm">
+                <Badge className="mb-4 bg-success-surface text-success border-0 text-xs sm:text-sm">
                   Customer
                 </Badge>
 
                 {/* Contact Info */}
                 <div className="space-y-2 sm:space-y-3 mt-4 sm:mt-6 text-left">
                   <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-gray-100 dark:bg-[#303030] flex items-center justify-center flex-shrink-0">
-                      <FiMail className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400" />
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                      <FiMail className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                     </div>
-                    <span className="text-gray-700 dark:text-gray-300 truncate min-w-0">
+                    <span className="text-foreground truncate min-w-0">
                       {data.email}
                     </span>
                   </div>
@@ -462,65 +456,61 @@ export default function CustomerProfilePage() {
                   {data.phone &&
                     !String(data.phone).startsWith("no-phone-") && (
                       <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                          <FiPhone className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400" />
+                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                          <FiPhone className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                         </div>
-                        <span className="text-gray-700 dark:text-gray-300">
+                        <span className="text-foreground">
                           {data.phone}
                         </span>
                       </div>
                     )}
 
                   <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                      <FiMapPin className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400" />
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                      <FiMapPin className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
                     </div>
-                    <span className="text-gray-700 dark:text-gray-300">
+                    <span className="text-foreground">
                       {profile.city}, {profile.state}
                     </span>
                   </div>
                 </div>
 
                 {/* Quick Actions */}
-                <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-200 dark:border-gray-700 space-y-2">
-                  <ClickSpark
-                    sparkColor="#60a5fa"
-                    sparkCount={10}
-                    sparkRadius={20}
-                  >
+                <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-border space-y-2">
                     <Button
                       onClick={() => router.push("/customer/search")}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-sm sm:text-base"
+                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm sm:text-base"
                     >
                       <FiBriefcase className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                       Find Workers
                     </Button>
-                  </ClickSpark>
                   <Button
                     onClick={() => router.push("/customer/bookings")}
                     variant="outline"
-                    className="w-full border-gray-300 dark:border-gray-600 text-sm sm:text-base"
+                    className="w-full border-border text-sm sm:text-base"
                   >
                     <FiCalendar className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                     View Bookings
                   </Button>
                 </div>
-              </motion.div>
+              </div>
             </Card>
           </div>
 
           {/* Right Content - Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Tabs */}
-            <div className="bg-gray-100 dark:bg-[#171717] rounded-xl p-1 flex">
+            <div className="workspace-tabs">
               {(["overview", "bookings"] as const).map((tab) => (
                 <button
                   key={tab}
+                  type="button"
+                  aria-pressed={activeTab === tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`flex-1 px-3 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 capitalize ${
+                  className={`flex-1 px-3 py-2 border-b-2 text-sm font-medium capitalize ${
                     activeTab === tab
-                      ? "bg-white dark:bg-[#181818] text-gray-900 dark:text-white shadow-sm"
-                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {tab}
@@ -528,38 +518,35 @@ export default function CustomerProfilePage() {
               ))}
             </div>
 
-            <AnimatePresence mode="wait">
+            <>
               {activeTab === "overview" && (
-                <motion.div
+                <div
                   key="overview"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className="space-y-6"
+                  className="motion-state-enter space-y-6"
                 >
                   {/* Account Information */}
-                  <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323]">
+                  <Card className="p-4 sm:p-6 bg-card border-border">
                     <div className="flex items-center gap-2 mb-4">
-                      <FiUser className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 dark:text-blue-400" />
-                      <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                      <FiUser className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                      <h3 className="text-base sm:text-lg font-semibold text-foreground">
                         Account Information
                       </h3>
                     </div>
                     <div className="space-y-4">
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                             Full Name
                           </label>
-                          <p className="text-sm sm:text-base text-gray-900 dark:text-white font-medium">
+                          <p className="text-sm sm:text-base text-foreground font-medium">
                             {data.name}
                           </p>
                         </div>
                         <div>
-                          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                             Email Address
                           </label>
-                          <p className="text-sm sm:text-base text-gray-900 dark:text-white font-medium break-all">
+                          <p className="text-sm sm:text-base text-foreground font-medium break-all">
                             {data.email}
                           </p>
                         </div>
@@ -567,10 +554,10 @@ export default function CustomerProfilePage() {
                       {data.phone &&
                         !String(data.phone).startsWith("no-phone-") && (
                           <div>
-                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                               Phone Number
                             </label>
-                            <p className="text-sm sm:text-base text-gray-900 dark:text-white font-medium">
+                            <p className="text-sm sm:text-base text-foreground font-medium">
                               {data.phone}
                             </p>
                           </div>
@@ -579,11 +566,11 @@ export default function CustomerProfilePage() {
                   </Card>
 
                   {/* Address */}
-                  <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323]">
+                  <Card className="p-4 sm:p-6 bg-card border-border">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3">
                       <div className="flex items-center gap-2">
-                        <FiMapPin className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 dark:text-blue-400" />
-                        <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                        <FiMapPin className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                        <h3 className="text-base sm:text-lg font-semibold text-foreground">
                           Address
                         </h3>
                       </div>
@@ -609,7 +596,7 @@ export default function CustomerProfilePage() {
                     {isEditing ? (
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                             Street Address
                           </label>
                           <Textarea
@@ -621,14 +608,14 @@ export default function CustomerProfilePage() {
                               })
                             }
                             placeholder="Enter street address"
-                            className="bg-white dark:bg-[#303030] text-sm sm:text-base"
+                            className="bg-card text-sm sm:text-base"
                             rows={2}
                           />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                               City
                             </label>
                             <Input
@@ -640,12 +627,12 @@ export default function CustomerProfilePage() {
                                 })
                               }
                               placeholder="City"
-                              className="bg-white dark:bg-[#303030] text-sm sm:text-base"
+                              className="bg-card text-sm sm:text-base"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                               State
                             </label>
                             <Input
@@ -657,14 +644,14 @@ export default function CustomerProfilePage() {
                                 })
                               }
                               placeholder="State"
-                              className="bg-white dark:bg-[#303030] text-sm sm:text-base"
+                              className="bg-card text-sm sm:text-base"
                             />
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                               Postal Code
                             </label>
                             <Input
@@ -676,12 +663,12 @@ export default function CustomerProfilePage() {
                                 })
                               }
                               placeholder="Postal Code"
-                              className="bg-white dark:bg-[#303030] text-sm sm:text-base"
+                              className="bg-card text-sm sm:text-base"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs sm:text-sm font-medium text-foreground mb-2">
                               Country
                             </label>
                             <Input
@@ -693,13 +680,13 @@ export default function CustomerProfilePage() {
                                 })
                               }
                               placeholder="Country"
-                              className="bg-white dark:bg-black text-sm sm:text-base"
+                              className="bg-card text-sm sm:text-base"
                             />
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300">
+                      <p className="text-sm sm:text-base text-foreground">
                         {profile.address}
                         <br />
                         {profile.city}, {profile.state} - {profile.postalCode}
@@ -710,50 +697,47 @@ export default function CustomerProfilePage() {
                   </Card>
 
                   {/* Preferences */}
-                  <Card className="p-4 sm:p-6 bg-white dark:bg-[#181818] border-gray-200 dark:border-[#232323]">
+                  <Card className="p-4 sm:p-6 bg-card border-border">
                     <div className="flex items-center gap-2 mb-4">
-                      <FiCheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 dark:text-green-400" />
-                      <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                      <FiCheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-success" />
+                      <h3 className="text-base sm:text-lg font-semibold text-foreground">
                         Account Status
                       </h3>
                     </div>
                     <div className="space-y-3">
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                        <span className="text-xs sm:text-sm text-foreground">
                           Account Type
                         </span>
-                        <Badge className="bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 text-xs">
+                        <Badge className="bg-success-surface text-success text-xs">
                           Customer
                         </Badge>
                       </div>
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                        <span className="text-xs sm:text-sm text-foreground">
                           Profile Status
                         </span>
-                        <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 text-xs">
+                        <Badge className="bg-muted text-foreground text-xs">
                           Active
                         </Badge>
                       </div>
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                        <span className="text-xs sm:text-sm text-foreground">
                           Location
                         </span>
-                        <span className="text-xs sm:text-sm text-gray-900 dark:text-white font-medium">
+                        <span className="text-xs sm:text-sm text-foreground font-medium">
                           {profile.city}, {profile.state}
                         </span>
                       </div>
                     </div>
                   </Card>
-                </motion.div>
+                </div>
               )}
 
               {activeTab === "bookings" && (
-                <motion.div
+                <div
                   key="bookings"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className="space-y-4 sm:space-y-6"
+                  className="motion-state-enter space-y-4 sm:space-y-6"
                 >
                   {bookingsLoading ? (
                     // Skeleton Loading
@@ -761,16 +745,16 @@ export default function CustomerProfilePage() {
                       {[...Array(3)].map((_, i) => (
                         <Card
                           key={i}
-                          className="p-4 sm:p-6 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                          className="p-4 sm:p-6 bg-card border-border"
                         >
                           <div className="flex flex-col sm:flex-row gap-4 animate-pulse">
-                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gray-200 dark:bg-gray-700 rounded-lg flex-shrink-0"></div>
+                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-muted rounded-lg flex-shrink-0"></div>
                             <div className="flex-1 space-y-3">
-                              <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
-                              <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+                              <div className="h-4 bg-muted rounded w-3/4"></div>
+                              <div className="h-3 bg-muted rounded w-1/2"></div>
                               <div className="flex gap-2">
-                                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
-                                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
+                                <div className="h-6 bg-muted rounded w-16"></div>
+                                <div className="h-6 bg-muted rounded w-20"></div>
                               </div>
                             </div>
                           </div>
@@ -779,28 +763,22 @@ export default function CustomerProfilePage() {
                     </div>
                   ) : bookings.length === 0 ? (
                     // Empty State
-                    <Card className="p-8 sm:p-12 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-center">
+                    <Card className="p-8 sm:p-12 bg-card border-border text-center">
                       <FiCalendar className="h-12 w-12 sm:h-16 sm:w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-                      <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                      <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">
                         No Bookings Yet
                       </h3>
-                      <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-6">
+                      <p className="text-sm sm:text-base text-muted-foreground mb-6">
                         You haven&apos;t made any bookings yet. Start by finding
                         skilled workers.
                       </p>
-                      <ClickSpark
-                        sparkColor="#60a5fa"
-                        sparkCount={12}
-                        sparkRadius={25}
-                      >
                         <Button
                           onClick={() => router.push("/customer/search")}
-                          className="bg-blue-600 hover:bg-blue-700 text-sm sm:text-base w-full sm:w-auto"
+                          className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm sm:text-base w-full sm:w-auto"
                         >
                           <FiBriefcase className="mr-2 h-3 w-3 sm:h-4 sm:w-4" />
                           Browse Workers
                         </Button>
-                      </ClickSpark>
                     </Card>
                   ) : (
                     // Booking Cards
@@ -808,19 +786,19 @@ export default function CustomerProfilePage() {
                       {displayBookings.map((booking) => (
                         <Card
                           key={booking.id}
-                          className="p-4 sm:p-6 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
+                          className="p-4 sm:p-6 bg-card border-border hover:shadow-lg transition-shadow"
                         >
                           <div className="flex flex-col sm:flex-row gap-4">
-                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0">
-                              <FiBriefcase className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 dark:text-blue-400" />
+                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                              <FiBriefcase className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
                                 <div>
-                                  <h4 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white truncate">
+                                  <h4 className="text-base sm:text-lg font-semibold text-foreground truncate">
                                     {booking.description}
                                   </h4>
-                                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                                  <p className="text-xs sm:text-sm text-muted-foreground">
                                     {booking.worker?.name || "Worker"} •{" "}
                                     {booking.worker?.city}
                                   </p>
@@ -829,16 +807,16 @@ export default function CustomerProfilePage() {
                                   <Badge
                                     className={`text-xs ${
                                       booking.status === "COMPLETED"
-                                        ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
+                                        ? "bg-success-surface text-success"
                                         : booking.status === "PENDING"
                                         ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300"
-                                        : "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300"
+                                        : "bg-muted text-foreground"
                                     }`}
                                   >
                                     {booking.status}
                                   </Badge>
                                   {booking.charges && (
-                                    <span className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white">
+                                    <span className="text-sm sm:text-base font-semibold text-foreground">
                                       ₹{booking.charges}
                                     </span>
                                   )}
@@ -860,12 +838,12 @@ export default function CustomerProfilePage() {
                                           }`}
                                         />
                                       ))}
-                                      <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white">
+                                      <span className="text-xs sm:text-sm font-semibold text-foreground">
                                         {booking.review.rating}/5
                                       </span>
                                     </div>
                                     {booking.review.comment && (
-                                      <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 italic line-clamp-2">
+                                      <p className="text-xs sm:text-sm text-foreground italic line-clamp-2">
                                         &quot;{booking.review.comment}&quot;
                                       </p>
                                     )}
@@ -873,7 +851,7 @@ export default function CustomerProfilePage() {
                                 )}
 
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                                <div className="text-xs sm:text-sm text-muted-foreground">
                                   Booked on{" "}
                                   {new Date(
                                     booking.createdAt
@@ -909,9 +887,9 @@ export default function CustomerProfilePage() {
                       ))}
                     </div>
                   )}
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
+            </>
           </div>
         </div>
       </div>
@@ -933,6 +911,6 @@ export default function CustomerProfilePage() {
           loadBookings();
         }}
       />
-    </main>
+    </div>
   );
 }
