@@ -1,9 +1,10 @@
+import { cache } from "react";
 import { adminAuth, adminDb } from "./firebase-admin";
 import { cookies } from "next/headers";
 import { COLLECTIONS, UserRole } from "./firestore";
 import { serializeFirestoreData } from "./firestore-serialization";
 
-export const checkUser = async () => {
+export const checkUser = cache(async (includeProfile = true) => {
   try {
     // Get the session token from cookies
     const cookieStore = await cookies();
@@ -59,7 +60,7 @@ export const checkUser = async () => {
     
     // Fetch worker profile if user is a worker
     let workerProfile = null;
-    if (userData.role === 'WORKER') {
+    if (includeProfile && userData.role === 'WORKER') {
       const workerQuery = await adminDb.collection(COLLECTIONS.WORKER_PROFILES)
         .where('userId', '==', userDoc.id)
         .limit(1)
@@ -71,7 +72,7 @@ export const checkUser = async () => {
     
     // Fetch customer profile if user is a customer
     let customerProfile = null;
-    if (userData.role === 'CUSTOMER') {
+    if (includeProfile && userData.role === 'CUSTOMER') {
       const customerQuery = await adminDb.collection(COLLECTIONS.CUSTOMER_PROFILES)
         .where('userId', '==', userDoc.id)
         .limit(1)
@@ -87,4 +88,4 @@ export const checkUser = async () => {
     console.error("Error in checkUser:", error);
     return null;
   }
-};
+});

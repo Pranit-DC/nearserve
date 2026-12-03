@@ -48,7 +48,7 @@ export async function checkUserRole(
  * Redirect user to appropriate dashboard based on role
  */
 export async function redirectToDashboard() {
-  const user = await getAuthenticatedUser();
+  const user = await checkUser(false);
 
   if (!user) {
     redirect("/sign-in");
@@ -67,7 +67,7 @@ export async function redirectToDashboard() {
  * Check if user can access onboarding (only if they don't have a role)
  */
 export async function checkOnboardingAccess(allowWithRole = false) {
-  const user = await getAuthenticatedUser();
+  const user = await checkUser(false);
 
   if (!user) {
     redirect("/sign-in");

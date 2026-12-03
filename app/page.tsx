@@ -1,3 +1,4 @@
+import { GetStartedLink } from "@/components/get-started-link";
 import Link from "next/link";
 import PremiumHero from "@/components/premium-hero";
 import { siteConfig } from "@/config/site";
@@ -85,7 +86,7 @@ export default function Home() {
         <div className="site-width market-start-inner">
           <h2 id="start-title">Hire or offer a service</h2>
           <div className="market-actions">
-            <Link className="site-button" href={siteConfig.getStartedUrl}>Get started</Link>
+            <GetStartedLink>Get started</GetStartedLink>
             <a className="site-button site-button-secondary" href={siteConfig.learnMoreUrl}>Explore both roles</a>
           </div>
         </div>

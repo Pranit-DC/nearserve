@@ -136,6 +136,7 @@ export function OpenStreetMapInput({ id, value, onChange, onSelect, placeholder 
               </li>
             ))}
           </ul>
+          <a className="block px-2 py-1 text-xs text-muted-foreground" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
         </div>
       )}
     </div>

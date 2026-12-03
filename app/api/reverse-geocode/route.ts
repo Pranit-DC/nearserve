@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "lat/lng required" }, { status: 400 });
   }
   try {
-    const result = await reverseGeocodeAddress(lat, lng);
+    const result = await reverseGeocodeAddress(lat, lng, req.signal);
     return NextResponse.json({ result });
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : "reverse geocode failed";
