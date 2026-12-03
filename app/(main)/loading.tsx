@@ -1,3 +1,5 @@
+import { DashboardSkeleton } from "@/components/ui/skeleton";
+
 export default function Loading() {
-  return <div role="status" className="site-width py-8 text-sm text-muted-foreground">Loading workspace…</div>;
+  return <div className="site-width" role="status"><span className="sr-only">Loading workspace</span><DashboardSkeleton /></div>;
 }

@@ -9,7 +9,7 @@ import { ArrowLeft, Bell, Check, Globe2, LogOut, Menu, Moon, PanelLeftClose, Pan
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { customerNavigation } from "@/components/customer/sidebar-nav";
 import { workerNavigation } from "@/components/worker/sidebar-nav";
-import { NotificationPanel } from "@/components/notification-bell";
+import { NotificationDrawer } from "@/components/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
@@ -60,9 +60,7 @@ function SignOut({ collapsed }: { collapsed: boolean }) {
 }
 
 const panelTitles = {
-  notifications: "Notifications",
   language: "Language",
-  history: "Notification history",
 };
 
 type Panel = keyof typeof panelTitles;
@@ -157,15 +155,7 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
     };
   }
 
-  function panelContent(active: Panel, mobile: boolean) {
-    if (active !== "language") {
-      return <NotificationPanel key={active} history={active === "history"} onHistory={() => setPanel("history")} {...notifications} loading={profileLoading || notifications.loading} onNavigate={() => {
-        if (mobile) changeMobileOpen(false);
-        else closeDesktopPanel();
-      }} />;
-    }
-
-    if (active === "language") {
+  function languageChoices() {
       return (
         <ul className="space-y-1" aria-label="Available languages">
           {languages.map(({ label, value }) => (
@@ -179,9 +169,6 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
           ))}
         </ul>
       );
-    }
-
-
   }
 
   function rail(mobile: boolean) {
@@ -228,7 +215,9 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
             })}
           </ul>
           <div className="mt-3 space-y-0.5 border-t pt-2">
-            <button type="button" aria-label={notificationLabel} title={compact ? notificationLabel : undefined} className={cn(itemClass, "relative")} {...triggerProps("notifications", mobile)}>
+            <NotificationDrawer {...notifications} loading={profileLoading || notifications.loading}
+              onNavigate={() => { if (mobile) changeMobileOpen(false); }}>
+            <button type="button" aria-label={notificationLabel} title={compact ? notificationLabel : undefined} className={cn(itemClass, "relative")}>
               <Bell size={18} aria-hidden="true" className="shrink-0" />
               {!compact && "Notifications"}
               {unreadCount > 0 && (
@@ -237,6 +226,7 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
                 </span>
               )}
             </button>
+            </NotificationDrawer>
             <button type="button" aria-label="Toggle color theme" title={compact ? "Toggle color theme" : undefined} className={itemClass} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               <Moon size={18} aria-hidden="true" className="dark:hidden" />
               <Sun size={18} aria-hidden="true" className="hidden dark:block" />
@@ -276,13 +266,13 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
             }}
             onCloseAutoFocus={(event) => { event.preventDefault(); desktopTrigger.current?.focus(); }}
             className={cn("workspace-sheet fixed inset-y-0 z-50 w-80 overflow-y-auto border-x bg-card shadow-xl",
-              panel === "history" ? "right-0 w-[26rem]" : collapsed ? "left-[4.25rem]" : "left-56")}>
+              collapsed ? "left-[4.25rem]" : "left-56")}>
             {panel && <>
               <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-card px-5">
                 <DialogPrimitive.Title className="text-lg">{panelTitles[panel]}</DialogPrimitive.Title>
                 <DialogPrimitive.Close asChild><Button ref={closePanel} variant="ghost" size="icon" aria-label="Close panel"><X /></Button></DialogPrimitive.Close>
               </header>
-              <div className="p-4">{panelContent(panel, false)}</div>
+              <div className="p-4">{languageChoices()}</div>
             </>}
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
@@ -302,14 +292,14 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
                 }
               }} className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,calc(100%-2rem))] flex-col border-r bg-card shadow-xl lg:hidden">
                 <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
-                  {panel && <Button ref={mobileBack} type="button" variant="ghost" className="size-10 p-0" aria-label={panel === "history" ? "Back to recent notifications" : "Back to navigation"} onClick={() => setPanel(panel === "history" ? "notifications" : null)}><ArrowLeft /></Button>}
+                  {panel && <Button ref={mobileBack} type="button" variant="ghost" className="size-10 p-0" aria-label="Back to navigation" onClick={() => setPanel(null)}><ArrowLeft /></Button>}
                   <DialogPrimitive.Title className="mr-auto text-base">{panel ? panelTitles[panel] : "Navigation"}</DialogPrimitive.Title>
                   <DialogPrimitive.Description className="sr-only">Navigate your NearServe workspace.</DialogPrimitive.Description>
                   <DialogPrimitive.Close asChild><Button type="button" variant="ghost" className="size-10 p-0" aria-label="Close navigation"><X /></Button></DialogPrimitive.Close>
                 </header>
                 <div hidden={Boolean(panel)} className="min-h-0 flex-1">{rail(true)}</div>
                 <div id={`${id}-mobile`} hidden={!panel} className="min-h-0 flex-1 overflow-y-auto p-3">
-                  {panel && panelContent(panel, true)}
+                  {panel && languageChoices()}
                 </div>
               </DialogPrimitive.Content>
             </DialogPrimitive.Portal>

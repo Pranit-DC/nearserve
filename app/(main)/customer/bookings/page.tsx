@@ -56,12 +56,17 @@ export default function CustomerBookingsPage() {
   const reviewTrigger = useRef<HTMLButtonElement>(null);
   const [reviewJobId, setReviewJobId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [paymentJobId, setPaymentJobId] = useState<string | null>(null);
+  const checkoutBusy = useRef(false);
+  const disposeCheckout = useRef<(() => void) | null>(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; disposeCheckout.current?.(); };
+  }, []);
   const [razorpayOrder, setRazorpayOrder] = useState<RazorpayOrder | null>(
     null,
   );
   const [paymentProcessing, setPaymentProcessing] = useState(false);
-  const [razorpayLoaded, setRazorpayLoaded] = useState(false);
   const [reviewedJobs, setReviewedJobs] = useState<Map<string, NonNullable<Job["review"]>>>(new Map());
 
   // Real-time Firestore listener - instant updates when bookings change!
@@ -148,9 +153,11 @@ export default function CustomerBookingsPage() {
       job.location.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const completeJob = async (id: string) => {
+  const completeJob = async (job: Job) => {
+    if (checkoutBusy.current) return;
+    checkoutBusy.current = true;
+    const id = job.id;
     setActing(id);
-    setPaymentJobId(id);
     setRazorpayOrder(null);
     try {
       // Step 1: Create Razorpay order
@@ -168,9 +175,10 @@ export default function CustomerBookingsPage() {
 
       const data = await res.json();
 
+      if (!mounted.current) return;
       if (data.requiresPayment && data.razorpayOrder) {
         setRazorpayOrder(data.razorpayOrder);
-        toast.info("Opening payment gateway...");
+        await processPayment(job, data.razorpayOrder);
       } else {
         toast.success("Job completed successfully!");
         if (fallbackActive) void loadFromAPI();
@@ -179,6 +187,7 @@ export default function CustomerBookingsPage() {
       console.error("Complete job error:", error);
       toast.error("Failed to initiate payment");
     } finally {
+      if (!disposeCheckout.current) checkoutBusy.current = false;
       setActing(null);
     }
   };
@@ -208,7 +217,6 @@ export default function CustomerBookingsPage() {
 
       if (verifyRes.ok) {
         toast.success("Test payment succeeded. Job completed.");
-        setPaymentJobId(null);
         setRazorpayOrder(null);
         if (fallbackActive) void loadFromAPI();
       } else {
@@ -224,7 +232,7 @@ export default function CustomerBookingsPage() {
   };
 
   // Process payment with Razorpay
-  const processPayment = (job: Job) => {
+  const processPayment = async (job: Job, razorpayOrder: RazorpayOrder) => {
     if (!razorpayOrder) {
       toast.error("Payment system not ready. Please try again.");
       return;
@@ -232,17 +240,60 @@ export default function CustomerBookingsPage() {
 
     // Check if this is a test mode payment
     if (razorpayOrder.orderId.startsWith("test_order_")) {
-      handleTestPayment(job);
+      await handleTestPayment(job);
       return;
     }
 
-    if (!razorpayLoaded) {
+    if (!window.Razorpay) {
       toast.error("Payment gateway not loaded. Please refresh the page.");
       return;
     }
 
     setPaymentProcessing(true);
 
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const scrollRoots = [document.documentElement, document.body].map(element => ({
+      element, overflow: element.style.overflow, overflowY: element.style.overflowY,
+    }));
+    let checkout: { open(): void; close(): void; on(event: string, fn: () => void): void } | undefined;
+    let finished = false;
+    let sawCheckout = false;
+    let verificationStarted = false;
+    // The hosted error screen can disappear without sending ondismiss.
+    const observer = new MutationObserver(() => {
+      const visible = Array.from(document.querySelectorAll<HTMLElement>(".razorpay-container"))
+        .some(container => container.getClientRects().length > 0 && getComputedStyle(container).visibility !== "hidden");
+      if (visible) sawCheckout = true;
+      else if (sawCheckout && !finished) {
+        release(false);
+        reset();
+      }
+    });
+    function release(close: boolean) {
+      if (finished) return;
+      finished = true;
+      observer.disconnect();
+      try {
+        if (close) checkout?.close();
+      } catch {
+        // Some SDK initialization errors leave no open instance to close.
+      } finally {
+        for (const {element, overflow, overflowY} of scrollRoots) {
+          if (element.style.overflow === "hidden") element.style.overflow = overflow;
+          if (element.style.overflowY === "hidden") element.style.overflowY = overflowY;
+        }
+        disposeCheckout.current = null;
+        if (mounted.current && trigger?.isConnected) trigger.focus({ preventScroll: true });
+      }
+    }
+    function reset() {
+      checkoutBusy.current = false;
+      if (mounted.current) {
+        setPaymentProcessing(false);
+        setRazorpayOrder(null);
+      }
+    }
+    disposeCheckout.current = () => release(true);
     const options = {
       key: razorpayOrder.keyId,
       amount: razorpayOrder.amount,
@@ -250,7 +301,11 @@ export default function CustomerBookingsPage() {
       name: "RozgaarSetu",
       description: `Payment for ${job.description}`,
       order_id: razorpayOrder.orderId,
+      retry: { enabled: false },
       handler: async function (response: any) {
+        if (verificationStarted) return;
+        verificationStarted = true;
+        release(false);
         // Payment successful - verify on backend
         try {
           const verifyRes = await fetch(`/api/jobs/${job.id}`, {
@@ -264,8 +319,6 @@ export default function CustomerBookingsPage() {
 
           if (verifyRes.ok) {
             toast.success("Payment successful! Job completed.");
-            setPaymentJobId(null);
-            setRazorpayOrder(null);
             if (fallbackActive) void loadFromAPI();
           } else {
             const data = await verifyRes.json();
@@ -275,16 +328,14 @@ export default function CustomerBookingsPage() {
           console.error("Payment verification error:", error);
           toast.error("Failed to verify payment. Please contact support.");
         } finally {
-          setPaymentProcessing(false);
+          reset();
         }
       },
       modal: {
         ondismiss: function () {
-          toast.info(
-            "Payment cancelled. You can retry by clicking the button again.",
-          );
-          setPaymentProcessing(false);
-          // Don't clear razorpayOrder or paymentJobId - allow retry
+          if (finished) return;
+          release(false);
+          reset();
         },
       },
       prefill: {
@@ -295,20 +346,22 @@ export default function CustomerBookingsPage() {
       },
     };
 
-    const razorpay = new window.Razorpay(options);
-    razorpay.open();
-  };
-
-  // Simulated orders can run without the external checkout script.
-  const paymentJob = (fallbackActive ? apiJobs : jobs).find((job) => job.id === paymentJobId);
-  const paymentJobReady = Boolean(paymentJob);
-  const checkoutReady = Boolean(razorpayLoaded || razorpayOrder?.orderId.startsWith("test_order_"));
-  useEffect(() => {
-    if (razorpayOrder && paymentJob && checkoutReady) {
-      processPayment(paymentJob as Job);
+    try {
+      checkout = new window.Razorpay(options) as NonNullable<typeof checkout>;
+      checkout.on("payment.failed", () => {
+        if (finished) return;
+        release(true);
+        reset();
+        toast.error("Payment failed. You can retry from My Bookings.");
+      });
+      observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+      checkout.open();
+    } catch {
+      release(true);
+      reset();
+      toast.error("Checkout could not open. Please try again.");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [razorpayOrder, checkoutReady, paymentJobId, paymentJobReady]);
+  };
 
   // Empty state component
   const EmptyState = ({ type }: { type: "ongoing" | "previous" }) => (
@@ -358,7 +411,6 @@ export default function CustomerBookingsPage() {
       {/* Razorpay Script */}
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
-        onLoad={() => setRazorpayLoaded(true)}
         onError={() => toast.error("Failed to load payment system")}
       />
 
@@ -465,7 +517,7 @@ export default function CustomerBookingsPage() {
                 actions: (
                   <>
                     {tab === "ONGOING" && job.status === "IN_PROGRESS" && (
-                      <Button size="sm" disabled={Boolean(acting) || paymentProcessing} onClick={() => completeJob(job.id)}>
+                      <Button size="sm" disabled={Boolean(acting) || paymentProcessing} onClick={() => completeJob(job as Job)}>
                         <FiCreditCard aria-hidden="true" />
                         {acting === job.id ? "Starting checkout…" : "Complete & pay"}
                       </Button>

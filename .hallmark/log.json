@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Narrative Workflow",
+  "theme": "Ink (NearServe blue)",
+  "axes": "light/grotesk-sans/brand blue",
+  "hero": "Stage",
+  "nav": "Edge-aligned masthead",
+  "footer": "Mast",
+  "imagery": "Existing NearServe worker search and booking walkthrough",
+  "photos": [],
+  "entry": "Actual worker search and the existing onboarding route",
+  "fingerprint": "editorial market · stage · edge-aligned nav · ruled role index · demo band · numbered workflow",
+  "sections": [
+   "Search hero",
+   "Customer and worker overview",
+   "Booking walkthrough",
+   "Booking steps",
+   "Onboarding actions",
+   "Footer"
+  ],
+  "signature": "A straight-on crop of the local worker search map",
+  "waived": [],
+  "prompt": "Audit and redesign NearServe against Slopstrap using Hallmark",
+  "verification": "Zero Floor or Reflex findings in the rendered hero and app-scope sweeps; responsive and keyboard checks performed locally.",
+  "date": "2026-12-01"
+ }
+]

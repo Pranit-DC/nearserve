@@ -1,3 +1,4 @@
+import { JobListLoading } from "@/components/job-table";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
@@ -33,7 +34,7 @@ export default async function WorkerDashboardPage() {
       </header>
       <WorkerDashboardStats />
 
-      <Suspense fallback={<p role="status">Loading recent jobs…</p>}>
+      <Suspense fallback={<JobListLoading label="Loading recent jobs…" />}>
         <WorkerActivity workerId={worker.id} />
       </Suspense>
     </div>

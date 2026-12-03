@@ -1,3 +1,4 @@
+import { JobListLoading } from "@/components/job-table";
 import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
@@ -76,31 +77,46 @@ function isValidUrl(url: string | null | undefined): boolean {
   }
 }
 
+async function newestWorkerDocuments() {
+  const users = adminDb.collection(COLLECTIONS.USERS);
+  try {
+    const snapshot = await users.where("role", "==", "WORKER").orderBy("createdAt", "desc")
+      .limit(6).select("name").get();
+    return { docs: snapshot.docs, complete: true };
+  } catch (error) {
+    if (!(error instanceof Error) || !("code" in error) || error.code !== 9 || !/index/i.test(error.message)) throw error;
+    // A single-field index is available while the composite index builds.
+    // Cap the scan so a customer-heavy directory cannot delay the dashboard.
+    const snapshot = await users.orderBy("createdAt", "desc").limit(36).select("role", "name").get();
+    const docs = snapshot.docs.filter(doc => doc.get("role") === "WORKER").slice(0, 6);
+    return { docs, complete: docs.length === 6 || snapshot.size < 36 };
+  }
+}
+
 const recentWorkers = unstable_cache(async () => {
-  const users = await adminDb.collection(COLLECTIONS.USERS)
-    .where("role", "==", "WORKER").orderBy("createdAt", "desc")
-    .limit(6).select("name").get();
-  if (users.empty) return [];
-  const ids = users.docs.map((doc) => doc.id);
+  const { docs, complete } = await newestWorkerDocuments();
+  if (!docs.length) return { workers: [], complete };
+  const ids = docs.map(doc => doc.id);
   const [profiles, ratings] = await Promise.all([
     adminDb.collection(COLLECTIONS.WORKER_PROFILES).where("userId", "in", ids)
       .select("userId", "profilePic", "qualification", "city", "yearsExperience", "minimumFee").get(),
     Promise.all(ids.map(getWorkerRating)),
   ]);
   const byUser = new Map(profiles.docs.map((doc) => [doc.get("userId"), doc.data()]));
-  return users.docs.map((doc, index) => ({
+  const workers = docs.map((doc, index) => ({
     id: doc.id, name: doc.get("name") ?? null, workerProfile: byUser.get(doc.id) ?? null, rating: ratings[index],
   }));
-}, ["recent-public-worker-cards-v1"], { revalidate: 60 });
+  return { workers, complete };
+}, ["recent-public-worker-cards-v2"], { revalidate: 60 });
 
 async function RecentWorkers() {
-  const workers = await recentWorkers();
+  const { workers, complete } = await recentWorkers();
   return <>        {workers.length === 0 ? (
           <Card className="p-8 text-center border border-border bg-card">
             <div className="text-muted-foreground">
-              <p className="text-lg font-medium">No workers available</p>
+              <p className="text-lg font-medium">{complete ? "No workers available" : "No workers among the latest sign-ups"}</p>
               <p className="text-sm mt-1">
-                Check back later for new professionals
+                {complete ? "Check back later for new professionals." : <Link className="text-link" href="/customer/search">Browse the worker directory</Link>}
               </p>
             </div>
           </Card>
@@ -212,7 +228,7 @@ export default function CustomerDashboardPage() {
           </Link>
         </div>
 
-        <Suspense fallback={<p role="status">Loading workers…</p>}><RecentWorkers /></Suspense>
+        <Suspense fallback={<JobListLoading label="Loading workers…" />}><RecentWorkers /></Suspense>
       </section>
     </div>
   );

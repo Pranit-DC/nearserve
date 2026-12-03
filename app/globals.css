@@ -605,12 +605,10 @@ body > .skiptranslate, iframe.skiptranslate { display: none !important; }
   to { opacity: 0; transform: translateY(4px) scale(0.99); }
 }
 
-/* Superelliptical corners meet straight edges at zero curvature. Keep
-   geometric icons, circular avatars and the floating navbar circular. */
-:where(button, input, textarea, select, [data-slot], [class*="rounded"], .site-button, .chat-panel, .chat-message) {
-  corner-shape: superellipse(2);
-}
-:where(.rounded-full, .site-header, .site-header *) { corner-shape: round; }
+/* Apply continuous corners to every authored radius, including partial corners. */
+*, *::before, *::after { corner-shape: superellipse(2); }
+.site-body:has(.market-hero) .site-header { margin-bottom: -4.5rem; }
+.site-body:has(.market-hero) .market-hero { padding-top: 4.5rem; }
 
 .workspace-inner h1 { font-size: clamp(1.65rem, 2.5vw, 2.15rem); line-height: 1.14; letter-spacing: -.04em; }
 .workspace-inner [data-slot="card-title"], .workspace-section-title { font-size: 1.125rem; line-height: 1.35; }
@@ -624,35 +622,22 @@ body > .skiptranslate, iframe.skiptranslate { display: none !important; }
   [aria-expanded] > svg { transition: rotate var(--motion-quick); }
 }
 
-/* Cubic corner segments with both controls at the corner have zero
-   curvature at either endpoint, matching the adjoining straight edges. */
-@supports not (corner-shape: superellipse(2)) {
-  @supports (clip-path: shape(from 0 0, line to 1px 1px, close)) {
-    :where([data-slot="button"], [data-slot="badge"], .site-button, .workspace-shell nav :is(button,a)):not(.rounded-full):not(:focus-visible) {
-      --bend: var(--radius);
-      border-radius: 0;
-      clip-path: shape(from var(--bend) 0,
-        hline to calc(100% - var(--bend)), curve to 100% var(--bend) with 100% 0 / 100% 0,
-        vline to calc(100% - var(--bend)), curve to calc(100% - var(--bend)) 100% with 100% 100% / 100% 100%,
-        hline to var(--bend), curve to 0 calc(100% - var(--bend)) with 0 100% / 0 100%,
-        vline to var(--bend), curve to var(--bend) 0 with 0 0 / 0 0, close);
-    }
-  }
-}
 [data-slot="dialog-overlay"][data-state="closed"] { pointer-events: none !important; }
 
 /* Four fixed-size cubic corners preserve the curve as a surface stretches.
    The overlapping centre strips avoid scaling the corners on wide controls. */
 @supports not (corner-shape: superellipse(2)) {
-  :where([data-slot="card"], [data-slot="badge"], .rounded-lg.overflow-hidden,
-    [data-slot="button"], .site-button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
-    textarea, select):not(.rounded-full):not(:focus-visible):not(:focus-within) {
+  :where([class*="rounded"], [data-slot="button"], [data-slot="card"], [data-slot="badge"],
+    .site-button, .site-nav a, .site-header-tools > a, .site-icon-button, .site-language select, .site-menu summary,
+    .site-menu-content, .workspace-menu-button, .chat-panel, .chat-message, .chat-composer textarea, .market-hero-panel,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):not(.rounded-none):not([class*="rounded-full"].animate-spin),
+  .market-hero-panel::before, .site-header-inner::before {
     --bend: var(--radius);
     --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 10C0 0 0 0 10 0V10Z'/%3E%3C/svg%3E");
     --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 0C10 0 10 0 10 10H0Z'/%3E%3C/svg%3E");
     --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M10 0C10 10 10 10 0 10V0Z'/%3E%3C/svg%3E");
     --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M10 10C0 10 0 10 0 0H10Z'/%3E%3C/svg%3E");
-    border-radius: calc(var(--bend) * .35);
+    border-radius: 0;
     mask: var(--corner-tl) left top / var(--bend) var(--bend) no-repeat,
       var(--corner-tr) right top / var(--bend) var(--bend) no-repeat,
       var(--corner-br) right bottom / var(--bend) var(--bend) no-repeat,
@@ -660,5 +645,17 @@ body > .skiptranslate, iframe.skiptranslate { display: none !important; }
       linear-gradient(black,black) center / calc(100% - var(--bend) * 2) 100% no-repeat,
       linear-gradient(black,black) center / 100% calc(100% - var(--bend) * 2) no-repeat;
   }
-  :where([data-slot="card"], .rounded-lg.overflow-hidden) { --bend: calc(var(--radius) * 1.5); }
+  :is([data-slot="card"], .rounded-lg, .rounded-xl, .rounded-2xl) { --bend: 1.05rem; }
+  :is(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--ring); outline-offset: -3px; }
+
+
+  /* Shape only the navbar surface so the account and language menus can overflow it. */
+  .site-header[data-compact="true"] .site-header-inner {
+    background: transparent; backdrop-filter: none; border-color: transparent; box-shadow: none;
+    isolation: isolate;
+  }
+  .site-header[data-compact="true"] .site-header-inner::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    --bend: 1.75rem; background: var(--card); border: 1px solid var(--border);
+  }
 }
