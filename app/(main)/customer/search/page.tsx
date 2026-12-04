@@ -137,6 +137,7 @@ function SearchPageContent() {
     };
   }, [locMenuOpen]);
   const [loading, setLoading] = useState(false);
+  const [bookingWorker, setBookingWorker] = useState<Worker | null>(null);
   const [workers, setWorkers] = useState<Worker[]>([]);
 
   // Compute counts per category from the currently fetched workers (client-side)
@@ -557,7 +558,7 @@ function SearchPageContent() {
               <div className="motion-state-enter">
                 {/* Results */}
                 <>
-                  {loading ? (
+                  {loading && workers.length === 0 ? (
                     <div
                       className="grid gap-5 grid-cols-1 max-w-4xl mx-auto"
                     >
@@ -715,14 +716,7 @@ function SearchPageContent() {
                                       </Link>
 
                                       {worker.role === "WORKER" ? (
-                                        <BookWorkerButton
-                                          workerId={worker.id}
-                                          className="w-full sm:w-auto px-4 py-2 text-xs sm:text-sm rounded-lg font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm sm:ml-2 inline-flex items-center justify-center gap-2"
-                                          minimumFee={
-                                            worker.workerProfile?.minimumFee
-                                          }
-                                          workerName={worker.name}
-                                        />
+                                        <Button onClick={() => setBookingWorker(worker)}>Book</Button>
                                       ) : (
                                         <span className="text-xs text-red-500 px-2 py-1">
                                           Invalid role: {worker.role}
@@ -761,6 +755,9 @@ function SearchPageContent() {
           )}
         </div>
       </section>
+      {bookingWorker && <BookWorkerButton openedFromSearch workerId={bookingWorker.id} workerName={bookingWorker.name}
+        minimumFee={bookingWorker.workerProfile?.minimumFee} skills={bookingWorker.workerProfile?.skilledIn}
+        onDismiss={() => setBookingWorker(null)} />}
     </div>
   );
 }

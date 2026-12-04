@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,21 +16,94 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 type Props = {
+  openedFromSearch?: boolean;
+  onDismiss?: () => void;
+  skills?: string[] | null;
   workerId: string;
   className?: string;
   minimumFee?: number | null;
   workerName?: string | null;
 };
 
+function GeoBadge({ onLocate }: {
+  onLocate: (location: string, latitude: number, longitude: number) => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const request = useRef<AbortController | null>(null);
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  function handleGeolocate() {
+    if (!navigator.geolocation) {
+      setMessage("Location access is unavailable. Enter your address manually.");
+      return;
+    }
+
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    setMessage("");
+
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords: { latitude, longitude } }) => {
+        if (controller.signal.aborted) return;
+        let location = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+
+        try {
+          const response = await fetch(`/api/reverse-geocode?lat=${latitude}&lng=${longitude}`, {
+            signal: controller.signal,
+          });
+          if (response.ok) {
+            const { result } = await response.json();
+            if (typeof result?.displayName === "string" && result.displayName.trim()) {
+              location = result.displayName;
+            }
+          }
+        } catch {
+          // Coordinates are sufficient when the address lookup fails.
+        }
+
+        if (controller.signal.aborted) return;
+        onLocate(location, latitude, longitude);
+        setLoading(false);
+        setMessage("Current location added.");
+      },
+      ({ code }) => {
+        if (controller.signal.aborted) return;
+        setLoading(false);
+        const reason = code === 1 ? "Location access was denied."
+          : code === 3 ? "Finding your location timed out."
+          : "Your current location is unavailable.";
+        setMessage(`${reason} Enter your address manually or try again.`);
+      },
+      { enableHighAccuracy: false, timeout: 10000 },
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <Button type="button" variant="outline" onClick={handleGeolocate} disabled={loading}>
+        <FiMapPin aria-hidden="true" />
+        {loading ? "Locating…" : "Use current location"}
+      </Button>
+      <p role="status" className="text-sm text-muted-foreground">{message}</p>
+    </div>
+  );
+}
+
 export default function BookWorkerButton({
   workerId,
+  skills,
+  openedFromSearch = false,
+  onDismiss,
   className,
   minimumFee,
   workerName,
 }: Props) {
   const { user } = useAuth();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(openedFromSearch);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState<string>("job-details");
@@ -43,83 +116,11 @@ export default function BookWorkerButton({
     location: "",
     locationLat: "",
     locationLng: "",
-    charge: "",
+    charge: minimumFee ? String(minimumFee) : "",
   });
 
   // Track which steps are completed
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
-
-  // Geolocation badge component
-  function GeoBadge() {
-    const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">(
-      "idle",
-    );
-    const [label, setLabel] = useState("Use current location");
-
-    const handleGeolocate = async () => {
-      if (!navigator.geolocation) {
-        setStatus("error");
-        setLabel("Geolocation unavailable");
-        return;
-      }
-
-      setStatus("loading");
-      setLabel("Locating…");
-
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          let locationText = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-
-          try {
-            const resp = await fetch(
-              `/api/reverse-geocode?lat=${lat}&lng=${lng}`,
-            );
-            if (resp.ok) {
-              const data = await resp.json();
-              if (data.result?.displayName) {
-                locationText = data.result?.displayName;
-                setLabel(data.result?.displayName.split(",").slice(0, 2).join(", "));
-              }
-            }
-          } catch (e) {
-            console.warn("Reverse geocoding failed", e);
-          }
-
-          setBooking((prev) => ({
-            ...prev,
-            location: locationText,
-            locationLat: String(lat),
-            locationLng: String(lng),
-          }));
-          setStatus("done");
-        },
-        (err) => {
-          setStatus("error");
-          setLabel("Permission denied");
-          console.error("Geolocation error", err);
-        },
-        { enableHighAccuracy: false, timeout: 10000 },
-      );
-    };
-
-    return (
-      <button
-        type="button"
-        onClick={handleGeolocate}
-        disabled={status === "loading"}
-        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border  ${
-          status === "done"
-            ? "bg-success-surface border-green-300 dark:border-green-700 text-success"
-            : "bg-card border-border text-foreground hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400"
-        } ${status === "loading" ? "opacity-50 cursor-not-allowed" : ""}`}
-      >
-        <FiMapPin className="w-4 h-4" />
-        <span className="text-sm font-medium">{label}</span>
-      </button>
-    );
-  }
 
   // Validation for current step
   const validateCurrentStep = (): boolean => {
@@ -338,7 +339,7 @@ export default function BookWorkerButton({
       location: "",
       locationLat: "",
       locationLng: "",
-      charge: "",
+      charge: minimumFee ? String(minimumFee) : "",
     });
     setCurrentStep("job-details");
     setCompletedSteps(new Set());
@@ -350,13 +351,13 @@ export default function BookWorkerButton({
       router.push("/sign-in");
       return;
     }
-    resetForm();
-    setBooking((prev) => ({ ...prev, charge: minimumFee ? String(minimumFee) : "" }));
+    setBooking((prev) => ({ ...prev, charge: prev.charge || (minimumFee ? String(minimumFee) : "") }));
     setOpen(true);
   }
 
   function closeDialog() {
     setOpen(false);
+    onDismiss?.();
   }
 
   return (
@@ -364,8 +365,8 @@ export default function BookWorkerButton({
       if (next) openDialog();
       else if (!loading) closeDialog();
     }}>
-      <DialogTrigger asChild><Button className={className}>Book</Button></DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-3xl" showCloseButton={!loading}>
+      {!openedFromSearch && <DialogTrigger asChild><Button className={className}>Book</Button></DialogTrigger>}
+      <DialogContent onInteractOutside={(event) => event.preventDefault()} className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-3xl" showCloseButton={!loading}>
         <DialogHeader className="border-b px-4 py-4 pr-10 text-left sm:px-6">
           <DialogTitle>Book a service</DialogTitle>
           <DialogDescription>{workerName ? `Request a booking with ${workerName}.` : "Tell the worker what you need and choose a time."}</DialogDescription>
@@ -402,8 +403,19 @@ export default function BookWorkerButton({
                       autoFocus={currentStep === "job-details"}
                     />
                     <p className="text-xs text-muted-foreground mt-1 sm:mt-1.5">
-                      Briefly describe the work you need done
+                      Choose a suggestion or enter your own title
                     </p>
+                    <div className="flex gap-2 overflow-x-auto py-1" aria-label="Suggested jobs">
+                      {Array.from(new Set((skills ?? []).flatMap(skill => {
+                        const titles: Record<string, string[]> = {
+                          plumbing: ["Fix a leaking tap", "Unblock a sink"], electrical: ["Repair a switch", "Install a ceiling fan"],
+                          roofing: ["Repair a roof leak"], painting: ["Paint a room"], carpentry: ["Repair a door"],
+                          cleaning: ["Deep clean a room"], "ac repair": ["Service an air conditioner"],
+                        };
+                        return titles[skill.toLowerCase().trim()] ?? [`Help with ${skill.toLowerCase()}`];
+                      }))).map(title => <Button key={title} variant="outline" size="sm" type="button"
+                        onClick={() => setBooking(previous => ({ ...previous, description: title }))}>{title}</Button>)}
+                    </div>
                   </div>
 
                   <div>
@@ -481,14 +493,13 @@ export default function BookWorkerButton({
                       className="w-full"
                     />
                     <p className="text-xs text-muted-foreground mt-2">
-                      Type naturally (e.g., &ldquo;tomorrow at
-                      2pm&rdquo;) or use the calendar picker
+                      Scroll or use the arrow keys to choose a date and time.
                     </p>
                   </div>
 
                   <div className="p-3 sm:p-4 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200/50 dark:border-blue-800/50 rounded-lg">
                     <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-200">
-                      <strong>💡 Tip:</strong> The worker will confirm
+                      <strong>Tip:</strong> The worker will confirm
                       availability. Flexible timing increases chances of
                       acceptance.
                     </p>
@@ -563,7 +574,14 @@ export default function BookWorkerButton({
                     <p className="text-sm text-muted-foreground mb-3">
                       Or use your current location:
                     </p>
-                    <GeoBadge />
+                    <GeoBadge onLocate={(location, latitude, longitude) => {
+                      setBooking((previous) => ({
+                        ...previous,
+                        location,
+                        locationLat: String(latitude),
+                        locationLng: String(longitude),
+                      }));
+                    }} />
                   </div>
 
                   {/* Step Actions */}

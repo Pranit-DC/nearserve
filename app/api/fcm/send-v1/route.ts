@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('📤 [FCM v1] Sending notification:', { title, body: messageBody });
+    console.log('[FCM v1] Sending notification:', { title, body: messageBody });
 
     const messaging = adminMessaging;
 
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
       };
 
       const response = await messaging.send(message);
-      console.log('✅ [FCM v1] Message sent successfully:', response);
+      console.log('[FCM v1] Message sent successfully:', response);
 
       return NextResponse.json({
         success: true,
@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
       }));
 
       const response = await messaging.sendEach(messages);
-      console.log('✅ [FCM v1] Batch messages sent:', {
+      console.log('[FCM v1] Batch messages sent:', {
         successCount: response.successCount,
         failureCount: response.failureCount,
       });
@@ -146,7 +146,7 @@ export async function POST(request: NextRequest) {
     );
 
   } catch (error: any) {
-    console.error('❌ [FCM v1] Error:', error);
+    console.error('[FCM v1] Error:', error);
     return NextResponse.json(
       { 
         error: 'Failed to send notification', 

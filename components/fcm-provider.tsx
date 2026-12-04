@@ -23,14 +23,14 @@ export function FCMProvider({ userId, children }: FCMProviderProps) {
   useEffect(() => {
     // Initialize FCM on component mount
     const init = async () => {
-      console.log('🔔 [FCM Provider] Initializing...');
+      console.log('[FCM Provider] Initializing...');
 
       // Check current permission
       const currentPermission = getNotificationPermission();
       setPermission(currentPermission);
 
       if (currentPermission === 'denied') {
-        console.log('🚫 [FCM Provider] Notifications denied by user');
+        console.log('[FCM Provider] Notifications denied by user');
         setInitialized(true);
         return;
       }
@@ -39,11 +39,11 @@ export function FCMProvider({ userId, children }: FCMProviderProps) {
       const result = await initializeFCM(userId);
 
       if (result.success && result.token) {
-        console.log('✅ [FCM Provider] Initialized successfully');
+        console.log('[FCM Provider] Initialized successfully');
         setToken(result.token);
         setPermission('granted');
       } else {
-        console.warn('⚠️ [FCM Provider] Initialization failed:', result.error);
+        console.warn('[FCM Provider] Initialization failed:', result.error);
       }
 
       setInitialized(true);
@@ -74,7 +74,7 @@ export function NotificationBell() {
       const result = await initializeFCM();
       if (result.success) {
         setPermission('granted');
-        alert('Notifications enabled successfully! 🔔');
+        alert('Notifications enabled successfully! ');
       } else {
         alert('Failed to enable notifications: ' + result.error);
       }

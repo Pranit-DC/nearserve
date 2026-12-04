@@ -15,38 +15,38 @@ export function NotificationDebug() {
 
   const checkPermission = () => {
     if ('Notification' in window) {
-      addLog(`✅ Notification API supported`);
+      addLog(`Notification API supported`);
       addLog(`Permission: ${Notification.permission}`);
     } else {
-      addLog(`❌ Notification API not supported`);
+      addLog(`Notification API not supported`);
     }
   };
 
   const checkServiceWorker = async () => {
     if ('serviceWorker' in navigator) {
-      addLog(`✅ Service Worker supported`);
+      addLog(`Service Worker supported`);
       const registrations = await navigator.serviceWorker.getRegistrations();
       addLog(`Found ${registrations.length} service workers`);
       registrations.forEach((reg, i) => {
         addLog(`SW ${i + 1}: ${reg.active?.scriptURL || 'inactive'}`);
       });
     } else {
-      addLog(`❌ Service Worker not supported`);
+      addLog(`Service Worker not supported`);
     }
   };
 
   const requestPermission = async () => {
     try {
-      addLog(`🔔 Requesting notification permission...`);
+      addLog(`Requesting notification permission...`);
       const permission = await Notification.requestPermission();
       addLog(`Permission result: ${permission}`);
       
       if (permission === 'granted') {
-        addLog(`✅ Permission granted! Registering service worker...`);
+        addLog(`Permission granted! Registering service worker...`);
         
         // Register service worker
         const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-        addLog(`✅ Service worker registered`);
+        addLog(`Service worker registered`);
         
         // Try to get FCM token
         const { getMessaging, getToken } = await import('firebase/messaging');
@@ -60,7 +60,7 @@ export function NotificationDebug() {
         });
         
         if (token) {
-          addLog(`✅ FCM Token received!`);
+          addLog(`FCM Token received!`);
           addLog(`Token (first 50 chars): ${token.substring(0, 50)}...`);
           setFcmToken(token);
           
@@ -73,40 +73,40 @@ export function NotificationDebug() {
             });
             
             if (response.ok) {
-              addLog(`✅ Token saved to database`);
+              addLog(`Token saved to database`);
             } else {
               const error = await response.json();
-              addLog(`❌ Failed to save token: ${error.error}`);
+              addLog(`Failed to save token: ${error.error}`);
             }
           }
         } else {
-          addLog(`❌ No FCM token received`);
+          addLog(`No FCM token received`);
         }
       } else {
-        addLog(`❌ Permission denied`);
+        addLog(`Permission denied`);
       }
     } catch (error) {
-      addLog(`❌ Error: ${error instanceof Error ? error.message : String(error)}`);
+      addLog(`Error: ${error instanceof Error ? error.message : String(error)}`);
       console.error('Full error:', error);
     }
   };
 
   const checkFirebaseConfig = () => {
     addLog(`Checking Firebase config...`);
-    addLog(`API Key: ${process.env.NEXT_PUBLIC_FIREBASE_API_KEY ? '✅ Set' : '❌ Missing'}`);
-    addLog(`Project ID: ${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '❌ Missing'}`);
-    addLog(`Messaging Sender ID: ${process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ? '✅ Set' : '❌ Missing'}`);
-    addLog(`App ID: ${process.env.NEXT_PUBLIC_FIREBASE_APP_ID ? '✅ Set' : '❌ Missing'}`);
+    addLog(`API Key: ${process.env.NEXT_PUBLIC_FIREBASE_API_KEY ? 'Set' : 'Missing'}`);
+    addLog(`Project ID: ${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'Missing'}`);
+    addLog(`Messaging Sender ID: ${process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ? 'Set' : 'Missing'}`);
+    addLog(`App ID: ${process.env.NEXT_PUBLIC_FIREBASE_APP_ID ? 'Set' : 'Missing'}`);
   };
 
   const sendTestNotification = async () => {
     if (!userProfile?.id) {
-      addLog(`❌ Not logged in`);
+      addLog(`Not logged in`);
       return;
     }
 
     try {
-      addLog(`📤 Sending test notification...`);
+      addLog(`Sending test notification...`);
       const response = await fetch('/api/test-notification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -120,13 +120,13 @@ export function NotificationDebug() {
       const result = await response.json();
       
       if (response.ok && result.success) {
-        addLog(`✅ Notification sent successfully!`);
+        addLog(`Notification sent successfully!`);
       } else {
-        addLog(`❌ Failed to send: ${result.error || result.message}`);
-        if (result.hint) addLog(`💡 Hint: ${result.hint}`);
+        addLog(`Failed to send: ${result.error || result.message}`);
+        if (result.hint) addLog(`Hint: ${result.hint}`);
       }
     } catch (error) {
-      addLog(`❌ Error sending: ${error instanceof Error ? error.message : String(error)}`);
+      addLog(`Error sending: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
@@ -135,7 +135,7 @@ export function NotificationDebug() {
   return (
     <div className="fixed bottom-4 right-4 w-96 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg shadow-xl p-4 max-h-[600px] overflow-auto z-50">
       <h3 className="text-lg font-bold mb-3 text-gray-900 dark:text-white">
-        🔧 Notification Debug Panel
+        Notification Debug Panel
       </h3>
       
       <div className="space-y-2 mb-4">

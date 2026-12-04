@@ -701,3 +701,11 @@ body > .skiptranslate, iframe.skiptranslate { display: none !important; }
   .review-rating input:checked ~ span svg { animation: star-select 210ms ease-out; }
 }
 @keyframes star-select { 45% { transform: scale(1.16); } }
+.dashboard-worker-list:has(.dashboard-job-row) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.dashboard-worker-list .dashboard-job-row { width: 100%; max-width: none; }
+[data-sonner-toaster] [data-sonner-toast] { background: var(--card); color: var(--foreground); border-color: var(--border); border-radius: var(--radius-lg); }
+[data-sonner-toast] [data-description] { color: var(--muted-foreground); }
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:not(:disabled, [data-slot="button"])) { transition: background-color 120ms ease-out, scale 100ms ease-out; }
+  :where(button:not(:disabled, [role="slider"])):active { scale: .98; }
+}

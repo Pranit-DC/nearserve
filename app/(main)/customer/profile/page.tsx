@@ -904,9 +904,6 @@ export default function CustomerProfilePage() {
           if (reviewJobId) {
             setReviewedJobs((prev) => new Set(prev).add(reviewJobId));
           }
-          toast.success("Review submitted successfully!");
-          setReviewOpen(false);
-          setReviewJobId(null);
           // Refresh bookings to get updated data from server
           loadBookings();
         }}

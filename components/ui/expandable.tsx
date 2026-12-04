@@ -466,7 +466,7 @@ const ExpandableCard = React.forwardRef<HTMLDivElement, ExpandableCardProps>(
 
 ExpandableCard.displayName = "ExpandableCard";
 
-// I'm telling you we just have to expand 🤌💵
+// I'm telling you we just have to expand
 const ExpandableTrigger = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>

@@ -54,6 +54,22 @@ export function calculateFees(jobCharge: number) {
   };
 }
 
+export async function reusableCheckoutOrder(orderId: string, charge: number) {
+  if (TEST_MODE) return orderId.startsWith("test_order_");
+  if (!orderId.startsWith("order_")) return false;
+  try {
+    const order = await getRazorpayInstance().orders.fetch(orderId);
+    if (order.status === "paid" || Number(order.amount_paid) > 0) {
+      throw new Error("This order already has a payment. Check payment status before retrying.");
+    }
+    return order.currency === "INR" && Number(order.amount_due) === Math.round(charge * 100);
+  } catch (error) {
+    const failure = error as { statusCode?: number; error?: { description?: string } };
+    if (failure.statusCode === 404 || (failure.statusCode === 400 && /does not exist|not found/i.test(failure.error?.description ?? ""))) return false;
+    throw error;
+  }
+}
+
 /**
  * Create a Razorpay order for job payment
  * @param jobId - Job ID for reference

@@ -31,8 +31,8 @@ export const requestNotificationPermission = async () => {
 
     // Check if FCM is configured
     if (!isFCMAvailable()) {
-      console.error('❌ FCM not configured: Invalid or missing VAPID key');
-      console.log('📝 Follow instructions in GET_VAPID_KEY.md to get your VAPID key');
+      console.error('FCM not configured: Invalid or missing VAPID key');
+      console.log('Follow instructions in GET_VAPID_KEY.md to get your VAPID key');
       return null;
     }
 
@@ -48,9 +48,9 @@ export const requestNotificationPermission = async () => {
         
         // Ensure the service worker is active
         if (registration.active) {
-          console.log('✅ Service worker is active and ready');
+          console.log('Service worker is active and ready');
         } else {
-          console.log('⏳ Waiting for service worker to activate...');
+          console.log('Waiting for service worker to activate...');
           await new Promise((resolve) => {
             if (registration.installing) {
               registration.installing.addEventListener('statechange', (e) => {
@@ -75,7 +75,7 @@ export const requestNotificationPermission = async () => {
         });
         
         if (token) {
-          console.log('✅ FCM Token received:', token.substring(0, 20) + '...');
+          console.log('FCM Token received:', token.substring(0, 20) + '...');
           return token;
         } else {
           return null;
@@ -110,14 +110,14 @@ export const setupForegroundMessageListener = (
   try {
     const messaging = getMessaging(app);
     const unsubscribe = onMessage(messaging, (payload) => {
-      console.log('📨 [FCM] Foreground message received:', payload);
+      console.log('[FCM] Foreground message received:', payload);
       onNotificationReceived(payload);
     });
     
-    console.log('✅ [FCM] Foreground message listener set up');
+    console.log('[FCM] Foreground message listener set up');
     return unsubscribe;
   } catch (error) {
-    console.error('❌ [FCM] Error setting up message listener:', error);
+    console.error('[FCM] Error setting up message listener:', error);
     return () => {};
   }
 };

@@ -95,7 +95,7 @@ export function LanguageSwitcher() {
                 : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
             }`}
           >
-            <span className="text-lg">{lang.code === 'en' ? '🇬🇧' : lang.code === 'hi' ? '🇮🇳' : '🇮🇳'}</span>
+            <span className="text-lg">{lang.code === 'en' ? '' : lang.code === 'hi' ? '' : ''}</span>
             <div className="flex flex-col items-start">
               <span>{lang.native}</span>
               {lang.code !== 'en' && (

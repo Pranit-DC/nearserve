@@ -34,14 +34,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('📢 [Broadcast v1] Broadcasting:', { title, body });
+    console.log('[Broadcast v1] Broadcasting:', { title, body });
 
     // Get all FCM tokens from Firestore
     const db = adminDb;
     const tokensSnapshot = await db.collection('refresh_data_tokens').get();
 
     if (tokensSnapshot.empty) {
-      console.log('⚠️ [Broadcast v1] No tokens found');
+      console.log('[Broadcast v1] No tokens found');
       return NextResponse.json({
         success: true,
         message: 'No recipients found',
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       .map(doc => doc.data().token)
       .filter(token => token && typeof token === 'string');
 
-    console.log(`📤 [Broadcast v1] Found ${tokens.length} tokens`);
+    console.log(`[Broadcast v1] Found ${tokens.length} tokens`);
 
     if (tokens.length === 0) {
       return NextResponse.json({
@@ -87,14 +87,14 @@ export async function POST(request: NextRequest) {
     const result = await fcmResponse.json();
 
     if (!fcmResponse.ok) {
-      console.error('❌ [Broadcast v1] Send failed:', result);
+      console.error('[Broadcast v1] Send failed:', result);
       return NextResponse.json(
         { error: 'Failed to send notifications', details: result },
         { status: 500 }
       );
     }
 
-    console.log('✅ [Broadcast v1] Sent successfully:', result);
+    console.log('[Broadcast v1] Sent successfully:', result);
 
     return NextResponse.json({
       success: true,
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error: any) {
-    console.error('❌ [Broadcast v1] Error:', error);
+    console.error('[Broadcast v1] Error:', error);
     return NextResponse.json(
       { error: 'Internal server error', details: error.message },
       { status: 500 }

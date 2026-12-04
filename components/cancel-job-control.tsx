@@ -35,7 +35,7 @@ export function CancelJobControl({ title, disabled, pending, onConfirm }: {
         <SlideActionButton className="w-full" onComplete={confirm}>Slide to cancel request</SlideActionButton>
         <div className="flex flex-wrap justify-end gap-2">
           <DialogClose asChild><Button ref={keep} variant="outline">Keep request</Button></DialogClose>
-          <Button variant="destructive" disabled={disabled} onClick={confirm}>Cancel request</Button>
+
         </div>
       </DialogContent>
     </Dialog>

@@ -33,17 +33,17 @@ export function CustomerNotificationPermission() {
       return;
     }
 
-    console.log('🔔 [Customer] Setting up foreground notification listener...');
+    console.log('[Customer] Setting up foreground notification listener...');
     
     // Set up the continuous listener
     const unsubscribe = setupForegroundMessageListener((payload: any) => {
-      console.log('📨 [Customer] Received foreground message:', payload);
+      console.log('[Customer] Received foreground message:', payload);
       
       const title = payload.notification?.title || payload.data?.title || 'New notification';
       const body = payload.notification?.body || payload.data?.message || '';
       
       // Show toast notification
-      toast.info(title, {
+      toast.info(String(title).replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]/gu, "").trim(), {
         description: body,
         duration: 5000,
       });
@@ -51,7 +51,7 @@ export function CustomerNotificationPermission() {
 
     // Cleanup listener on unmount or when permission changes
     return () => {
-      console.log('🔕 [Customer] Cleaning up foreground notification listener');
+      console.log('[Customer] Cleaning up foreground notification listener');
       unsubscribe();
     };
   }, [permission]);

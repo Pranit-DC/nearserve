@@ -33,17 +33,17 @@ export function WorkerNotificationPermission() {
       return;
     }
 
-    console.log('🔔 [Worker] Setting up foreground notification listener...');
+    console.log('[Worker] Setting up foreground notification listener...');
     
     // Set up the continuous listener
     const unsubscribe = setupForegroundMessageListener((payload: any) => {
-      console.log('📨 [Worker] Received foreground message:', payload);
+      console.log('[Worker] Received foreground message:', payload);
       
       const title = payload.notification?.title || payload.data?.title || 'New notification';
       const body = payload.notification?.body || payload.data?.message || '';
       
       // Show toast notification
-      toast.info(title, {
+      toast.info(String(title).replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]/gu, "").trim(), {
         description: body,
         duration: 5000,
       });
@@ -51,7 +51,7 @@ export function WorkerNotificationPermission() {
 
     // Cleanup listener on unmount or when permission changes
     return () => {
-      console.log('🔕 [Worker] Cleaning up foreground notification listener');
+      console.log('[Worker] Cleaning up foreground notification listener');
       unsubscribe();
     };
   }, [permission]);
@@ -64,7 +64,7 @@ export function WorkerNotificationPermission() {
 
     const autoRegisterToken = async () => {
       try {
-        console.log('🔄 [Worker] Auto-registering FCM token...');
+        console.log('[Worker] Auto-registering FCM token...');
         const token = await requestNotificationPermission();
         
         if (token) {
@@ -76,13 +76,13 @@ export function WorkerNotificationPermission() {
           });
           
           if (response.ok) {
-            console.log('✅ [Worker] FCM token auto-registered successfully');
+            console.log('[Worker] FCM token auto-registered successfully');
           } else {
-            console.warn('⚠️ [Worker] FCM token auto-registration failed');
+            console.warn('[Worker] FCM token auto-registration failed');
           }
         }
       } catch (error) {
-        console.error('❌ [Worker] Auto-registration error:', error);
+        console.error('[Worker] Auto-registration error:', error);
       }
     };
 

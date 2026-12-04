@@ -47,10 +47,10 @@ export async function sendPushNotification(
 
     console.log('[FCM] Sending message via Firebase Admin SDK...');
     const response = await admin.messaging().send(message);
-    console.log('[FCM] ✅ Successfully sent message:', response);
+    console.log('[FCM] Successfully sent message:', response);
     return { success: true, response };
   } catch (error) {
-    console.error('[FCM] ❌ Error sending message:', error);
+    console.error('[FCM] Error sending message:', error);
     console.error('[FCM] Error details:', JSON.stringify(error, null, 2));
     
     // Return more detailed error info
@@ -122,7 +122,7 @@ export async function notifyWorkerNewJob(
   }
 ) {
   return sendPushNotification(workerToken, {
-    title: '🎯 New Job Available!',
+    title: 'New Job Available!',
     body: `${jobDetails.title} in ${jobDetails.location}${jobDetails.budget ? ` - ₹${jobDetails.budget}` : ''}`,
     click_action: `${process.env.NEXT_PUBLIC_APP_URL}/worker/jobs`,
     data: {
@@ -147,7 +147,7 @@ export async function notifyWorkerBooked(
   }
 ) {
   return sendPushNotification(workerToken, {
-    title: '✅ You have been booked!',
+    title: 'You have been booked!',
     body: `${bookingDetails.customerName} booked you for ${bookingDetails.serviceName}${bookingDetails.time ? ` at ${bookingDetails.time}` : ''}`,
     click_action: `${process.env.NEXT_PUBLIC_APP_URL}/worker/bookings`,
     data: {
@@ -171,7 +171,7 @@ export async function notifyCustomerJobAccepted(
   }
 ) {
   return sendPushNotification(customerToken, {
-    title: '🎉 Job Accepted!',
+    title: 'Job Accepted!',
     body: `${jobDetails.workerName} has accepted your job request for ${jobDetails.serviceName}`,
     click_action: `${process.env.NEXT_PUBLIC_APP_URL}/customer/bookings`,
     data: {

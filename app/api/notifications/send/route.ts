@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
         // Send push notification via Firebase Admin SDK
         const admin = await import('firebase-admin');
         
-        console.log(`[Notification] 📤 Attempting to send push to token: ${fcmToken.substring(0, 20)}...`);
+        console.log(`[Notification] Attempting to send push to token: ${fcmToken.substring(0, 20)}...`);
         
         try {
           const messagePayload = {
@@ -112,18 +112,18 @@ export async function POST(request: NextRequest) {
             },
           };
           
-          console.log('[Notification] 📨 Sending payload:', JSON.stringify(messagePayload, null, 2));
+          console.log('[Notification] Sending payload:', JSON.stringify(messagePayload, null, 2));
           
           const result = await admin.messaging().send(messagePayload);
-          console.log(`[Notification] ✅ Push sent successfully! Message ID: ${result}`);
+          console.log(`[Notification] Push sent successfully! Message ID: ${result}`);
           pushNotificationSent = true;
         } catch (fcmError: any) {
-          console.log(`[Notification] ⚠️ Push failed:`, fcmError.code, fcmError.message);
+          console.log(`[Notification] Push failed:`, fcmError.code, fcmError.message);
           
           // If token is invalid, remove it from all possible profile locations
           if (fcmError.code === 'messaging/registration-token-not-registered' || 
               fcmError.code === 'messaging/invalid-registration-token') {
-            console.log(`[Notification] 🧹 Removing invalid FCM token for user ${userId}`);
+            console.log(`[Notification] Removing invalid FCM token for user ${userId}`);
             
             // Try to clear from users collection
             try {
@@ -160,11 +160,11 @@ export async function POST(request: NextRequest) {
           }
         }
       } else {
-        console.log(`[Notification] ℹ️ User ${userId} has no FCM token`);
+        console.log(`[Notification] User ${userId} has no FCM token`);
       }
     } catch (pushError: any) {
       // Don't fail if push fails - in-app notification still created
-      console.log('[Notification] ⚠️ Push notification error:', pushError.message);
+      console.log('[Notification] Push notification error:', pushError.message);
     }
 
     return NextResponse.json({

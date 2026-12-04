@@ -161,7 +161,7 @@ export default async function WorkerOrSpecialityPage({
             {current?.role === "CUSTOMER" && (
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <BookWorkerButton
-                  workerId={worker.id}
+                  skills={worker.workerProfile?.skilledIn} workerId={worker.id}
                   minimumFee={wp.minimumFee}
                   workerName={worker.name}
                 />
@@ -533,7 +533,7 @@ export default async function WorkerOrSpecialityPage({
                           <Link href={`/workers/${w.id}`}>View Profile</Link>
                         </Button>
                         <BookWorkerButton
-                          workerId={w.id}
+                          skills={w.workerProfile?.skilledIn} workerId={w.id}
                           minimumFee={w.workerProfile?.minimumFee}
                           workerName={w.name}
                         />

@@ -24,7 +24,7 @@ const messaging = firebase.messaging();
  * Triggered when a push notification is received while the app is in the background
  */
 messaging.onBackgroundMessage((payload) => {
-  console.log('[SW] 📬 Background message received:', payload);
+  console.log('[SW] Background message received:', payload);
   
   // Extract notification data from both possible locations
   const notificationTitle = payload.notification?.title || 
@@ -68,7 +68,7 @@ messaging.onBackgroundMessage((payload) => {
     ]
   };
 
-  console.log('[SW] 🔔 Showing notification:', notificationTitle, notificationOptions);
+  console.log('[SW] Showing notification:', notificationTitle, notificationOptions);
   return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
@@ -78,13 +78,13 @@ messaging.onBackgroundMessage((payload) => {
  * Triggered when user clicks on a notification
  */
 self.addEventListener('notificationclick', (event) => {
-  console.log('[SW] 🖱️ Notification clicked:', event.action);
+  console.log('[SW] Notification clicked:', event.action);
   
   event.notification.close();
   
   // Handle notification action buttons
   if (event.action === 'dismiss') {
-    console.log('[SW] ❌ Notification dismissed');
+    console.log('[SW] Notification dismissed');
     return;
   }
   
@@ -93,12 +93,12 @@ self.addEventListener('notificationclick', (event) => {
   
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      console.log('[SW] 🔍 Found', clientList.length, 'open windows');
+      console.log('[SW] Found', clientList.length, 'open windows');
       
       // Check if there's already a window with the app open
       for (const client of clientList) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
-          console.log('[SW] ✨ Focusing existing window');
+          console.log('[SW] Focusing existing window');
           return client.focus().then(client => {
             // Navigate to the URL if it's different
             if (urlToOpen !== '/' && client.navigate) {
@@ -112,7 +112,7 @@ self.addEventListener('notificationclick', (event) => {
       // If no window is open, open a new one
       if (clients.openWindow) {
         const fullUrl = self.location.origin + urlToOpen;
-        console.log('[SW] 🪟 Opening new window:', fullUrl);
+        console.log('[SW] Opening new window:', fullUrl);
         return clients.openWindow(fullUrl);
       }
     })
@@ -123,7 +123,7 @@ self.addEventListener('notificationclick', (event) => {
  * Service Worker Installation
  */
 self.addEventListener('install', (event) => {
-  console.log('[SW] 📦 Service worker installing...');
+  console.log('[SW] Service worker installing...');
   self.skipWaiting();
 });
 
@@ -131,9 +131,9 @@ self.addEventListener('install', (event) => {
  * Service Worker Activation
  */
 self.addEventListener('activate', (event) => {
-  console.log('[SW] ✅ Service worker activated');
+  console.log('[SW] Service worker activated');
   event.waitUntil(clients.claim());
 });
 
-console.log('[SW] 🚀 Firebase Messaging Service Worker loaded');
+console.log('[SW] Firebase Messaging Service Worker loaded');
 

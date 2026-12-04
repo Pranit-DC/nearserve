@@ -63,7 +63,7 @@ export async function notifyWorkerJobCreated(workerId: string, jobData: {
   return createNotification({
     userId: workerId,
     type: 'JOB_CREATED',
-    title: '🎉 New Job Request!',
+    title: 'New Job Request!',
     message: `${jobData.customerName} booked you for "${jobData.serviceName}" on ${jobData.date} at ${jobData.time}`,
     actionUrl: `/worker/job`,
     jobId: jobData.jobId,
@@ -85,7 +85,7 @@ export async function notifyCustomerJobAcceptedInApp(customerId: string, jobData
   return createNotification({
     userId: customerId,
     type: 'JOB_ACCEPTED',
-    title: '✅ Job Accepted!',
+    title: 'Job Accepted!',
     message: `${jobData.workerName} accepted your booking for "${jobData.serviceName}"`,
     actionUrl: `/customer/bookings`,
     jobId: jobData.jobId,
@@ -106,7 +106,7 @@ export async function notifyCustomerJobStarted(customerId: string, jobData: {
   return createNotification({
     userId: customerId,
     type: 'JOB_STARTED',
-    title: '🚀 Work Started!',
+    title: 'Work Started!',
     message: `${jobData.workerName} has started working on "${jobData.serviceName}"`,
     actionUrl: `/customer/bookings`,
     jobId: jobData.jobId,
@@ -127,7 +127,7 @@ export async function notifyCustomerJobCompleted(customerId: string, jobData: {
   return createNotification({
     userId: customerId,
     type: 'JOB_COMPLETED',
-    title: '✨ Job Completed!',
+    title: 'Job Completed!',
     message: `${jobData.workerName} has completed "${jobData.serviceName}". Please make payment.`,
     actionUrl: `/customer/bookings`,
     jobId: jobData.jobId,
@@ -149,7 +149,7 @@ export async function notifyWorkerPaymentReceived(workerId: string, jobData: {
   return createNotification({
     userId: workerId,
     type: 'PAYMENT_RECEIVED',
-    title: '💰 Payment Received!',
+    title: 'Payment Received!',
     message: `Received ₹${jobData.amount} from ${jobData.customerName} for "${jobData.serviceName}"`,
     actionUrl: `/worker/earnings`,
     jobId: jobData.jobId,
@@ -171,7 +171,7 @@ export async function notifyWorkerReviewReceived(workerId: string, reviewData: {
   return createNotification({
     userId: workerId,
     type: 'REVIEW_RECEIVED',
-    title: '⭐ New Review!',
+    title: 'New Review!',
     message: `${reviewData.customerName} gave you ${reviewData.rating} stars${reviewData.comment ? `: "${reviewData.comment.substring(0, 50)}${reviewData.comment.length > 50 ? '...' : ''}"` : ''}`,
     actionUrl: `/worker/profile`,
     jobId: reviewData.jobId,

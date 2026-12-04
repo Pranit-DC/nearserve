@@ -292,7 +292,7 @@ export default function CustomerBookingsPage() {
       key: razorpayOrder.keyId,
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
-      name: "RozgaarSetu",
+      name: "NearServe",
       description: `Payment for ${job.description}`,
       order_id: razorpayOrder.orderId,
       retry: { enabled: false },
@@ -332,9 +332,7 @@ export default function CustomerBookingsPage() {
           reset();
         },
       },
-      prefill: {
-        name: job.worker?.name || "Customer",
-      },
+
       theme: {
         color: "#7c3aed",
       },
@@ -508,9 +506,6 @@ export default function CustomerBookingsPage() {
             if (reviewJobId) {
               setReviewedJobs((prev) => new Map(prev).set(reviewJobId, { id: "pending", rating, comment }));
             }
-            toast.success("Review submitted successfully!");
-            setReviewOpen(false);
-            setReviewJobId(null);
           }}
         />
       </div>

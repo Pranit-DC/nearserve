@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { FieldValue } from "firebase-admin/firestore";
 import {
   createRazorpayOrder,
+  reusableCheckoutOrder,
   verifyPaymentSignature,
 } from "@/lib/razorpay-service";
 import { 
@@ -119,24 +120,24 @@ export async function PATCH(
           date: job.date?.toDate?.()?.toLocaleDateString() || 'Soon',
           jobId: job.id,
         });
-        console.log(`[Notification] ✅ In-app notification created for customer ${job.customerId}`);
+        console.log(`[Notification] In-app notification created for customer ${job.customerId}`);
         
         // Send push notification
         const pushResult = await sendPushNotification({
           userId: job.customerId || "",
-          title: '✅ Job Accepted',
+          title: 'Job Accepted',
           message: `${workerDoc?.data()?.name || 'Worker'} has accepted your ${job.description} request`,
           type: 'JOB_ACCEPTED',
           actionUrl: `/customer/bookings`,
         });
         
         if (pushResult.pushSent) {
-          console.log(`[Push] ✅ Push notification sent to customer ${job.customerId}`);
+          console.log(`[Push] Push notification sent to customer ${job.customerId}`);
         } else {
-          console.log(`[Push] ℹ️ Customer ${job.customerId} has no FCM token or push failed`);
+          console.log(`[Push] Customer ${job.customerId} has no FCM token or push failed`);
         }
       } catch (notifError) {
-        console.error('[Notification] ❌ Failed:', notifError);
+        console.error('[Notification] Failed:', notifError);
       }
 
       const updated = { ...job, status: "ACCEPTED" };
@@ -230,7 +231,7 @@ export async function PATCH(
         // Send push notification
         await sendPushNotification({
           userId: job.customerId || "",
-          title: '🚀 Job Started',
+          title: 'Job Started',
           message: `${workerDoc?.data()?.name || 'Worker'} has started working on your ${job.description}`,
           type: 'JOB_STARTED',
           actionUrl: `/customer/bookings`,
@@ -310,7 +311,7 @@ export async function PATCH(
         // Send push notification to customer
         await sendPushNotification({
           userId: job.customerId || "",
-          title: '✅ Work Completed',
+          title: 'Work Completed',
           message: `${workerDoc?.data()?.name || 'Worker'} has completed your ${job.description}. Please confirm and pay ₹${job.charge}`,
           type: 'JOB_COMPLETED',
           actionUrl: `/customer/bookings`,
@@ -354,14 +355,14 @@ export async function PATCH(
       }
 
       // Check if Razorpay order already exists
-      if (job.razorpayOrderId) {
+      if (job.razorpayOrderId && await reusableCheckoutOrder(job.razorpayOrderId, job.charge || 0)) {
         // Allow retry with existing order - don't block
         return NextResponse.json({
           success: true,
           requiresPayment: true,
           razorpayOrder: {
             orderId: job.razorpayOrderId,
-            amount: (job.charge || 0) * 100, // Convert to paise
+            amount: Math.round((job.charge || 0) * 100), // Convert to paise
             currency: "INR",
             keyId: process.env.RAZORPAY_KEY_ID,
           },
@@ -635,7 +636,7 @@ export async function POST(
         // Send push notification
         await sendPushNotification({
           userId: job.workerId,
-          title: '💰 Payment Received',
+          title: 'Payment Received',
           message: `You received ₹${job.workerEarnings} from ${customerDoc?.data()?.name || 'customer'} for ${job.description}`,
           type: 'PAYMENT_RECEIVED',
           actionUrl: `/worker/earnings`,

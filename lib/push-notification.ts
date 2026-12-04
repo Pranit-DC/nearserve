@@ -68,7 +68,7 @@ export async function sendPushNotification({
         // Send push notification via Firebase Admin SDK
         const admin = await import('firebase-admin');
         
-        console.log(`[Push] 📤 Sending to user ${userId}: ${title}`);
+        console.log(`[Push] Sending to user ${userId}: ${title}`);
         
         try {
           const messagePayload = {
@@ -97,15 +97,15 @@ export async function sendPushNotification({
           };
           
           const result = await admin.messaging().send(messagePayload);
-          console.log(`[Push] ✅ Sent successfully! Message ID: ${result}`);
+          console.log(`[Push] Sent successfully! Message ID: ${result}`);
           pushNotificationSent = true;
         } catch (fcmError: any) {
-          console.log(`[Push] ⚠️ Failed:`, fcmError.code, fcmError.message);
+          console.log(`[Push] Failed:`, fcmError.code, fcmError.message);
           
           // If token is invalid, remove it from all profile collections
           if (fcmError.code === 'messaging/registration-token-not-registered' || 
               fcmError.code === 'messaging/invalid-registration-token') {
-            console.log(`[Push] 🧹 Removing invalid FCM token for user ${userId}`);
+            console.log(`[Push] Removing invalid FCM token for user ${userId}`);
             
             // Clear from users collection
             try {
@@ -142,10 +142,10 @@ export async function sendPushNotification({
           }
         }
       } else {
-        console.log(`[Push] ℹ️ User ${userId} has no FCM token`);
+        console.log(`[Push] User ${userId} has no FCM token`);
       }
     } catch (pushError: any) {
-      console.log('[Push] ⚠️ Error:', pushError.message);
+      console.log('[Push] Error:', pushError.message);
     }
 
     return {

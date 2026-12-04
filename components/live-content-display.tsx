@@ -156,9 +156,9 @@ export function LiveContentDisplay({
       {process.env.NODE_ENV === 'development' && (
         <div className="mt-6 p-4 bg-muted/50 rounded-lg border border-border">
           <p className="text-xs font-mono text-muted-foreground">
-            🔍 Debug Info: {content.length} items | 
+            Debug Info: {content.length} items |
             {isConnected ? 'Connected' : 'Disconnected'}.
-            {loading ? ' ⏳ Loading' : ' ✓ Ready'}
+            {loading ? ' Loading' : ' ✓ Ready'}
           </p>
         </div>
       )}

@@ -46,6 +46,7 @@ export default function WorkerJobsPage() {
   const [startWorkJobId, setStartWorkJobId] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const gpsRequest = useRef(0);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsCoords, setGpsCoords] = useState<{
     lat: number;
@@ -153,25 +154,29 @@ export default function WorkerJobsPage() {
     }
 
     setGpsLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setGpsCoords({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        });
-        setGpsLoading(false);
-        toast.success("Location captured successfully!");
-      },
-      (error) => {
-        setGpsLoading(false);
-        toast.error(`Failed to get location: ${error.message}`);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
-      },
-    );
+    const requestId = ++gpsRequest.current;
+    function locate(precise: boolean) {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (gpsRequest.current !== requestId) return;
+          setGpsCoords({ lat: coords.latitude, lng: coords.longitude });
+          setGpsLoading(false);
+          toast.success("Location captured");
+        },
+        (error) => {
+          if (gpsRequest.current !== requestId) return;
+          if (!precise && error.code !== 1) {
+            locate(true);
+            return;
+          }
+          setGpsLoading(false);
+          toast.error(error.code === 1 ? "Allow location access in your browser to start work."
+            : "Couldn’t locate this device. Check device location settings and try again.");
+        },
+        { enableHighAccuracy: precise, timeout: precise ? 20000 : 12000, maximumAge: 15000 },
+      );
+    }
+    locate(false);
   };
 
   // Upload photo to server
@@ -340,6 +345,8 @@ export default function WorkerJobsPage() {
   const list = filteredList;
 
   function closeStartWork() {
+    gpsRequest.current++;
+    setGpsLoading(false);
     setStartWorkJobId(null);
     setPhotoFile(null);
     setPhotoPreview(null);

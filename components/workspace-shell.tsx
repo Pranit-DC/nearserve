@@ -251,7 +251,7 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
 
   return (
     <div className="workspace-shell flex min-w-0 items-start">
-      <aside className={cn("sticky top-0 z-20 hidden h-dvh shrink-0 border-r bg-card lg:block", collapsed ? "w-[4.25rem]" : "w-56")}>
+      <aside className={cn("motion-safe:transition-[width] motion-safe:duration-200 overflow-x-clip sticky top-0 z-20 hidden h-dvh shrink-0 border-r bg-card lg:block", collapsed ? "w-[4.25rem]" : "w-56")}>
         {rail(false)}
       </aside>
       <DialogPrimitive.Root open={Boolean(panel) && !mobileOpen} onOpenChange={(open) => { if (!open) closeDesktopPanel(); }}>
