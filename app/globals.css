@@ -659,3 +659,45 @@ body > .skiptranslate, iframe.skiptranslate { display: none !important; }
     --bend: 1.75rem; background: var(--card); border: 1px solid var(--border);
   }
 }
+
+.filter-indicator {
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: 0.25rem;
+  width: calc(50% - 0.25rem);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  corner-shape: squircle;
+}
+.filter-indicator[data-second="true"] { translate: 100% 0; }
+:dir(rtl) > .filter-indicator[data-second="true"] { translate: -100% 0; }
+.theme-track {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+  width: 2rem;
+  height: 1.15rem;
+  padding: 0.15rem;
+  border-radius: 1rem;
+  background: var(--muted-foreground);
+}
+.theme-track span { width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--background); }
+[aria-checked="true"] .theme-track { background: var(--primary); }
+[aria-checked="true"] .theme-track span { translate: 0.85rem; }
+@keyframes faq-expand { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@media (prefers-reduced-motion: no-preference) {
+  .filter-indicator, .theme-track span { transition: translate 160ms ease-out; }
+  .help-questions [data-accordion-answer] { overflow: hidden; }
+  .help-questions [data-accordion-answer][data-state="open"] { animation: faq-expand 240ms cubic-bezier(.22,.85,.32,1.08); }
+  .help-questions [data-accordion-answer][data-state="closed"] { animation: faq-expand 150ms ease-in reverse; }
+  [data-slot="button"]:active:not(:disabled) { scale: .98; }
+  [data-slot="button"] { transition: scale 100ms ease-out, background-color 120ms ease-out; }
+}
+.rate-step { min-width: 2.5rem; min-height: 2.5rem; border-radius: var(--radius-md); }
+.rate-step:hover:enabled { background: var(--muted); }
+.rate-step:disabled { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .review-rating input:checked ~ span svg { animation: star-select 210ms ease-out; }
+}
+@keyframes star-select { 45% { transform: scale(1.16); } }

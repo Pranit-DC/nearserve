@@ -1,5 +1,7 @@
 "use client";
 
+import { CancelJobControl } from "@/components/cancel-job-control";
+import { WorkspaceFilter } from "@/components/workspace-filter";
 import { useEffect, useState, useRef } from "react";
 import { JobListError, JobListLoading, JobTable, formatJobSchedule } from "@/components/job-table";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -522,26 +524,7 @@ export default function WorkerJobsPage() {
         {/* Controls */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           {/* Segmented Control Tabs */}
-          <div className="workspace-tabs">
-            {(["NEW", "PREVIOUS"] as Tab[]).map((tabOption) => (
-              <button
-                key={tabOption}
-                type="button"
-                  aria-pressed={tab === tabOption}
-                  onClick={() => setTab(tabOption)}
-                className={`px-3 sm:px-5 py-2 border-b-2 text-sm font-medium ${
-                  tab === tabOption
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {tabOption === "NEW" ? "New" : "Previous"}
-                <span className="ml-2 text-xs bg-muted px-2 py-1 rounded-full">
-                  {tabOption === "NEW" ? newJobs.length : previousJobs.length}
-                </span>
-              </button>
-            ))}
-          </div>
+          <WorkspaceFilter<Tab> label="Filter jobs" value={tab} onChange={setTab} options={[{ value: "NEW", label: "New", count: newJobs.length }, { value: "PREVIOUS", label: "Previous", count: previousJobs.length }]} />
 
           {/* Search */}
           <div className="relative w-full sm:w-80">
@@ -596,9 +579,8 @@ export default function WorkerJobsPage() {
                       <Button size="sm" disabled={acting === `${job.id}:ACCEPT` || acting === `${job.id}:CANCEL`} onClick={() => act(job.id, "ACCEPT")}>
                         {acting === `${job.id}:ACCEPT` ? "Accepting…" : "Accept"}
                       </Button>
-                      <Button size="sm" variant="outline" disabled={acting === `${job.id}:ACCEPT` || acting === `${job.id}:CANCEL`} onClick={() => act(job.id, "CANCEL")}>
-                        {acting === `${job.id}:CANCEL` ? "Cancelling…" : "Cancel"}
-                      </Button>
+                      <CancelJobControl title={job.description} disabled={acting === `${job.id}:ACCEPT` || acting === `${job.id}:CANCEL`}
+                        pending={acting === `${job.id}:CANCEL`} onConfirm={() => void act(job.id, "CANCEL")} />
                     </>
                   )}
                   {tab === "NEW" && job.status === "ACCEPTED" && (

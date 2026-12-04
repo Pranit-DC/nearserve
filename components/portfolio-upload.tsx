@@ -13,6 +13,7 @@ export function PortfolioUpload({ file, onChange, uploading, existing }: {
   uploading: boolean;
   existing?: boolean;
 }) {
+  const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
 
@@ -28,9 +29,10 @@ export function PortfolioUpload({ file, onChange, uploading, existing }: {
 
   return (
     <div className="grid gap-3">
-      <div className="grid justify-items-center gap-2 rounded-lg border border-dashed bg-background px-4 py-5 text-center"
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={(event) => { event.preventDefault(); select(event.dataTransfer.files[0]); }}
+      <div data-dragging={dragging && !uploading} className="data-[dragging=true]:border-primary data-[dragging=true]:bg-accent grid justify-items-center gap-2 rounded-lg border border-dashed bg-background px-4 py-5 text-center"
+        onDragOver={(event) => { event.preventDefault(); setDragging(event.dataTransfer.types.includes("Files")); }}
+        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+        onDrop={(event) => { event.preventDefault(); setDragging(false); select(event.dataTransfer.files[0]); }}
       >
         <Upload size={19} aria-hidden="true" className="text-muted-foreground" />
         <input

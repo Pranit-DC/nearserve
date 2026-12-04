@@ -227,10 +227,10 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
               )}
             </button>
             </NotificationDrawer>
-            <button type="button" aria-label="Toggle color theme" title={compact ? "Toggle color theme" : undefined} className={itemClass} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+            <button type="button" role="switch" aria-checked={resolvedTheme === "dark"} aria-label="Dark mode" title={compact ? "Toggle color theme" : undefined} className={itemClass} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               <Moon size={18} aria-hidden="true" className="dark:hidden" />
               <Sun size={18} aria-hidden="true" className="hidden dark:block" />
-              {!compact && <><span className="dark:hidden">Dark mode</span><span className="hidden dark:block">Light mode</span></>}
+              {!compact && <><span>Dark mode</span><span aria-hidden="true" className="theme-track"><span /></span></>}
             </button>
             <button type="button" aria-label={`Language, ${selectedLanguage}`} title={compact ? "Language" : undefined} className={itemClass} {...triggerProps("language", mobile)}>
               <Globe2 size={18} aria-hidden="true" className="shrink-0" />

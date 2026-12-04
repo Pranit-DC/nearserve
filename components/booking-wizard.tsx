@@ -25,6 +25,7 @@ export function BookingWizard({ steps, activeStep, completed, onStepChange, erro
   return (
     <div className="grid min-h-0 md:grid-cols-[12rem_minmax(0,1fr)]">
       <nav aria-label="Booking steps" className="border-b bg-muted/40 p-3 md:border-r md:border-b-0 md:p-4">
+        <p className="mb-1 px-1 text-xs text-muted-foreground md:hidden">Step {active + 1} of {steps.length}</p>
         <ol className="grid grid-cols-4 gap-1 md:grid-cols-1">
           {steps.map(({ id, title, icon: Icon }, index) => (
             <li key={id} aria-current={id === activeStep ? "step" : undefined}>

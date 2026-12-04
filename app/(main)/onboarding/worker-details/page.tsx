@@ -390,6 +390,12 @@ export default function WorkerDetailsPage() {
 
   if (isPageLoading) return <OnboardingSkeleton />;
 
+  function adjustRate(field: "hourlyRate" | "minimumFee", minimum: number, direction: number) {
+    const current = watch(field);
+    const next = Number.isFinite(current) ? current + direction * 50 : minimum;
+    setValue(field, Math.max(minimum, next), { shouldValidate: true, shouldDirty: true });
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-4">
@@ -760,7 +766,7 @@ export default function WorkerDetailsPage() {
                                 type="number"
                                 step="50"
                                 min="100"
-                                className="h-11 md:h-12 pl-8 pr-3 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="h-11 md:h-12 pl-8 pr-24 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 {...register("hourlyRate", {
                                   required: "Hourly rate is required",
                                   min: {
@@ -769,29 +775,19 @@ export default function WorkerDetailsPage() {
                                   },
                                   valueAsNumber: true,
                                 })}
-                                onKeyDown={(e) => {
-                                  if (
-                                    e.key === "ArrowUp" ||
-                                    e.key === "ArrowDown"
-                                  ) {
-                                    e.preventDefault();
-                                    const currentValue = parseInt(
-                                      watch("hourlyRate")?.toString() || "0",
-                                    );
-                                    const newValue =
-                                      e.key === "ArrowUp"
-                                        ? Math.ceil((currentValue + 50) / 50) *
-                                          50
-                                        : Math.max(
-                                            100,
-                                            Math.floor(
-                                              (currentValue - 50) / 50,
-                                            ) * 50,
-                                          );
-                                    setValue("hourlyRate", newValue);
+                                onKeyDown={(event) => {
+                                  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                                    event.preventDefault();
+                                    adjustRate("hourlyRate", 100, event.key === "ArrowUp" ? 1 : -1);
                                   }
                                 }}
                               />
+                              <div className="absolute inset-y-0 right-1 flex items-center">
+                                <button type="button" className="rate-step" aria-label="Decrease hourly rate by 50 rupees"
+                                  disabled={!(watch("hourlyRate") > 100)} onClick={() => adjustRate("hourlyRate", 100, -1)}>−</button>
+                                <button type="button" className="rate-step" aria-label="Increase hourly rate by 50 rupees"
+                                  onClick={() => adjustRate("hourlyRate", 100, 1)}>+</button>
+                              </div>
                             </div>
                             {errors.hourlyRate && (
                               <p className="text-destructive text-xs md:text-sm">
@@ -818,7 +814,7 @@ export default function WorkerDetailsPage() {
                                 type="number"
                                 step="50"
                                 min="200"
-                                className="h-11 md:h-12 pl-8 pr-3 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="h-11 md:h-12 pl-8 pr-24 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 {...register("minimumFee", {
                                   required: "Minimum fee is required",
                                   min: {
@@ -828,29 +824,19 @@ export default function WorkerDetailsPage() {
                                   },
                                   valueAsNumber: true,
                                 })}
-                                onKeyDown={(e) => {
-                                  if (
-                                    e.key === "ArrowUp" ||
-                                    e.key === "ArrowDown"
-                                  ) {
-                                    e.preventDefault();
-                                    const currentValue = parseInt(
-                                      watch("minimumFee")?.toString() || "0",
-                                    );
-                                    const newValue =
-                                      e.key === "ArrowUp"
-                                        ? Math.ceil((currentValue + 50) / 50) *
-                                          50
-                                        : Math.max(
-                                            200,
-                                            Math.floor(
-                                              (currentValue - 50) / 50,
-                                            ) * 50,
-                                          );
-                                    setValue("minimumFee", newValue);
+                                onKeyDown={(event) => {
+                                  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                                    event.preventDefault();
+                                    adjustRate("minimumFee", 200, event.key === "ArrowUp" ? 1 : -1);
                                   }
                                 }}
                               />
+                              <div className="absolute inset-y-0 right-1 flex items-center">
+                                <button type="button" className="rate-step" aria-label="Decrease minimum job fee by 50 rupees"
+                                  disabled={!(watch("minimumFee") > 200)} onClick={() => adjustRate("minimumFee", 200, -1)}>−</button>
+                                <button type="button" className="rate-step" aria-label="Increase minimum job fee by 50 rupees"
+                                  onClick={() => adjustRate("minimumFee", 200, 1)}>+</button>
+                              </div>
                             </div>
                             {errors.minimumFee && (
                               <p className="text-destructive text-xs md:text-sm">

@@ -1,3 +1,4 @@
+import { DigitSwap } from "@/components/ui/digit-swap";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,7 +32,9 @@ export function DashboardMetrics({
         <div key={label} className="min-w-0 px-4 py-3.5 sm:px-6 md:py-5">
           <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
           <dd className="mt-1.5 break-words text-2xl font-semibold tabular-nums">
-            {loading ? <Skeleton className="h-8 w-20" /> : value}
+            {loading ? <Skeleton className="h-8 w-20" /> : typeof value === "number" || typeof value === "string" ? (
+              <DigitSwap value={value} />
+            ) : value}
             {!loading && note && <p className="mt-1 text-xs font-normal text-muted-foreground">{note}</p>}
           </dd>
         </div>

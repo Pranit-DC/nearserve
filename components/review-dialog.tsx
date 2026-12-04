@@ -68,7 +68,7 @@ export function ReviewDialog({ open, onOpenChange, jobId, onSubmitted, returnFoc
             <legend className="text-sm font-medium">Rating</legend>
             <div className="flex flex-wrap gap-1.5">
               {[1, 2, 3, 4, 5].map((value) => (
-                <label key={value} className="cursor-pointer">
+                <label key={value} className="review-rating cursor-pointer">
                   <input className="peer sr-only" type="radio" name="rating" value={value} checked={rating === value} onChange={() => setRating(value)} required disabled={submitting} />
                   <span className="sr-only">{value} {value === 1 ? "star" : "stars"}</span>
                   <span className={`grid size-11 place-items-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-ring ${value <= rating ? "border-primary bg-accent text-primary" : "text-muted-foreground"}`}>

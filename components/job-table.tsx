@@ -85,14 +85,14 @@ function JobTableRow({ row }: { row: JobRow }) {
             {row.actions}
             <Button variant="ghost" size="icon" type="button" aria-expanded={expanded} aria-controls={details}
               aria-label={`${expanded ? "Hide" : "Show"} details for ${row.title}`} onClick={() => setExpanded(!expanded)}>
-              <ChevronDown aria-hidden="true" className={expanded ? "rotate-180" : undefined} />
+              <ChevronDown aria-hidden="true" className={cn("motion-safe:transition-transform", expanded && "rotate-180")} />
             </Button>
           </div>
         </td>
       </tr>
       <tr role="row" id={details} hidden={!expanded} className={expanded ? "bg-muted/35 max-md:block" : "hidden"}>
         <td role="cell" colSpan={5} className="w-full px-4 py-4 max-md:block">
-          {row.details}
+          <div className="motion-state-enter">{row.details}</div>
 
         </td>
       </tr>

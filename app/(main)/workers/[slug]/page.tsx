@@ -143,7 +143,12 @@ export default async function WorkerOrSpecialityPage({
     return (
       <div className="min-h-screen bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
-          {/* Header */}
+          {current?.role === "CUSTOMER" && (
+            <nav aria-label="Breadcrumb" className="motion-state-enter mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+              <Link href="/customer/search" className="underline underline-offset-4">Find workers</Link>
+              <span aria-hidden="true">/</span><span aria-current="page">{worker.name}</span>
+            </nav>
+          )}
           <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl sm:text-3xl font-semibold text-foreground mb-2">
