@@ -27,7 +27,7 @@ Open [localhost:3000](http://localhost:3000). Configuration is required before t
 | Firebase Authentication | `NEXT_PUBLIC_FIREBASE_*` | Enable the sign-in providers you use and authorize localhost and the deployed domain. |
 | Firebase Admin | `FIREBASE_SERVICE_ACCOUNT`, or `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` | Use credentials for the same project as the browser app. Keep these server-only. |
 | Firestore | Firebase project, rules, indexes | Deploy the repository rules and indexes after testing them against your data. |
-| Google Geocoding | `GOOGLE_MAPS_API_KEY` | Enable the Geocoding API, configure billing, and restrict the server key to that API. |
+| OpenStreetMap | `OSM_GEOCODER_URL`, `NEXT_PUBLIC_OSM_TILE_URL` | Optional Photon base URL and raster tile template. Configure dedicated services for production traffic. |
 | Cloudinary | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Verify an authenticated image upload. |
 | Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Use Razorpay test credentials for checkout testing. |
 | Web push | `NEXT_PUBLIC_FIREBASE_VAPID_KEY`, `NEXT_PUBLIC_APP_URL` | Use your project's Web Push certificate and an HTTPS deployed origin. |
@@ -38,7 +38,9 @@ See [.env.example](.env.example) for exact variable names. Local and hosting env
 
 ### Location troubleshooting
 
-“Use my location” first asks the browser for coordinates, then calls the server to look up an address. It requires HTTPS (or localhost), device location support, browser permission, and a working Google Geocoding key. `GOOGLE_MAPS_API_KEY` is a server variable; a public Maps key alone does not configure this lookup. Manual address entry remains available when location or address lookup fails.
+Before deploying the dashboard changes, deploy the indexes in `firestore.indexes.json` to the target Firebase project and wait for them to become ready. The recent worker and rating queries depend on them.
+
+“Use my location” first asks the browser for coordinates, then calls the server to look up an address. It requires HTTPS (or localhost), device location support, browser permission, and a reachable Photon endpoint. Local development defaults to the public Photon demo and OpenStreetMap tiles. For a large deployment, provision a Photon instance or compatible hosted service and an OSM raster tile service sized for the expected traffic. Set the public tile URL before building. Manual address entry remains available when location or address lookup fails.
 
 ### Payment testing
 

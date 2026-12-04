@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { Fragment, useId, useState, type ReactNode } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -81,9 +82,10 @@ function JobTableRow({ row }: { row: JobRow }) {
         <td role="cell" className="text-right font-medium tabular-nums md:px-3 md:py-3 md:text-left">{formatJobAmount(row.charge)}</td>
         <td role="cell" className="max-md:col-span-2 md:px-3 md:py-2">
           <div className="flex flex-wrap items-center gap-1.5 max-md:[&_button]:min-h-11 md:justify-end">
-            <Button variant="ghost" size="sm" type="button" aria-expanded={expanded} aria-controls={details}
+            {row.actions}
+            <Button variant="ghost" size="icon" type="button" aria-expanded={expanded} aria-controls={details}
               aria-label={`${expanded ? "Hide" : "Show"} details for ${row.title}`} onClick={() => setExpanded(!expanded)}>
-              {expanded ? "Close" : "Details"} <ChevronDown aria-hidden="true" className={expanded ? "rotate-180" : undefined} />
+              <ChevronDown aria-hidden="true" className={expanded ? "rotate-180" : undefined} />
             </Button>
           </div>
         </td>
@@ -91,7 +93,7 @@ function JobTableRow({ row }: { row: JobRow }) {
       <tr role="row" id={details} hidden={!expanded} className={expanded ? "bg-muted/35 max-md:block" : "hidden"}>
         <td role="cell" colSpan={5} className="w-full px-4 py-4 max-md:block">
           {row.details}
-          {row.actions && <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3 empty:hidden">{row.actions}</div>}
+
         </td>
       </tr>
     </Fragment>
@@ -103,11 +105,11 @@ export function JobListLoading({ label }: { label: string }) {
     <div role="status" className="divide-y overflow-hidden rounded-lg border bg-card">
       <span className="sr-only">{label}</span>
       {[0, 1, 2].map((row) => (
-        <div key={row} aria-hidden="true" className="grid animate-pulse grid-cols-2 gap-3 p-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
-          <div className="h-4 w-4/5 rounded bg-muted" />
-          <div className="h-4 w-3/4 rounded bg-muted" />
-          <div className="h-4 w-1/2 rounded bg-muted" />
-          <div className="h-4 w-2/3 rounded bg-muted" />
+        <div key={row} aria-hidden="true" className="grid grid-cols-2 gap-3 p-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
+          <Skeleton className="h-4 w-4/5 rounded bg-muted" />
+          <Skeleton className="h-4 w-3/4 rounded bg-muted" />
+          <Skeleton className="h-4 w-1/2 rounded bg-muted" />
+          <Skeleton className="h-4 w-2/3 rounded bg-muted" />
         </div>
       ))}
     </div>

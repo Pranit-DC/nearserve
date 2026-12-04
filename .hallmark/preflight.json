@@ -1,0 +1,12 @@
+{
+  "scanned": "2026-12-01",
+  "findings": {
+    "framework": "Next.js App Router and Tailwind in package.json; shared shell and integrations in app/layout.tsx",
+    "fonts": "Inter supplied by next/font, with unused Geist declarations in app/layout.tsx",
+    "palette": "Existing mark in public/logo.svg and blue actions throughout the marketplace",
+    "motion": "Framer Motion, Lenis, GSAP, hover effects and simulated loading in the public page and onboarding",
+    "materials": "Existing product screenshots and a booking walkthrough in public/"
+  },
+  "preserve": ["Existing routes and business logic", "NearServe mark and blue action accent", "Existing product media", "Published fee and genuine app records"],
+  "introduce": ["Shared light and dark semantic tokens", "Ruled layouts for comparison and activity", "Controls that work without decorative motion"]
+}

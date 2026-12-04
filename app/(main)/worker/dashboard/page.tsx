@@ -1,3 +1,5 @@
+import { JobListLoading } from "@/components/job-table";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { adminDb, COLLECTIONS } from "@/lib/firebase-admin";
@@ -10,7 +12,7 @@ import { Clock, MapPin } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function WorkerDashboardPage() {
-  const worker = await checkUser();
+  const worker = await checkUser(false);
   if (!worker || worker.role !== "WORKER") {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -21,14 +23,31 @@ export default async function WorkerDashboardPage() {
     );
   }
 
-  // Fetch recent jobs for this worker from Firestore
-  const jobsSnapshot = await adminDb
-    .collection(COLLECTIONS.JOBS)
-    .where("workerId", "==", worker.id)
-    .orderBy("createdAt", "desc")
-    .limit(5)
-    .get();
+  return (
+    <div className="workspace-dashboard">
+      <header className="workspace-page-heading">
+        <div>
+          <h1>Worker dashboard</h1>
+          <p>Manage your job requests and track earnings.</p>
+        </div>
+        <Link className="site-button" href="/worker/job">View job requests</Link>
+      </header>
+      <WorkerDashboardStats />
 
+      <Suspense fallback={<JobListLoading label="Loading recent jobs…" />}>
+        <WorkerActivity workerId={worker.id} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function WorkerActivity({ workerId }: { workerId: string }) {
+  // Fetch recent jobs for this worker from Firestore
+  const jobs = adminDb.collection(COLLECTIONS.JOBS).where("workerId", "==", workerId);
+  const [jobsSnapshot, pendingSnapshot] = await Promise.all([
+    jobs.orderBy("createdAt", "desc").limit(5).get(),
+    jobs.where("status", "==", "PENDING").count().get(),
+  ]);
   const recentJobs = serializeFirestoreData(
     jobsSnapshot.docs.map((doc) => ({
       id: doc.id,
@@ -37,13 +56,7 @@ export default async function WorkerDashboardPage() {
   );
 
   // Get pending jobs count for quick actions
-  const pendingSnapshot = await adminDb
-    .collection(COLLECTIONS.JOBS)
-    .where("workerId", "==", worker.id)
-    .where("status", "==", "PENDING")
-    .get();
-
-  const pendingJobs = pendingSnapshot.size;
+  const pendingJobs = pendingSnapshot.data().count;
 
   // Fetch customer names for recent jobs
   const recentJobsWithCustomers = serializeFirestoreData(
@@ -63,16 +76,6 @@ export default async function WorkerDashboardPage() {
   );
 
   return (
-    <div className="workspace-dashboard">
-      <header className="workspace-page-heading">
-        <div>
-          <h1>Worker dashboard</h1>
-          <p>Manage your job requests and track earnings.</p>
-        </div>
-        <Link className="site-button" href="/worker/job">View job requests</Link>
-      </header>
-      <WorkerDashboardStats />
-
       <div className="dashboard-workflow">
         <section aria-labelledby="dashboard-jobs">
           <div className="workspace-section-heading">
@@ -186,12 +189,11 @@ export default async function WorkerDashboardPage() {
           <h2 className="workspace-section-title" id="dashboard-actions">Quick links</h2>
           <ul className="dashboard-links">
             <li><Link href="/worker/job">Job requests <span>{pendingJobs} pending</span></Link></li>
-            <li><Link href={`/workers/${worker.id}`}>View public profile</Link></li>
+            <li><Link href={`/workers/${workerId}`}>View public profile</Link></li>
             <li><Link href="/worker/profile">Edit profile</Link></li>
             <li><Link href="/worker/earnings">View earnings</Link></li>
           </ul>
         </section>
       </div>
-    </div>
   );
 }

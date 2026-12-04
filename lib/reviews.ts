@@ -1,3 +1,4 @@
+import { AggregateField } from "firebase-admin/firestore";
 import { adminDb, COLLECTIONS } from "@/lib/firebase-admin";
 
 /**
@@ -11,27 +12,10 @@ export async function getWorkerRating(workerId: string): Promise<{
 }> {
   try {
     const reviewsRef = adminDb.collection(COLLECTIONS.REVIEWS);
-    const reviewsQuery = await reviewsRef
-      .where("workerId", "==", workerId)
-      .get();
-
-    if (reviewsQuery.empty) {
-      return {
-        avgRating: 0,
-        totalReviews: 0,
-      };
-    }
-
-    const totalRating = reviewsQuery.docs.reduce((sum, doc) => {
-      return sum + (doc.data().rating || 0);
-    }, 0);
-
-    const avgRating = totalRating / reviewsQuery.docs.length;
-
-    return {
-      avgRating: Math.round(avgRating * 10) / 10, // Round to 1 decimal place
-      totalReviews: reviewsQuery.docs.length,
-    };
+    const snapshot = await reviewsRef.where("workerId", "==", workerId)
+      .aggregate({ count: AggregateField.count(), total: AggregateField.sum("rating") }).get();
+    const { count, total } = snapshot.data();
+    return { avgRating: count ? Math.round(total / count * 10) / 10 : 0, totalReviews: count };
   } catch (error) {
     console.error("Error fetching worker rating:", error);
     return {

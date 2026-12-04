@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   }
   if (q.length > 300) return NextResponse.json({ error: "Address is too long", results: [] }, { status: 400 });
   try {
-    const results = await geocodeAddress(q);
+    const results = await geocodeAddress(q, req.signal);
     return NextResponse.json({ results });
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : "geocode failed";

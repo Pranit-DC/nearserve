@@ -12,6 +12,20 @@ export interface UserProfile {
   customerProfile?: any;
 }
 
+const pending = new Map<string, Promise<UserProfile | null>>();
+
+function loadProfile(uid: string) {
+  const existing = pending.get(uid);
+  if (existing) return existing;
+  const request = fetch("/api/user/profile", { credentials: "include" }).then(async response => {
+    if (response.status === 401) return null;
+    if (!response.ok) throw new Error(`Profile lookup failed (${response.status})`);
+    return await response.json() as UserProfile;
+  }).finally(() => pending.delete(uid));
+  pending.set(uid, request);
+  return request;
+}
+
 export function useUserProfile() {
   const { user, loading: authLoading } = useAuth();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -19,51 +33,20 @@ export function useUserProfile() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchUserProfile() {
-      if (authLoading) {
-        setLoading(true);
-        return;
-      }
-      
-      if (!user) {
-        setUserProfile(null);
-        setLoading(false);
-        return;
-      }
-
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const response = await fetch('/api/user/profile', {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include', // Important: include cookies in request
-        });
-        
-        if (!response.ok) {
-          if (response.status === 401) {
-            setUserProfile(null);
-            setLoading(false);
-            return;
-          }
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const profile: UserProfile = await response.json();
-        setUserProfile(profile);
-      } catch (err) {
-        console.error('Error fetching user profile:', err);
-        setError(err instanceof Error ? err.message : 'Unknown error');
-        setUserProfile(null);
-      } finally {
-        setLoading(false);
-      }
+    let current = true;
+    setUserProfile(null);
+    setError(null);
+    setLoading(authLoading || Boolean(user));
+    if (!authLoading && user) {
+      loadProfile(user.uid).then(profile => {
+        if (current) setUserProfile(profile);
+      }).catch((err: Error) => {
+        if (current) setError(err.message);
+      }).finally(() => {
+        if (current) setLoading(false);
+      });
     }
-
-    fetchUserProfile();
+    return () => { current = false; };
   }, [user, authLoading]);
 
   return {

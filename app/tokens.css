@@ -38,7 +38,7 @@
   --font-body: "Epilogue", ui-sans-serif, system-ui, sans-serif;
   --display-weight: 800;
   --font-code: ui-monospace, monospace;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --container: 80rem;
   --gutter: clamp(1rem, 4vw, 3.5rem);
   --gap-columns: clamp(1.25rem, 4vw, 4rem);

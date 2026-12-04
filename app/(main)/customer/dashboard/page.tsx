@@ -1,10 +1,12 @@
+import { JobListLoading } from "@/components/job-table";
 import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import BookWorkerButton from "@/components/book-worker-button";
 import { adminDb, COLLECTIONS } from "@/lib/firebase-admin";
-import { serializeFirestoreData } from "@/lib/firestore-serialization";
+import { Suspense } from "react";
+import { unstable_cache } from "next/cache";
 import { CustomerDashboardStats } from "@/components/customer-dashboard-stats";
 import { getWorkerRating } from "@/lib/reviews";
 import {
@@ -75,108 +77,46 @@ function isValidUrl(url: string | null | undefined): boolean {
   }
 }
 
-export default async function CustomerDashboardPage() {
-  // Fetch workers from Firestore
-  const workersSnapshot = await adminDb
-    .collection(COLLECTIONS.USERS)
-    .where("role", "==", "WORKER")
-    .limit(50)
-    .get();
-
-  // Fetch worker profiles for all workers
-  const workerProfilesRef = adminDb.collection(COLLECTIONS.WORKER_PROFILES);
-  const userIds = workersSnapshot.docs.map((doc) => doc.id);
-
-  // Firestore doesn't support 'in' queries with more than 10 items, so we batch
-  const workerProfilesMap = new Map();
-  for (let i = 0; i < userIds.length; i += 10) {
-    const batch = userIds.slice(i, i + 10);
-    if (batch.length > 0) {
-      const profilesQuery = await workerProfilesRef
-        .where("userId", "in", batch)
-        .get();
-      profilesQuery.docs.forEach((doc) => {
-        workerProfilesMap.set(doc.data().userId, {
-          id: doc.id,
-          ...doc.data(),
-        });
-      });
-    }
+async function newestWorkerDocuments() {
+  const users = adminDb.collection(COLLECTIONS.USERS);
+  try {
+    const snapshot = await users.where("role", "==", "WORKER").orderBy("createdAt", "desc")
+      .limit(6).select("name").get();
+    return { docs: snapshot.docs, complete: true };
+  } catch (error) {
+    if (!(error instanceof Error) || !("code" in error) || error.code !== 9 || !/index/i.test(error.message)) throw error;
+    // A single-field index is available while the composite index builds.
+    // Cap the scan so a customer-heavy directory cannot delay the dashboard.
+    const snapshot = await users.orderBy("createdAt", "desc").limit(36).select("role", "name").get();
+    const docs = snapshot.docs.filter(doc => doc.get("role") === "WORKER").slice(0, 6);
+    return { docs, complete: docs.length === 6 || snapshot.size < 36 };
   }
+}
 
-  // Sort by createdAt and take first 6 in-memory to avoid composite index
-  const workersWithoutRatings = workersSnapshot.docs
-    .map((doc) => {
-      const data = doc.data();
-      const workerProfile = workerProfilesMap.get(doc.id) || null;
-      return {
-        id: doc.id,
-        name: data.name || null,
-        workerProfile,
-        createdAt: data.createdAt,
-      };
-    })
-    .sort((a, b) => {
-      // Sort by createdAt descending
-      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return bTime - aTime;
-    })
-    .slice(0, 6)
-    .map(({ createdAt, ...worker }) => worker); // Remove createdAt from final result
+const recentWorkers = unstable_cache(async () => {
+  const { docs, complete } = await newestWorkerDocuments();
+  if (!docs.length) return { workers: [], complete };
+  const ids = docs.map(doc => doc.id);
+  const [profiles, ratings] = await Promise.all([
+    adminDb.collection(COLLECTIONS.WORKER_PROFILES).where("userId", "in", ids)
+      .select("userId", "profilePic", "qualification", "city", "yearsExperience", "minimumFee").get(),
+    Promise.all(ids.map(getWorkerRating)),
+  ]);
+  const byUser = new Map(profiles.docs.map((doc) => [doc.get("userId"), doc.data()]));
+  const workers = docs.map((doc, index) => ({
+    id: doc.id, name: doc.get("name") ?? null, workerProfile: byUser.get(doc.id) ?? null, rating: ratings[index],
+  }));
+  return { workers, complete };
+}, ["recent-public-worker-cards-v2"], { revalidate: 60 });
 
-  // Fetch ratings for all workers
-  const workers = serializeFirestoreData(
-    await Promise.all(
-      workersWithoutRatings.map(async (worker) => {
-        const rating = await getWorkerRating(worker.id);
-        return { ...worker, rating };
-      }),
-    ),
-  );
-
-  return (
-    <div className="workspace-dashboard">
-      <header className="workspace-page-heading">
-        <div>
-          <h1>Customer dashboard</h1>
-          <p>Find a worker or check your bookings.</p>
-        </div>
-        <Link className="site-button" href="/customer/search">Browse workers</Link>
-      </header>
-      <CustomerDashboardStats />
-
-      <section aria-labelledby="dashboard-trades">
-        <h2 className="workspace-section-title" id="dashboard-trades">Browse by trade</h2>
-        <ul className="dashboard-trades">
-          {categories.map(({ key, label, icon: Icon }) => (
-            <li key={key}>
-              <Link href={`/customer/search?category=${encodeURIComponent(key)}`}>
-                <Icon size={18} aria-hidden="true" />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="dashboard-workers">
-        <div className="workspace-section-heading">
-          <h2 className="workspace-section-title" id="dashboard-workers">Recently joined workers</h2>
-          <Link
-            href="/customer/search"
-            className="text-link text-sm"
-          >
-            View all
-          </Link>
-        </div>
-
-        {workers.length === 0 ? (
+async function RecentWorkers() {
+  const { workers, complete } = await recentWorkers();
+  return <>        {workers.length === 0 ? (
           <Card className="p-8 text-center border border-border bg-card">
             <div className="text-muted-foreground">
-              <p className="text-lg font-medium">No workers available</p>
+              <p className="text-lg font-medium">{complete ? "No workers available" : "No workers among the latest sign-ups"}</p>
               <p className="text-sm mt-1">
-                Check back later for new professionals
+                {complete ? "Check back later for new professionals." : <Link className="text-link" href="/customer/search">Browse the worker directory</Link>}
               </p>
             </div>
           </Card>
@@ -248,6 +188,47 @@ export default async function CustomerDashboardPage() {
             ))}
           </div>
         )}
+</>;
+}
+
+export default function CustomerDashboardPage() {
+  return (
+    <div className="workspace-dashboard">
+      <header className="workspace-page-heading">
+        <div>
+          <h1>Customer dashboard</h1>
+          <p>Find a worker or check your bookings.</p>
+        </div>
+        <Link className="site-button" href="/customer/search">Browse workers</Link>
+      </header>
+      <CustomerDashboardStats />
+
+      <section aria-labelledby="dashboard-trades">
+        <h2 className="workspace-section-title" id="dashboard-trades">Browse by trade</h2>
+        <ul className="dashboard-trades">
+          {categories.map(({ key, label, icon: Icon }) => (
+            <li key={key}>
+              <Link href={`/customer/search?category=${encodeURIComponent(key)}`}>
+                <Icon size={18} aria-hidden="true" />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="dashboard-workers">
+        <div className="workspace-section-heading">
+          <h2 className="workspace-section-title" id="dashboard-workers">Recently joined workers</h2>
+          <Link
+            href="/customer/search"
+            className="text-link text-sm"
+          >
+            View all
+          </Link>
+        </div>
+
+        <Suspense fallback={<JobListLoading label="Loading workers…" />}><RecentWorkers /></Suspense>
       </section>
     </div>
   );

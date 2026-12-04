@@ -2,7 +2,7 @@
 
 ## Scope and architecture
 
-NearServe is a Next.js 15 application with Firebase Authentication and server-created session cookies. API routes use the Firebase Admin SDK to manage Firestore records. Browser Firestore listeners refresh jobs, notifications, and public updates. Google Geocoding provides address lookup, Cloudinary handles image uploads, and Razorpay handles checkout. There is an optional Firebase Functions project and an existing Gemini chat integration.
+NearServe is a Next.js 15 application with Firebase Authentication and server-created session cookies. API routes use the Firebase Admin SDK to manage Firestore records. Browser Firestore listeners refresh jobs, notifications, and public updates. Photon provides OpenStreetMap address lookup, Cloudinary handles image uploads, and Razorpay handles checkout. There is an optional Firebase Functions project and an existing Gemini chat integration.
 
 The repository was clean on `main` before this work. Changes are isolated on `maintenance/service-reliability`.
 
@@ -11,7 +11,7 @@ The repository was clean on `main` before this work. Changes are isolated on `ma
 - Location errors now appear beside the address field. Lookup stays in progress until the address is resolved, handles blocked permissions and timeouts, cancels stale requests, and accepts coordinates containing zero. Form updates run in effects instead of during rendering. Manual address edits clear stale coordinates.
 - Address autocomplete cancels outdated requests, reports service failures, has unique option IDs and keyboard focus state, and avoids immediately searching again after a selection.
 - Both onboarding forms fit the address/location controls on small screens. Worker address validation is explicitly registered. Customer onboarding now saves collected coordinates as well.
-- The geocoding server key is documented under its actual name, `GOOGLE_MAPS_API_KEY`. Provider requests have a time limit, invalid coordinate ranges return 400, and unavailable services return 503.
+- The optional Photon server URL is configured through `OSM_GEOCODER_URL`. Provider requests have a time limit, invalid coordinate ranges return 400, and unavailable services return 503.
 - Booking creation now persists the requested schedule instead of server timestamps.
 - Production payment verification no longer accepts test-order prefixes or silently enables simulated checkout when credentials are absent. Simulation requires explicit development configuration.
 - Worker search returns an explicit public profile field list and uses exact coordinates only on the server for distance calculation. Worker pages no longer display Aadhaar numbers.

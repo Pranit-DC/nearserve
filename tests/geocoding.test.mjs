@@ -1,23 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-process.env.GOOGLE_MAPS_API_KEY = 'unit-test-key';
+process.env.OSM_GEOCODER_URL = 'https://test.example/photon';
 const { geocodeAddress, reverseGeocodeAddress } = await import('../lib/geocoding.ts');
 const result = {
-  formatted_address: 'Pune, Maharashtra, India',
-  geometry: { location: { lat: 18.52, lng: 73.85 } },
-  address_components: [
-    { long_name: 'Pune', short_name: 'Pune', types: ['locality'] },
-    { long_name: 'Maharashtra', short_name: 'MH', types: ['administrative_area_level_1'] },
-    { long_name: 'India', short_name: 'IN', types: ['country'] },
-  ],
+  geometry: { coordinates: [73.85, 18.52] },
+  properties: { name: 'Pune', city: 'Pune', state: 'Maharashtra', country: 'India', countrycode: 'in' },
 };
 test('address lookup maps provider fields and reuses cached results', async t => {
   let calls = 0;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls++;
-    assert.equal(new URL(url).searchParams.get('key'), 'unit-test-key');
+    assert.equal(new URL(url).pathname, '/photon/api/');
+    assert.equal(new URL(url).searchParams.get('q'), 'Pune');
     assert.ok(options.signal instanceof AbortSignal);
-    return Response.json({ status: 'OK', results: [result] });
+    return Response.json({ features: [result] });
   });
   const matches = await geocodeAddress('Pune');
   assert.deepEqual(matches[0].coords, { lat: 18.52, lng: 73.85 });
@@ -32,7 +28,7 @@ test('provider denial is an error rather than a successful empty location', asyn
   await assert.rejects(geocodeAddress('Denied address'));
 });
 test('no address match returns null', async t => {
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ status: 'ZERO_RESULTS', results: [] }));
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ features: [] }));
   assert.equal(await reverseGeocodeAddress(21, 71), null);
 });
 test('provider HTTP failure cannot be reported as success', async t => {

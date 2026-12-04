@@ -1,6 +1,6 @@
+import { GetStartedLink } from "@/components/get-started-link";
 import Link from "next/link";
 import { Github } from "lucide-react";
-import { siteConfig } from "@/config/site";
 
 const previews = [
   { name: "worker-dashboard", description: "Worker dashboard showing jobs and earnings" },
@@ -16,9 +16,9 @@ export default function PremiumHero() {
           <h1 className="display-title" id="market-title">Find skilled workers near you, instantly</h1>
           <p>The modern platform connecting blue‑collar workers with local opportunities. Built for reliability. Designed for growth.</p>
           <div className="market-actions">
-            <Link className="site-button" href={siteConfig.getStartedUrl}>
+            <GetStartedLink>
               Get Started
-            </Link>
+            </GetStartedLink>
             <Link className="site-button site-button-secondary" href="https://github.com/Pranit-DC/nearserve">
               <Github aria-hidden="true" size={18} />
               GitHub

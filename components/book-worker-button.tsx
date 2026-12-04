@@ -8,7 +8,8 @@ import { FiCalendar, FiMapPin, FiFileText } from "react-icons/fi";
 import { BookingWizard } from "@/components/booking-wizard";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { FaRupeeSign } from "react-icons/fa";
-import SmartDateTimePicker from "@/components/ui/smart-date-time-picker";
+import dynamic from "next/dynamic";
+const SmartDateTimePicker = dynamic(() => import("@/components/ui/smart-date-time-picker"));
 import OpenStreetMapInput from "@/components/ui/openstreetmap-input";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -73,13 +74,13 @@ export default function BookWorkerButton({
 
           try {
             const resp = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+              `/api/reverse-geocode?lat=${lat}&lng=${lng}`,
             );
             if (resp.ok) {
               const data = await resp.json();
-              if (data.display_name) {
-                locationText = data.display_name;
-                setLabel(data.display_name.split(",").slice(0, 2).join(", "));
+              if (data.result?.displayName) {
+                locationText = data.result?.displayName;
+                setLabel(data.result?.displayName.split(",").slice(0, 2).join(", "));
               }
             }
           } catch (e) {
@@ -315,7 +316,7 @@ export default function BookWorkerButton({
 
       closeDialog();
       resetForm();
-      window.location.href = "/customer/bookings";
+      router.push("/customer/bookings");
     } catch (err: unknown) {
       console.error("Booking error:", err);
       setError(

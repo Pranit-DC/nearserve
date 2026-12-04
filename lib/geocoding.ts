@@ -1,206 +1,43 @@
 import type { GeocodeResult } from "./location";
 
-// Google Maps Geocoding API client with in-memory caching
+type Feature = {
+  geometry: { coordinates: number[] };
+  properties: Partial<Record<"name" | "housenumber" | "street" | "city" | "district" | "state" | "postcode" | "country" | "countrycode" | "type", string>>;
+};
 
-const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY || "";
-const GEOCODING_BASE = "https://maps.googleapis.com/maps/api/geocode/json";
+const cache = new Map<string, { expires: number; results: GeocodeResult[] }>();
 
-// simple in-memory cache
-type CacheEntry<T> = { t: number; v: T };
-const SEARCH_CACHE = new Map<string, CacheEntry<GeocodeResult[]>>();
-const REVERSE_CACHE = new Map<string, CacheEntry<GeocodeResult>>();
-const TTL_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_ITEMS = 100;
-
-function getCache<T>(
-  map: Map<string, CacheEntry<T>>,
-  key: string
-): T | undefined {
-  const now = Date.now();
-  const hit = map.get(key);
-  if (hit && now - hit.t < TTL_MS) return hit.v;
-  if (hit) map.delete(key);
-  return undefined;
+async function lookup(path: string, params: Record<string, string>, signal?: AbortSignal) {
+  const base = process.env.OSM_GEOCODER_URL || "https://photon.komoot.io";
+  const url = new URL(base.replace(/\/$/, "") + "/" + path);
+  url.search = new URLSearchParams(params).toString();
+  const key = url.href;
+  const hit = cache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.results;
+  const timeout = AbortSignal.timeout(5000);
+  const res = await fetch(key, { cache: "no-store", signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+  if (!res.ok) throw new Error("Address lookup is temporarily unavailable");
+  const body = await res.json();
+  if (!Array.isArray(body.features)) throw new Error("Invalid geocoder response");
+  const results = (body.features as Feature[]).slice(0, 5).flatMap(feature => {
+    const [lng, lat] = feature.geometry?.coordinates ?? [];
+    const p = feature.properties;
+    if (!p || !Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+    const line1 = [p.housenumber, p.street].filter(Boolean).join(" ") || undefined;
+    const city = p.city || (["city", "town", "village"].includes(p.type ?? "") ? p.name : p.district);
+    const displayName = [...new Set([p.name, line1, city, p.state, p.postcode, p.country].filter(Boolean))].join(", ");
+    return [{ coords: {lat, lng}, displayName, address: {line1, city, state:p.state, postalCode:p.postcode, country:p.country, countryCode:p.countrycode?.toUpperCase()}, source:"photon" }];
+  });
+  if (cache.size >= 512) cache.delete(cache.keys().next().value!);
+  cache.set(key, { expires: Date.now() + 600_000, results });
+  return results;
 }
 
-function setCache<T>(map: Map<string, CacheEntry<T>>, key: string, v: T) {
-  if (map.size >= MAX_ITEMS) {
-    // naive eviction: delete oldest
-    let oldestKey: string | null = null;
-    let oldestT = Infinity;
-    for (const [k, e] of map.entries()) {
-      if (e.t < oldestT) {
-        oldestT = e.t;
-        oldestKey = k;
-      }
-    }
-    if (oldestKey) map.delete(oldestKey);
-  }
-  map.set(key, { t: Date.now(), v });
+export async function geocodeAddress(query: string, signal?: AbortSignal) {
+  return query.trim() ? lookup("api/", { q: query.trim(), limit: "5" }, signal) : [];
 }
 
-export async function geocodeAddress(
-  query: string,
-  signal?: AbortSignal
-): Promise<GeocodeResult[]> {
-  if (!query?.trim()) return [];
-  
-  if (!GOOGLE_MAPS_API_KEY) {
-    console.error("GOOGLE_MAPS_API_KEY is not configured in environment variables");
-    throw new Error("Geocoding service is not configured. Please add GOOGLE_MAPS_API_KEY to your environment.");
-  }
-
-  const q = query.trim();
-  const cached = getCache(SEARCH_CACHE, q);
-  if (cached) {
-    return cached;
-  }
-
-  const url = new URL(GEOCODING_BASE);
-  url.searchParams.set("address", query);
-  url.searchParams.set("key", GOOGLE_MAPS_API_KEY);
-
-  try {
-    const res = await fetch(url.toString(), {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
-    });
-
-    if (!res.ok) {
-      console.error(`Google Maps API HTTP error: ${res.status}`);
-      throw new Error(`Google Maps API error: ${res.status}`);
-    }
-
-    const data = (await res.json()) as GoogleGeocodingResponse;
-    
-    if (data.status === "REQUEST_DENIED") {
-      console.error("Google Maps API request denied. Check your API key and enabled APIs.");
-      throw new Error("Google Maps API request denied. Please verify your API key has Geocoding API enabled.");
-    }
-
-    if (data.status === "OVER_QUERY_LIMIT") {
-      console.error("Google Maps API quota exceeded");
-      throw new Error("Geocoding quota exceeded. Please try again later.");
-    }
-
-    if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
-      console.error("Google Maps API error:", data.status);
-      throw new Error(`Google Maps API error: ${data.status}`);
-    }
-
-    const results = (data.results || []).slice(0, 5).map(toGeocodeResultFromGoogle);
-    setCache(SEARCH_CACHE, q, results);
-    return results;
-  } catch (error) {
-    if (error instanceof Error) {
-      console.error("Geocoding error:", error.message);
-      throw error;
-    }
-    throw new Error("Failed to geocode address");
-  }
-}
-
-export async function reverseGeocodeAddress(
-  lat: number,
-  lon: number,
-  signal?: AbortSignal
-): Promise<GeocodeResult | null> {
-  if (!GOOGLE_MAPS_API_KEY) {
-    console.error("GOOGLE_MAPS_API_KEY is not configured");
-    throw new Error("Geocoding service is not configured");
-  }
-
-  const key = `${lat.toFixed(6)},${lon.toFixed(6)}`;
-  const cached = getCache(REVERSE_CACHE, key);
-  if (cached) {
-    return cached;
-  }
-
-  const url = new URL(GEOCODING_BASE);
-  url.searchParams.set("latlng", `${lat},${lon}`);
-  url.searchParams.set("key", GOOGLE_MAPS_API_KEY);
-
-  try {
-    const res = await fetch(url.toString(), {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
-    });
-
-    if (!res.ok) {
-      console.error(`Reverse geocode HTTP error: ${res.status}`);
-      throw new Error("Address lookup is temporarily unavailable");
-    }
-
-    const data = (await res.json()) as GoogleGeocodingResponse;
-    
-    if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
-      throw new Error("Address lookup is unavailable. Check the Geocoding API configuration.");
-    }
-    if (!data.results || data.results.length === 0) {
-      console.warn("No reverse geocode results found");
-      return null;
-    }
-
-    const result = toGeocodeResultFromGoogle(data.results[0]);
-    setCache(REVERSE_CACHE, key, result);
-    return result;
-  } catch (error) {
-    console.error("Reverse geocoding error:", error);
-    throw new Error("Address lookup is temporarily unavailable");
-  }
-}
-
-interface GoogleGeocodingResponse {
-  status: string;
-  results?: GoogleGeocodingResult[];
-}
-
-interface GoogleGeocodingResult {
-  formatted_address: string;
-  geometry: {
-    location: {
-      lat: number;
-      lng: number;
-    };
-  };
-  address_components?: Array<{
-    long_name: string;
-    short_name: string;
-    types: string[];
-  }>;
-}
-
-function toGeocodeResultFromGoogle(d: GoogleGeocodingResult): GeocodeResult {
-  const components = d.address_components || [];
-  
-  const getComponent = (...types: string[]): string | undefined => {
-    for (const type of types) {
-      const comp = components.find((c) => c.types.includes(type));
-      if (comp) return comp.long_name;
-    }
-    return undefined;
-  };
-
-  const streetNumber = getComponent("street_number");
-  const route = getComponent("route");
-  const line1 = [streetNumber, route].filter(Boolean).join(" ") || undefined;
-
-  return {
-    coords: {
-      lat: d.geometry.location.lat,
-      lng: d.geometry.location.lng,
-    },
-    displayName: d.formatted_address,
-    address: {
-      line1,
-      city: getComponent("locality", "sublocality", "administrative_area_level_3"),
-      state: getComponent("administrative_area_level_1"),
-      postalCode: getComponent("postal_code"),
-      country: getComponent("country"),
-      countryCode: components.find((c) => c.types.includes("country"))?.short_name,
-    },
-    source: "google",
-  };
+export async function reverseGeocodeAddress(lat: number, lon: number, signal?: AbortSignal) {
+  const matches = await lookup("reverse/", { lat: lat.toFixed(5), lon: lon.toFixed(5), limit: "1" }, signal);
+  return matches[0] ?? null;
 }

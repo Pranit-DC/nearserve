@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useMemo, useState, useRef, Suspense } from "react";
 import { createPortal } from "react-dom";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -74,7 +74,6 @@ const SORT_OPTIONS = [
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   // Helper to validate if a string is a valid URL
   const isValidUrl = (url: string | null | undefined): boolean => {
@@ -105,7 +104,7 @@ function SearchPageContent() {
     place: locPlace,
     coords: locCoords,
   } = useLocation();
-  const [category, setCategory] = useState<string>(initialCategory);
+  const category = initialCategory;
   const [sortBy, setSortBy] = useState("relevance");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   // filters panel removed in this simplified UI
@@ -173,6 +172,8 @@ function SearchPageContent() {
     return map;
   }, [workers]);
 
+  const searchRequest = useRef<AbortController | null>(null);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const fetchWorkers = async (opts?: {
     q?: string;
     category?: string;
@@ -184,8 +185,8 @@ function SearchPageContent() {
     const qs = new URLSearchParams();
     if (opts?.q) qs.set("q", opts.q);
     if (opts?.location) qs.set("location", opts.location);
-    if (opts?.lat) qs.set("lat", String(opts.lat));
-    if (opts?.lng) qs.set("lng", String(opts.lng));
+    if (opts?.lat != null) qs.set("lat", String(opts.lat));
+    if (opts?.lng != null) qs.set("lng", String(opts.lng));
     if (opts?.category && opts.category !== "All")
       qs.set("category", opts.category.toLowerCase());
     if (opts?.sortBy && opts.sortBy !== "relevance")
@@ -193,9 +194,13 @@ function SearchPageContent() {
     qs.set("limit", "30");
 
     const url = `/api/workers?${qs.toString()}`;
+    clearTimeout(searchTimer.current);
+    searchRequest.current?.abort();
+    const controller = new AbortController();
+    searchRequest.current = controller;
     setLoading(true);
     try {
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
       if (!res.ok) throw new Error("Failed to fetch workers");
       const data = await res.json();
       // Normalize possible distance fields from the API to `distanceKm`
@@ -216,25 +221,28 @@ function SearchPageContent() {
           w.distance_in_km ??
           null,
       });
+      if (controller.signal.aborted) return;
       setWorkers((data.workers || []).map(normalize));
     } catch (e) {
+      if (controller.signal.aborted) return;
       console.error(e);
       setWorkers([]);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
 
   // Refetch when category, sort or coords change (coords will be populated after geolocation completes)
   useEffect(() => {
-    fetchWorkers({
+    searchTimer.current = setTimeout(() => void fetchWorkers({
       q,
       category,
       location,
       sortBy,
       lat: coords?.lat,
       lng: coords?.lng,
-    });
+    }), q ? 220 : 0);
+    return () => { clearTimeout(searchTimer.current); searchRequest.current?.abort(); };
   }, [q, category, location, sortBy, coords]);
 
   // Reflect browser geolocation into input once fetched
@@ -279,12 +287,11 @@ function SearchPageContent() {
   };
 
   const onCategoryClick = (cat: string) => {
-    setCategory(cat);
     if (typeof window !== "undefined") {
       const qs = new URLSearchParams(window.location.search);
       if (cat === "All") qs.delete("category");
       else qs.set("category", cat.toLowerCase().replace(/\s+/g, "-"));
-      router.push(`/customer/search?${qs.toString()}`);
+      window.history.pushState(null, "", `/customer/search?${qs.toString()}`);
     }
   };
 
@@ -576,7 +583,7 @@ function SearchPageContent() {
                         onClick={() => {
                           setQ("");
                           setLocation("");
-                          setCategory("All");
+                          onCategoryClick("All");
                         }}
                         className="w-full sm:w-auto"
                       >
@@ -741,7 +748,7 @@ function SearchPageContent() {
                     Workers on Map
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    See all workers in your area
+                    Worker locations are approximate
                   </p>
                 </div>
                 <MapPreview
