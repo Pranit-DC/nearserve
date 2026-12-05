@@ -130,8 +130,8 @@ function WorkspaceNavigation({ role, children }: WorkspaceProps) {
               <AnimatedSidebarMenu>
                 <AnimatedSidebarMenuItem>
                   <NotificationDrawer {...notifications} loading={profileLoading || notifications.loading} onNavigate={() => setOpenMobile(false)}>
-                    <NotificationBell count={notifications.unreadCount} aria-label={`Notifications, ${notifications.unreadCount} unread`}
-                      className={cn("w-full border-0", !compact && "justify-start px-3")}>
+                    <NotificationBell count={notifications.unreadCount} title={compact ? "Notifications" : undefined}
+                      className="h-9 w-full justify-start gap-2.5 border-0 px-3 text-left text-sm font-medium text-muted-foreground hover:text-foreground [&>svg]:mx-px [&>svg]:size-[18px] [&>svg]:shrink-0">
                       {!compact && "Notifications"}
                     </NotificationBell>
                   </NotificationDrawer>
