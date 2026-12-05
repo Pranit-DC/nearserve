@@ -33,7 +33,7 @@ export function CustomerHeader({ onMenuClick, showMenuButton = false }: Customer
           
           <div className="hidden sm:block">
             <h1 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Good morning! 👋
+              Good morning!
             </h1>
           </div>
         </div>

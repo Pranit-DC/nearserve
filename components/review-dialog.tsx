@@ -1,6 +1,6 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { StarRating } from "@/components/ui/star-rating";
 import { useId, useState, type FormEvent, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,6 +17,7 @@ type ReviewDialogProps = {
 
 // Adapts the field and action layout from Blocks.so dialog-03 (MIT).
 export function ReviewDialog({ open, onOpenChange, jobId, onSubmitted, returnFocusRef }: ReviewDialogProps) {
+  const [sent, setSent] = useState(false);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -25,6 +26,7 @@ export function ReviewDialog({ open, onOpenChange, jobId, onSubmitted, returnFoc
 
   function close() {
     onOpenChange(false);
+    setSent(false);
     setRating(0);
     setComment("");
     setError(undefined);
@@ -42,7 +44,7 @@ export function ReviewDialog({ open, onOpenChange, jobId, onSubmitted, returnFoc
         body: JSON.stringify({ jobId, rating, comment: comment.trim() || undefined }),
       });
       if (!response.ok) throw new Error("Review request failed");
-      close();
+      setSent(true);
       onSubmitted({ rating, comment: comment.trim() || null });
     } catch {
       setError("Your review could not be submitted. Try again.");
@@ -60,23 +62,15 @@ export function ReviewDialog({ open, onOpenChange, jobId, onSubmitted, returnFoc
         }
       }}>
         <DialogHeader>
-          <DialogTitle>Review this job</DialogTitle>
-          <DialogDescription>Rate the work and add a comment if you’d like.</DialogDescription>
+          <DialogTitle>{sent ? "Review submitted" : "Review this job"}</DialogTitle>
+          <DialogDescription>{sent ? "Thank you for sharing your experience." : "Rate the work and add a comment if you’d like."}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
+        {sent ? <div className="motion-state-enter space-y-4">
+          <StarRating value={rating} readOnly /><Button onClick={close}>Done</Button>
+        </div> : <form onSubmit={submit} className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Rating</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {[1, 2, 3, 4, 5].map((value) => (
-                <label key={value} className="cursor-pointer">
-                  <input className="peer sr-only" type="radio" name="rating" value={value} checked={rating === value} onChange={() => setRating(value)} required disabled={submitting} />
-                  <span className="sr-only">{value} {value === 1 ? "star" : "stars"}</span>
-                  <span className={`grid size-11 place-items-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-ring ${value <= rating ? "border-primary bg-accent text-primary" : "text-muted-foreground"}`}>
-                    <Star aria-hidden="true" size={18} fill={value <= rating ? "currentColor" : "none"} />
-                  </span>
-                </label>
-              ))}
-            </div>
+            <StarRating value={rating} onValueChange={setRating} disabled={submitting} size={26} />
           </fieldset>
           <div className="space-y-2">
             <Label htmlFor={commentId}>Comment <span className="text-muted-foreground">(optional)</span></Label>
@@ -88,7 +82,7 @@ export function ReviewDialog({ open, onOpenChange, jobId, onSubmitted, returnFoc
             <Button type="button" variant="outline" disabled={submitting} onClick={close}>Cancel</Button>
             <Button type="submit" disabled={!rating || submitting}>{submitting ? "Submitting…" : "Submit review"}</Button>
           </DialogFooter>
-        </form>
+        </form>}
       </DialogContent>
     </Dialog>
   );

@@ -123,21 +123,21 @@ export async function POST(req: NextRequest) {
         time: time.toLocaleTimeString(),
         jobId: jobId,
       });
-      console.log(`[Notification] ✅ In-app notification created for worker ${workerId}`);
+      console.log(`[Notification] In-app notification created for worker ${workerId}`);
       
       // Send push notification
       const pushResult = await sendPushNotification({
         userId: workerId,
-        title: '🔔 New Job Available',
+        title: 'New Job Available',
         message: `${customer.name || 'A customer'} wants to book ${description}`,
         type: 'JOB_CREATED',
         actionUrl: `/worker/dashboard`,
       });
       
       if (pushResult.pushSent) {
-        console.log(`[Push] ✅ Push notification sent to worker ${workerId}`);
+        console.log(`[Push] Push notification sent to worker ${workerId}`);
       } else {
-        console.log(`[Push] ℹ️ Worker ${workerId} has no FCM token or push failed`);
+        console.log(`[Push] Worker ${workerId} has no FCM token or push failed`);
       }
     } catch (notifError) {
       // Don't fail the job creation if notification fails

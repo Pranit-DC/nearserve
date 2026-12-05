@@ -70,14 +70,14 @@ export async function setUserRole(
   const userQuery = await usersRef.where('firebaseUid', '==', firebaseUid).limit(1).get();
   
   if (userQuery.empty) {
-    console.error('❌ User not found in database for firebaseUid:', firebaseUid);
+    console.error('User not found in database for firebaseUid:', firebaseUid);
     throw new Error("User not found in database");
   }
   
   const userDoc = userQuery.docs[0];
   const userId = userDoc.id;
 
-  console.log("✅ Processing form data for user:", { firebaseUid, userId, role: userDoc.data().role });
+  console.log("Processing form data for user:", { firebaseUid, userId, role: userDoc.data().role });
 
   const roleRaw = formData.get("role");
   const role = typeof roleRaw === "string" ? roleRaw.toUpperCase() : "";
@@ -103,7 +103,7 @@ export async function setUserRole(
         role: "CUSTOMER",
         phone: phone,
       });
-      console.log('✅ Updated user role to CUSTOMER with phone:', phone);
+      console.log('Updated user role to CUSTOMER with phone:', phone);
 
       // Create or update customer profile
       const customerProfilesRef = adminDb.collection(COLLECTIONS.CUSTOMER_PROFILES);
@@ -126,11 +126,11 @@ export async function setUserRole(
           ...customerData,
           createdAt: FieldValue.serverTimestamp(),
         });
-        console.log('✅ Created customer profile:', newProfileRef.id);
+        console.log('Created customer profile:', newProfileRef.id);
       } else {
         // Update existing profile
         await existingProfileQuery.docs[0].ref.update(customerData);
-        console.log('✅ Updated existing customer profile:', existingProfileQuery.docs[0].id);
+        console.log('Updated existing customer profile:', existingProfileQuery.docs[0].id);
       }
 
       revalidatePath("/");
@@ -278,7 +278,7 @@ export async function setUserRole(
         role: "WORKER",
         phone: phone,
       });
-      console.log('✅ Updated user role to WORKER with phone:', phone);
+      console.log('Updated user role to WORKER with phone:', phone);
 
       // Create or update worker profile
       const existingWorkerQuery = await workerProfilesRef.where('userId', '==', userId).limit(1).get();
@@ -291,17 +291,17 @@ export async function setUserRole(
           createdAt: FieldValue.serverTimestamp(),
         });
         workerProfileId = newProfileRef.id;
-        console.log('✅ Created worker profile:', workerProfileId);
+        console.log('Created worker profile:', workerProfileId);
       } else {
         // Update existing profile
         workerProfileId = existingWorkerQuery.docs[0].id;
         await existingWorkerQuery.docs[0].ref.update(profileData);
-        console.log('✅ Updated existing worker profile:', workerProfileId);
+        console.log('Updated existing worker profile:', workerProfileId);
       }
 
       // Handle previous works if any
       if (previousWorks.length > 0) {
-        console.log(`📝 Processing ${previousWorks.length} previous works`);
+        console.log(`Processing ${previousWorks.length} previous works`);
         const previousWorksRef = adminDb.collection(COLLECTIONS.PREVIOUS_WORKS);
         
         // Delete existing previous works for this worker
@@ -312,7 +312,7 @@ export async function setUserRole(
             batch.delete(doc.ref);
           });
           await batch.commit();
-          console.log(`🗑️ Deleted ${existingWorksQuery.size} existing previous works`);
+          console.log(`Deleted ${existingWorksQuery.size} existing previous works`);
         }
 
         // Create new previous works
@@ -334,7 +334,7 @@ export async function setUserRole(
           });
         });
         await worksBatch.commit();
-        console.log(`✅ Created ${previousWorks.length} previous works`);
+        console.log(`Created ${previousWorks.length} previous works`);
       }
 
       revalidatePath("/");

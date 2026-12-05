@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -27,7 +28,7 @@ export default function PricingPage() {
       <header className="market-section price-intro">
         <h1 className="display-title">Fees per completed job</h1>
         <p>There are no subscriptions or monthly fees.</p>
-        <Link className="site-button" href="/sign-up">Create an account</Link>
+        <Button asChild><Link href="/sign-up">Create an account</Link></Button>
       </header>
 
       <div className="price-rates" aria-label="Platform fees by role">

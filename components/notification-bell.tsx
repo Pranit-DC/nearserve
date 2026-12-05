@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceFilter } from "@/components/workspace-filter";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { X } from "lucide-react";
@@ -72,12 +73,11 @@ export function NotificationDrawer({ notifications, unreadCount, loading, error,
           <div><DrawerTitle>Notifications</DrawerTitle><DrawerDescription>{unreadCount} unread</DrawerDescription></div>
           <DrawerClose asChild><Button variant="ghost" size="icon" aria-label="Close notifications"><X /></Button></DrawerClose>
         </DrawerHeader>
-        <div className="grid min-h-0 gap-3 overflow-y-auto px-4 pb-6 pt-3">
+        <div className="grid min-h-0 gap-3 overscroll-contain overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
 
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter notifications">
-            <Button type="button" variant={unreadOnly ? "ghost" : "secondary"} aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>All</Button>
-            <Button type="button" variant={unreadOnly ? "secondary" : "ghost"} aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>Unread{unreadCount > 0 ? ` (${unreadCount})` : ""}</Button>
-          </div>
+          <WorkspaceFilter label="Filter notifications" value={unreadOnly ? "unread" : "all"}
+            options={[{ value: "all", label: "All" }, { value: "unread", label: "Unread", count: unreadCount }]}
+            onChange={(value) => setUnreadOnly(value === "unread")} />
           {loading ? (
             <div role="status" aria-label="Loading notifications"><Skeleton className="mb-2 h-5 w-1/3" /><Skeleton className="h-4 w-2/3" /></div>
           ) : error ? (
@@ -88,14 +88,14 @@ export function NotificationDrawer({ notifications, unreadCount, loading, error,
             <ul className="divide-y">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <button type="button" className={cn("block w-full rounded-md break-words px-2 py-3 text-left text-sm hover:bg-muted focus-visible:outline-offset-[-2px]", !entry.read && "border-l-2 border-primary bg-muted/50")} onClick={() => void open(entry)}>
+                  <Button variant="ghost" type="button" className={cn("block w-full rounded-md break-words px-2 py-3 text-left text-sm hover:bg-muted focus-visible:outline-offset-[-2px]", !entry.read && "border-l-2 border-primary bg-muted/50")} onClick={() => void open(entry)}>
                     <span className="block font-medium">
                       {!entry.read && <span className="sr-only">Unread. </span>}
                       {entry.title.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "").trim().replace(/!$/, "")}
                     </span>
                     <span className="mt-1 block text-xs text-muted-foreground">{entry.message}</span>
                     <span className="mt-1 block text-xs text-muted-foreground">{formatTime(entry.createdAt)}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

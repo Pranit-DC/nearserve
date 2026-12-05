@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button";
 import React, {
   useCallback,
   useEffect,
@@ -271,7 +272,7 @@ const DynamicToolbarExpandable = React.memo<DynamicToolbarExpandableProps>(
                 >
                   <div className="flex items-center p-[1px] w-max min-w-full">
                     {navigationButtons.map((button, index) => (
-                      <button
+                      <Button variant="ghost"
                         key={button.id}
                         data-step-index={index}
                         onClick={button.onClick}
@@ -297,7 +298,7 @@ const DynamicToolbarExpandable = React.memo<DynamicToolbarExpandableProps>(
                         <span className="text-xs sm:text-sm font-medium text-foreground">
                           {button.label}
                         </span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </ScrollArea>

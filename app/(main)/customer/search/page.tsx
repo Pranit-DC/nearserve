@@ -137,6 +137,7 @@ function SearchPageContent() {
     };
   }, [locMenuOpen]);
   const [loading, setLoading] = useState(false);
+  const [bookingWorker, setBookingWorker] = useState<Worker | null>(null);
   const [workers, setWorkers] = useState<Worker[]>([]);
 
   // Compute counts per category from the currently fetched workers (client-side)
@@ -362,7 +363,7 @@ function SearchPageContent() {
                 <div className="flex flex-col sm:flex-row gap-3">
                   {/* Location dropdown trigger */}
                   <div className="relative flex-1">
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       ref={locButtonRef}
                       onClick={() => {
@@ -386,7 +387,7 @@ function SearchPageContent() {
                         {location ||
                           (locPlace?.displayName ?? "Select location")}
                       </span>
-                    </button>
+                    </Button>
                     {locMenuOpen &&
                       menuPos &&
                       typeof document !== "undefined" &&
@@ -401,7 +402,7 @@ function SearchPageContent() {
                           className="bg-card border border-border rounded-lg shadow-lg z-[99999]"
                         >
                           <div className="p-3">
-                            <button
+                            <Button variant="ghost"
                               className="w-full text-left px-3 py-2 rounded-md hover:bg-muted"
                               onClick={() => {
                                 setLocMenuOpen(false);
@@ -420,7 +421,7 @@ function SearchPageContent() {
                               }}
                             >
                               Use my current location
-                            </button>
+                            </Button>
                             <div className="border-t border-border my-2" />
                             <div className="text-sm text-gray-500 mb-2">
                               Popular cities
@@ -432,7 +433,7 @@ function SearchPageContent() {
                               "Bengaluru",
                               "Delhi",
                             ].map((city) => (
-                              <button
+                              <Button variant="ghost"
                                 key={city}
                                 className="w-full text-left px-3 py-2 rounded-md hover:bg-muted"
                                 onClick={() => {
@@ -442,7 +443,7 @@ function SearchPageContent() {
                                 }}
                               >
                                 {city}
-                              </button>
+                              </Button>
                             ))}
                           </div>
                         </div>,
@@ -468,7 +469,7 @@ function SearchPageContent() {
                   // use client-side computed counts from fetched workers
                   const count = categoryCounts[cat] ?? 0;
                   return (
-                    <button
+                    <Button variant="ghost"
                       key={cat}
                       type="button"
                       aria-pressed={active}
@@ -487,7 +488,7 @@ function SearchPageContent() {
                       >
                         {count}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -507,7 +508,7 @@ function SearchPageContent() {
               </div>
 
               <div className="flex items-center gap-1 w-full sm:w-auto justify-center sm:justify-start">
-                <button
+                <Button variant="ghost"
                   onClick={() => setViewMode("list")}
                   className={`p-1.5 sm:p-2 rounded-md flex items-center gap-1 ${
                     viewMode === "list"
@@ -519,8 +520,8 @@ function SearchPageContent() {
                 >
                   <FiList className="h-3 w-3 sm:h-4 sm:w-4" />
                   <span className="text-xs sm:hidden">List</span>
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={() => setViewMode("map")}
                   className={`p-1.5 sm:p-2 rounded-md flex items-center gap-1 ${
                     viewMode === "map"
@@ -532,7 +533,7 @@ function SearchPageContent() {
                 >
                   <FiMapPin className="h-3 w-3 sm:h-4 sm:w-4" />
                   <span className="text-xs sm:hidden">Map</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -557,7 +558,7 @@ function SearchPageContent() {
               <div className="motion-state-enter">
                 {/* Results */}
                 <>
-                  {loading ? (
+                  {loading && workers.length === 0 ? (
                     <div
                       className="grid gap-5 grid-cols-1 max-w-4xl mx-auto"
                     >
@@ -715,14 +716,7 @@ function SearchPageContent() {
                                       </Link>
 
                                       {worker.role === "WORKER" ? (
-                                        <BookWorkerButton
-                                          workerId={worker.id}
-                                          className="w-full sm:w-auto px-4 py-2 text-xs sm:text-sm rounded-lg font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm sm:ml-2 inline-flex items-center justify-center gap-2"
-                                          minimumFee={
-                                            worker.workerProfile?.minimumFee
-                                          }
-                                          workerName={worker.name}
-                                        />
+                                        <Button onClick={() => setBookingWorker(worker)}>Book</Button>
                                       ) : (
                                         <span className="text-xs text-red-500 px-2 py-1">
                                           Invalid role: {worker.role}
@@ -761,6 +755,9 @@ function SearchPageContent() {
           )}
         </div>
       </section>
+      {bookingWorker && <BookWorkerButton openedFromSearch workerId={bookingWorker.id} workerName={bookingWorker.name}
+        minimumFee={bookingWorker.workerProfile?.minimumFee} skills={bookingWorker.workerProfile?.skilledIn}
+        onDismiss={() => setBookingWorker(null)} />}
     </div>
   );
 }

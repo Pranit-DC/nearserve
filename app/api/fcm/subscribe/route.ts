@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log(`📬 [API] Saving FCM token for user: ${userId}`);
+    console.log(`[API] Saving FCM token for user: ${userId}`);
 
     // Save FCM token to user's Firestore document
     const userRef = adminDb.collection(COLLECTIONS.USERS).doc(userId);
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
       notificationsEnabled: true,
     }, { merge: true });
 
-    console.log(`✅ [API] FCM token saved to users collection`);
+    console.log(`[API] FCM token saved to users collection`);
 
     await adminDb.collection('refresh_data_tokens')
       .doc(createHash('sha256').update(fcmToken).digest('hex'))
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
           fcmToken,
           updatedAt: FieldValue.serverTimestamp(),
         });
-        console.log(`✅ [API] FCM token saved to worker_profiles collection`);
+        console.log(`[API] FCM token saved to worker_profiles collection`);
       }
     } catch (e) { /* ignore - worker profile may not exist */ }
 
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
           fcmToken,
           updatedAt: FieldValue.serverTimestamp(),
         });
-        console.log(`✅ [API] FCM token saved to customer_profiles collection`);
+        console.log(`[API] FCM token saved to customer_profiles collection`);
       }
     } catch (e) { /* ignore - customer profile may not exist */ }
 
@@ -89,9 +89,9 @@ export async function POST(request: NextRequest) {
     if (topic) {
       try {
         const response = await adminMessaging.subscribeToTopic([fcmToken], topic);
-        console.log(`✅ [API] Subscribed to topic: ${topic}`, response);
+        console.log(`[API] Subscribed to topic: ${topic}`, response);
       } catch (topicError) {
-        console.warn('⚠️ [API] Topic subscription failed, but token saved:', topicError);
+        console.warn('[API] Topic subscription failed, but token saved:', topicError);
       }
     }
 
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       message: 'FCM token saved successfully. Push notifications enabled!',
     });
   } catch (error: any) {
-    console.error('❌ [API] Error saving FCM token:', error);
+    console.error('[API] Error saving FCM token:', error);
     return NextResponse.json(
       { success: false, message: error.message || 'Internal server error' },
       { status: 500 }
@@ -123,13 +123,13 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    console.log(`📭 [API] Unsubscribing token from topic: ${topic}`);
+    console.log(`[API] Unsubscribing token from topic: ${topic}`);
 
     const response = await adminMessaging.unsubscribeFromTopic([token], topic);
 
     if (response.failureCount > 0) {
       const errorInfo = response.errors?.[0];
-      console.error('❌ [API] Unsubscribe failed:', errorInfo);
+      console.error('[API] Unsubscribe failed:', errorInfo);
       
       return NextResponse.json(
         { 
@@ -146,7 +146,7 @@ export async function DELETE(request: NextRequest) {
       successCount: response.successCount,
     });
   } catch (error: any) {
-    console.error('❌ [API] Error unsubscribing from topic:', error);
+    console.error('[API] Error unsubscribing from topic:', error);
     return NextResponse.json(
       { success: false, message: error.message || 'Internal server error' },
       { status: 500 }

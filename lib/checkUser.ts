@@ -43,7 +43,7 @@ export const checkUser = cache(async (includeProfile = true) => {
       // Save to Firestore with explicit document ID
       await usersRef.doc(newUserId).set(newUser);
       
-      console.log('✅ User created successfully in Firestore');
+      console.log('User created successfully in Firestore');
       
       // Return user with ID - serialize dates
       return serializeFirestoreData({ 

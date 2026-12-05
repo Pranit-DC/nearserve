@@ -17,6 +17,11 @@ export async function getWorkerRating(workerId: string): Promise<{
     const { count, total } = snapshot.data();
     return { avgRating: count ? Math.round(total / count * 10) / 10 : 0, totalReviews: count };
   } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === 9 && /index/i.test(error.message)) {
+      const rows = await adminDb.collection(COLLECTIONS.REVIEWS).where("workerId", "==", workerId).select("rating").get();
+      const sum = rows.docs.reduce((total, doc) => total + (Number(doc.get("rating")) || 0), 0);
+      return { avgRating: rows.size ? Math.round(sum / rows.size * 10) / 10 : 0, totalReviews: rows.size };
+    }
     console.error("Error fetching worker rating:", error);
     return {
       avgRating: 0,

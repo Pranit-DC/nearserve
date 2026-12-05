@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
           },
           (error: unknown, result: unknown) => {
             if (error) {
-              console.error("[Upload API] Cloudinary upload error:", error);
+              console.warn("[Upload API] Cloudinary rejected the upload", (error as { http_code?: number }).http_code);
               return reject(error);
             }
             console.log("[Upload API] Cloudinary upload successful");
@@ -125,28 +125,11 @@ export async function POST(request: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("[Upload API] Inner try-catch error:", error);
-    console.error("[Upload API] Error type:", typeof error);
-    console.error("[Upload API] Error stringified:", JSON.stringify(error, Object.getOwnPropertyNames(error)));
-    
-    // Provide more detailed error message
-    let errorMessage = "Unknown error occurred";
-    if (error instanceof Error) {
-      errorMessage = error.message;
-      console.error("[Upload API] Error message:", error.message);
-      console.error("[Upload API] Error stack:", error.stack);
-    } else if (typeof error === 'object' && error !== null) {
-      errorMessage = JSON.stringify(error);
+    const provider = error as { http_code?: number };
+    if (provider?.http_code === 401 || provider?.http_code === 403) {
+      return NextResponse.json({ error: "Photo storage is unavailable. Contact support and keep this form open to retry." }, { status: 503 });
     }
-    
-    return NextResponse.json(
-      { 
-        error: "Failed to upload image",
-        details: errorMessage,
-        hint: process.env.NODE_ENV === "development" ? "Check Cloudinary configuration (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)" : undefined
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Photo upload failed. Please try again." }, { status: 502 });
   }
   } catch (error) {
     console.error("[Upload API] Outer try-catch error (unhandled):", error);

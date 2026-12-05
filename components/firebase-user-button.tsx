@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, useRef, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
@@ -53,7 +54,7 @@ export function FirebaseUserButton() {
 
   return (
     <div className="relative px-3" ref={dropdownRef}>
-      <button
+      <Button variant="ghost"
         type="button"
         aria-label="Account menu"
         aria-expanded={isOpen}
@@ -71,17 +72,17 @@ export function FirebaseUserButton() {
             <span className="text-sm">{initials}</span>
           )}
         </div>
-      </button>
+      </Button>
 
       {/* Inline logout for quick access on small screens */}
-      <button
+      <Button variant="ghost"
         onClick={() => setShowSignOutConfirm(true)}
         className="ml-2 md:hidden flex items-center gap-2 text-sm text-red-600 hover:opacity-80"
         aria-label="Sign out"
       >
         <FiLogOut className="w-5 h-5" />
         <span className="ml-1">Sign Out</span>
-      </button>
+      </Button>
 
       {isOpen && (
         <div
@@ -127,13 +128,13 @@ export function FirebaseUserButton() {
           </div>
 
           <div className="py-2">
-            <button
+            <Button variant="ghost"
               onClick={() => setShowSignOutConfirm(true)}
               className="w-full flex items-center gap-3 px-4 py-2 text-sm text-destructive hover:bg-muted transition-colors"
             >
               <FiLogOut className="w-4 h-4" />
               <span>Sign Out</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -146,13 +147,13 @@ export function FirebaseUserButton() {
           </DialogHeader>
           <div className="py-4 text-foreground text-base">Are you sure you want to sign out?</div>
           <div className="flex gap-4 pt-6 border-t border-border">
-            <button
+            <Button variant="ghost"
               className="flex-1 px-4 py-3 rounded-xl bg-secondary text-secondary-foreground hover:bg-muted transition-colors text-lg font-medium"
               onClick={() => setShowSignOutConfirm(false)}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               className="flex-1 px-4 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold transition-colors text-lg"
               onClick={async () => {
                 await signOut();
@@ -160,7 +161,7 @@ export function FirebaseUserButton() {
               }}
             >
               Sign Out
-            </button>
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -44,7 +44,7 @@ export interface RefreshDataItem {
  */
 export async function addLiveContent(data: Omit<RefreshDataItem, 'id'>): Promise<string> {
   try {
-    console.log('📝 [RefreshData] Adding new content:', data);
+    console.log('[RefreshData] Adding new content:', data);
     
     const contentRef = collection(db, COLLECTIONS.REFRESH_DATA);
     const docRef = await addDoc(contentRef, {
@@ -52,10 +52,10 @@ export async function addLiveContent(data: Omit<RefreshDataItem, 'id'>): Promise
       timestamp: serverTimestamp(), // Firestore server timestamp
     });
     
-    console.log('✅ [RefreshData] Content added with ID:', docRef.id);
+    console.log('[RefreshData] Content added with ID:', docRef.id);
     return docRef.id;
   } catch (error: any) {
-    console.error('❌ [RefreshData] Error adding content:', error);
+    console.error('[RefreshData] Error adding content:', error);
     throw new Error(`Failed to add content: ${error.message}`);
   }
 }
@@ -72,7 +72,7 @@ export async function updateLiveContent(
   data: Partial<Omit<RefreshDataItem, 'id'>>
 ): Promise<void> {
   try {
-    console.log('🔄 [RefreshData] Updating content:', id, data);
+    console.log('[RefreshData] Updating content:', id, data);
     
     const docRef = doc(db, COLLECTIONS.REFRESH_DATA, id);
     await updateDoc(docRef, {
@@ -80,9 +80,9 @@ export async function updateLiveContent(
       timestamp: serverTimestamp(), // Update timestamp
     });
     
-    console.log('✅ [RefreshData] Content updated successfully');
+    console.log('[RefreshData] Content updated successfully');
   } catch (error: any) {
-    console.error('❌ [RefreshData] Error updating content:', error);
+    console.error('[RefreshData] Error updating content:', error);
     throw new Error(`Failed to update content: ${error.message}`);
   }
 }
@@ -95,14 +95,14 @@ export async function updateLiveContent(
  */
 export async function deleteLiveContent(id: string): Promise<void> {
   try {
-    console.log('🗑️ [RefreshData] Deleting content:', id);
+    console.log('[RefreshData] Deleting content:', id);
     
     const docRef = doc(db, COLLECTIONS.REFRESH_DATA, id);
     await deleteDoc(docRef);
     
-    console.log('✅ [RefreshData] Content deleted successfully');
+    console.log('[RefreshData] Content deleted successfully');
   } catch (error: any) {
-    console.error('❌ [RefreshData] Error deleting content:', error);
+    console.error('[RefreshData] Error deleting content:', error);
     throw new Error(`Failed to delete content: ${error.message}`);
   }
 }
@@ -116,23 +116,23 @@ export async function deleteLiveContent(id: string): Promise<void> {
  */
 export async function getLiveContentById(id: string): Promise<RefreshDataItem | null> {
   try {
-    console.log('📖 [RefreshData] Fetching content:', id);
+    console.log('[RefreshData] Fetching content:', id);
     
     const docRef = doc(db, COLLECTIONS.REFRESH_DATA, id);
     const docSnap = await getDoc(docRef);
     
     if (docSnap.exists()) {
-      console.log('✅ [RefreshData] Content found');
+      console.log('[RefreshData] Content found');
       return {
         id: docSnap.id,
         ...docSnap.data(),
       } as RefreshDataItem;
     } else {
-      console.log('❌ [RefreshData] Content not found');
+      console.log('[RefreshData] Content not found');
       return null;
     }
   } catch (error: any) {
-    console.error('❌ [RefreshData] Error fetching content:', error);
+    console.error('[RefreshData] Error fetching content:', error);
     throw new Error(`Failed to fetch content: ${error.message}`);
   }
 }
@@ -146,7 +146,7 @@ export async function getLiveContentById(id: string): Promise<RefreshDataItem | 
  */
 export async function getAllLiveContent(maxItems: number = 10): Promise<RefreshDataItem[]> {
   try {
-    console.log('📚 [RefreshData] Fetching all content, max:', maxItems);
+    console.log('[RefreshData] Fetching all content, max:', maxItems);
     
     const contentRef = collection(db, COLLECTIONS.REFRESH_DATA);
     const q = query(
@@ -161,10 +161,10 @@ export async function getAllLiveContent(maxItems: number = 10): Promise<RefreshD
       ...doc.data(),
     })) as RefreshDataItem[];
     
-    console.log('✅ [RefreshData] Fetched', items.length, 'items');
+    console.log('[RefreshData] Fetched', items.length, 'items');
     return items;
   } catch (error: any) {
-    console.error('❌ [RefreshData] Error fetching all content:', error);
+    console.error('[RefreshData] Error fetching all content:', error);
     throw new Error(`Failed to fetch content: ${error.message}`);
   }
 }
@@ -178,7 +178,7 @@ export async function getAllLiveContent(maxItems: number = 10): Promise<RefreshD
  */
 export async function addTestContent(count: number = 5): Promise<string[]> {
   try {
-    console.log(`🧪 [RefreshData] Adding ${count} test items`);
+    console.log(`[RefreshData] Adding ${count} test items`);
     
     const ids: string[] = [];
     const testMessages = [
@@ -197,10 +197,10 @@ export async function addTestContent(count: number = 5): Promise<string[]> {
       ids.push(id);
     }
     
-    console.log('✅ [RefreshData] Test items added:', ids);
+    console.log('[RefreshData] Test items added:', ids);
     return ids;
   } catch (error: any) {
-    console.error('❌ [RefreshData] Error adding test content:', error);
+    console.error('[RefreshData] Error adding test content:', error);
     throw new Error(`Failed to add test content: ${error.message}`);
   }
 }
@@ -213,7 +213,7 @@ export async function addTestContent(count: number = 5): Promise<string[]> {
  */
 export async function clearAllLiveContent(): Promise<number> {
   try {
-    console.log('🧹 [RefreshData] Clearing all content...');
+    console.log('[RefreshData] Clearing all content...');
     
     const contentRef = collection(db, COLLECTIONS.REFRESH_DATA);
     const querySnapshot = await getDocs(contentRef);
@@ -226,10 +226,10 @@ export async function clearAllLiveContent(): Promise<number> {
     
     await Promise.all(deletePromises);
     
-    console.log(`✅ [RefreshData] Cleared ${count} items`);
+    console.log(`[RefreshData] Cleared ${count} items`);
     return count;
   } catch (error: any) {
-    console.error('❌ [RefreshData] Error clearing content:', error);
+    console.error('[RefreshData] Error clearing content:', error);
     throw new Error(`Failed to clear content: ${error.message}`);
   }
 }

@@ -95,7 +95,7 @@ export default function RootLayout({
               <a className="skip-link" href="#main-content">Skip to content</a>
               <ConditionalHeader />
               <main id="main-content" tabIndex={-1}>{children}</main>
-              <Toaster richColors />
+              <Toaster closeButton visibleToasts={3} />
               {/* Conditional footer - hidden on customer/worker dashboards */}
               <ConditionalFooter />
               <ClientOnly>

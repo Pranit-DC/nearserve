@@ -30,7 +30,7 @@ export async function isPushNotificationSupported(): Promise<boolean> {
     const supported = await isSupported();
     return supported && 'Notification' in window && 'serviceWorker' in navigator;
   } catch (error) {
-    console.error('❌ [FCM] Error checking support:', error);
+    console.error('[FCM] Error checking support:', error);
     return false;
   }
 }
@@ -40,19 +40,19 @@ export async function isPushNotificationSupported(): Promise<boolean> {
  */
 export async function requestNotificationPermission(): Promise<NotificationPermission> {
   try {
-    console.log('📢 [FCM] Requesting notification permission...');
+    console.log('[FCM] Requesting notification permission...');
     
     if (!('Notification' in window)) {
-      console.error('❌ [FCM] This browser does not support notifications');
+      console.error('[FCM] This browser does not support notifications');
       return 'denied';
     }
 
     const permission = await Notification.requestPermission();
-    console.log(`🔔 [FCM] Permission status: ${permission}`);
+    console.log(`[FCM] Permission status: ${permission}`);
     
     return permission;
   } catch (error) {
-    console.error('❌ [FCM] Error requesting permission:', error);
+    console.error('[FCM] Error requesting permission:', error);
     return 'denied';
   }
 }
@@ -63,25 +63,25 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   try {
     if (!('serviceWorker' in navigator)) {
-      console.error('❌ [FCM] Service workers not supported');
+      console.error('[FCM] Service workers not supported');
       return null;
     }
 
-    console.log('🔧 [FCM] Registering service worker...');
+    console.log('[FCM] Registering service worker...');
     
     const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', {
       scope: '/',
     });
 
-    console.log('✅ [FCM] Service worker registered:', registration.scope);
+    console.log('[FCM] Service worker registered:', registration.scope);
     
     // Wait for service worker to be ready
     await navigator.serviceWorker.ready;
-    console.log('✅ [FCM] Service worker ready');
+    console.log('[FCM] Service worker ready');
     
     return registration;
   } catch (error) {
-    console.error('❌ [FCM] Service worker registration failed:', error);
+    console.error('[FCM] Service worker registration failed:', error);
     return null;
   }
 }
@@ -94,26 +94,26 @@ export async function generateFCMToken(): Promise<string | null> {
     // Check support
     const supported = await isPushNotificationSupported();
     if (!supported) {
-      console.error('❌ [FCM] Push notifications not supported');
+      console.error('[FCM] Push notifications not supported');
       return null;
     }
 
     // Request permission
     const permission = await requestNotificationPermission();
     if (permission !== 'granted') {
-      console.warn('⚠️ [FCM] Notification permission not granted');
+      console.warn('[FCM] Notification permission not granted');
       return null;
     }
 
     // Register service worker
     const registration = await registerServiceWorker();
     if (!registration) {
-      console.error('❌ [FCM] Failed to register service worker');
+      console.error('[FCM] Failed to register service worker');
       return null;
     }
 
     // Get messaging instance
-    console.log('🔑 [FCM] Getting FCM token...');
+    console.log('[FCM] Getting FCM token...');
     const messaging = getMessaging(app);
 
     // Generate token
@@ -123,16 +123,16 @@ export async function generateFCMToken(): Promise<string | null> {
     });
 
     if (token) {
-      console.log('✅ [FCM] Token generated:', token.substring(0, 20) + '...');
+      console.log('[FCM] Token generated:', token.substring(0, 20) + '...');
       return token;
     } else {
-      console.error('❌ [FCM] No token received');
+      console.error('[FCM] No token received');
       return null;
     }
   } catch (error: any) {
-    console.error('❌ [FCM] Error generating token:', error);
+    console.error('[FCM] Error generating token:', error);
     if (error.code === 'messaging/permission-blocked') {
-      console.error('🚫 [FCM] Notification permission blocked by user');
+      console.error('[FCM] Notification permission blocked by user');
     }
     return null;
   }
@@ -162,7 +162,7 @@ export async function storeFCMToken(token: string, userId?: string): Promise<boo
  */
 export async function subscribeToTopic(token: string, topic: string = UPDATES_TOPIC): Promise<boolean> {
   try {
-    console.log(`📬 [FCM] Subscribing to topic: ${topic}...`);
+    console.log(`[FCM] Subscribing to topic: ${topic}...`);
 
     const response = await fetch('/api/fcm/subscribe', {
       method: 'POST',
@@ -176,10 +176,10 @@ export async function subscribeToTopic(token: string, topic: string = UPDATES_TO
     }
 
     const data = await response.json();
-    console.log(`✅ [FCM] Subscribed to topic: ${topic}`);
+    console.log(`[FCM] Subscribed to topic: ${topic}`);
     return data.success;
   } catch (error) {
-    console.error('❌ [FCM] Error subscribing to topic:', error);
+    console.error('[FCM] Error subscribing to topic:', error);
     return false;
   }
 }
@@ -192,12 +192,12 @@ export function setupForegroundNotifications(
   onNotificationReceived?: (payload: any) => void
 ): () => void {
   try {
-    console.log('👂 [FCM] Setting up foreground notification listener...');
+    console.log('[FCM] Setting up foreground notification listener...');
 
     const messaging = getMessaging(app);
 
     const unsubscribe = onMessage(messaging, (payload) => {
-      console.log('📨 [FCM] Foreground message received:', payload);
+      console.log('[FCM] Foreground message received:', payload);
 
       // Extract notification data
       const { notification, data } = payload;
@@ -227,7 +227,7 @@ export function setupForegroundNotifications(
           }
         };
 
-        console.log('🔔 [FCM] Foreground notification shown');
+        console.log('[FCM] Foreground notification shown');
       }
 
       // Call custom handler if provided
@@ -236,10 +236,10 @@ export function setupForegroundNotifications(
       }
     });
 
-    console.log('✅ [FCM] Foreground listener setup complete');
+    console.log('[FCM] Foreground listener setup complete');
     return unsubscribe;
   } catch (error) {
-    console.error('❌ [FCM] Error setting up foreground notifications:', error);
+    console.error('[FCM] Error setting up foreground notifications:', error);
     return () => {};
   }
 }
@@ -257,7 +257,7 @@ export async function initializeFCM(userId?: string): Promise<{
   error?: string;
 }> {
   try {
-    console.log('🚀 [FCM] Initializing Firebase Cloud Messaging (FREE TIER)...');
+    console.log('[FCM] Initializing Firebase Cloud Messaging (FREE TIER)...');
 
     // Check if supported
     const supported = await isPushNotificationSupported();
@@ -282,20 +282,20 @@ export async function initializeFCM(userId?: string): Promise<{
     // Store token in Firestore
     const stored = await storeFCMToken(token, userId);
     if (!stored) {
-      console.warn('⚠️ [FCM] Failed to store token, but continuing...');
+      console.warn('[FCM] Failed to store token, but continuing...');
     }
 
     // Setup foreground listener
     setupForegroundNotifications();
 
-    console.log('✅ [FCM] Initialization complete! Token stored in Firestore.');
-    console.log('📝 [FCM] To send notifications, use /api/notifications/broadcast');
+    console.log('[FCM] Initialization complete! Token stored in Firestore.');
+    console.log('[FCM] To send notifications, use /api/notifications/broadcast');
     return {
       success: true,
       token,
     };
   } catch (error: any) {
-    console.error('❌ [FCM] Initialization failed:', error);
+    console.error('[FCM] Initialization failed:', error);
     return {
       success: false,
       token: null,

@@ -99,7 +99,7 @@ const recentWorkers = unstable_cache(async () => {
   const ids = docs.map(doc => doc.id);
   const [profiles, ratings] = await Promise.all([
     adminDb.collection(COLLECTIONS.WORKER_PROFILES).where("userId", "in", ids)
-      .select("userId", "profilePic", "qualification", "city", "yearsExperience", "minimumFee").get(),
+      .select("userId", "profilePic", "qualification", "city", "yearsExperience", "minimumFee", "skilledIn").get(),
     Promise.all(ids.map(getWorkerRating)),
   ]);
   const byUser = new Map(profiles.docs.map((doc) => [doc.get("userId"), doc.data()]));
@@ -179,7 +179,7 @@ async function RecentWorkers() {
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" asChild><Link href={`/workers/${worker.id}`}>View profile</Link></Button>
                   <BookWorkerButton
-                    workerId={worker.id}
+                    skills={worker.workerProfile?.skilledIn} workerId={worker.id}
                     minimumFee={worker.workerProfile?.minimumFee}
                     workerName={worker.name}
                   />
@@ -199,7 +199,7 @@ export default function CustomerDashboardPage() {
           <h1>Customer dashboard</h1>
           <p>Find a worker or check your bookings.</p>
         </div>
-        <Link className="site-button" href="/customer/search">Browse workers</Link>
+        <Button asChild><Link href="/customer/search">Browse workers</Link></Button>
       </header>
       <CustomerDashboardStats />
 

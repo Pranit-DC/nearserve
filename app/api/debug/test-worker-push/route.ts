@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     if (response) return response;
 
     const userId = user.id;
-    const testTitle = '🔔 Test Notification';
+    const testTitle = 'Test Notification';
     const testMessage = `This is a test push notification sent at ${new Date().toLocaleTimeString()}`;
 
     console.log(`[Debug] Testing push notification for worker ${userId}`);

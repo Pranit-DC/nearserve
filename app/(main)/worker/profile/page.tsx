@@ -722,7 +722,7 @@ export default function WorkerProfilePage() {
                         onChange={handleProfilePicChange}
                         className="hidden"
                       />
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => profilePicInputRef.current?.click()}
                         disabled={uploadingProfilePic}
@@ -734,7 +734,7 @@ export default function WorkerProfilePage() {
                         ) : (
                           <FiCamera className="h-5 w-5" />
                         )}
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
@@ -812,7 +812,7 @@ export default function WorkerProfilePage() {
             {/* Tabs */}
             <div className="workspace-tabs">
               {(["overview", "portfolio", "reviews"] as const).map((tab) => (
-                <button
+                <Button variant="ghost"
                   key={tab}
                   type="button"
                   aria-pressed={activeTab === tab}
@@ -824,7 +824,7 @@ export default function WorkerProfilePage() {
                   }`}
                 >
                   {tab}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -1432,13 +1432,13 @@ export default function WorkerProfilePage() {
                               className="group relative rounded-lg overflow-hidden border border-border hover:shadow-lg"
                             >
                               {/* Delete button (visible on hover) */}
-                              <button
+                              <Button variant="ghost"
                                 onClick={() => handleDeleteProject(work.id)}
                                 className="absolute top-2 right-2 z-10 p-2 bg-red-500 hover:bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                                 title="Delete project"
                               >
                                 <FiX className="h-4 w-4" />
-                              </button>
+                              </Button>
 
                               {imageUrl ? (
                                 <div className="aspect-video relative bg-muted">

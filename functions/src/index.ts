@@ -41,19 +41,19 @@ export const sendRefreshDataNotification = functions.firestore
       
       // Skip if document was deleted
       if (!newData) {
-        console.log('📭 Document deleted, skipping notification');
+        console.log('Document deleted, skipping notification');
         return null;
       }
 
       // Skip if document was just updated (not created)
       const oldData = change.before.exists ? change.before.data() : null;
       if (oldData) {
-        console.log('🔄 Document updated (not created), skipping notification');
+        console.log('Document updated (not created), skipping notification');
         return null;
       }
 
-      console.log('📝 New content detected in refresh_data:', docId);
-      console.log('📄 Data:', newData);
+      console.log('New content detected in refresh_data:', docId);
+      console.log('Data:', newData);
 
       // Extract notification content
       const title = newData.title || 'New Update Available';
@@ -76,20 +76,20 @@ export const sendRefreshDataNotification = functions.firestore
         topic: 'updates', // Send to all users subscribed to 'updates' topic
       };
 
-      console.log('📨 Sending notification to topic: updates');
-      console.log('📦 Payload:', JSON.stringify(message, null, 2));
+      console.log('Sending notification to topic: updates');
+      console.log('Payload:', JSON.stringify(message, null, 2));
 
       // Send notification
       const response = await admin.messaging().send(message);
 
-      console.log('✅ Notification sent successfully:', response);
+      console.log('Notification sent successfully:', response);
       
       return {
         success: true,
         messageId: response,
       };
     } catch (error) {
-      console.error('❌ Error sending notification:', error);
+      console.error('Error sending notification:', error);
       
       // Don't throw error to prevent function retry
       return {
@@ -121,7 +121,7 @@ export const sendTestNotification = functions.https.onRequest(async (req, res) =
     }
     const { title, body, topic } = req.body;
 
-    console.log('🧪 Test notification requested');
+    console.log('Test notification requested');
 
     const message = {
       notification: {
@@ -138,7 +138,7 @@ export const sendTestNotification = functions.https.onRequest(async (req, res) =
 
     const response = await admin.messaging().send(message);
 
-    console.log('✅ Test notification sent:', response);
+    console.log('Test notification sent:', response);
 
     res.status(200).json({
       success: true,
@@ -146,7 +146,7 @@ export const sendTestNotification = functions.https.onRequest(async (req, res) =
       message: 'Test notification sent successfully',
     });
   } catch (error) {
-    console.error('❌ Error sending test notification:', error);
+    console.error('Error sending test notification:', error);
     res.status(500).json({
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error',
@@ -196,7 +196,7 @@ export const sendToToken = functions.https.onRequest(async (req, res) => {
       messageId: response,
     });
   } catch (error) {
-    console.error('❌ Error sending to token:', error);
+    console.error('Error sending to token:', error);
     res.status(500).json({
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error',

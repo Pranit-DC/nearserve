@@ -390,6 +390,12 @@ export default function WorkerDetailsPage() {
 
   if (isPageLoading) return <OnboardingSkeleton />;
 
+  function adjustRate(field: "hourlyRate" | "minimumFee", minimum: number, direction: number) {
+    const current = watch(field);
+    const next = Number.isFinite(current) ? current + direction * 50 : minimum;
+    setValue(field, Math.max(minimum, next), { shouldValidate: true, shouldDirty: true });
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-4">
@@ -538,7 +544,7 @@ export default function WorkerDetailsPage() {
                               const isSelected =
                                 selectedExperience === level.years;
                               return (
-                                <button
+                                <Button variant="ghost"
                                   type="button"
                                   aria-pressed={isSelected}
                                   key={level.range}
@@ -572,7 +578,7 @@ export default function WorkerDetailsPage() {
                                   {isSelected && (
                                     <CheckCircle className="h-4 w-4 text-primary mt-1" />
                                   )}
-                                </button>
+                                </Button>
                               );
                             })}
                           </div>
@@ -604,7 +610,7 @@ export default function WorkerDetailsPage() {
                             </p>
                             <div className="space-y-2">
                               {bioExamples.map((example, idx) => (
-                                <button
+                                <Button variant="ghost"
                                   key={idx}
                                   type="button"
                                   onClick={() => setValue("bio", example)}
@@ -613,7 +619,7 @@ export default function WorkerDetailsPage() {
                                   <span className="text-foreground">
                                     {example}
                                   </span>
-                                </button>
+                                </Button>
                               ))}
                             </div>
                           </div>
@@ -664,7 +670,7 @@ export default function WorkerDetailsPage() {
                               <div
                                 key={skill}
                               >
-                                <button type="button" aria-pressed={selectedSkills.includes(skill)} className={`min-h-11 w-full rounded-md border px-2 py-1.5 text-sm font-medium ${
+                                <Button variant="ghost" type="button" aria-pressed={selectedSkills.includes(skill)} className={`min-h-11 w-full rounded-md border px-2 py-1.5 text-sm font-medium ${
                                     selectedSkills.includes(skill)
                                       ? "border-primary bg-accent text-accent-foreground"
                                       : "hover:bg-muted"
@@ -679,7 +685,7 @@ export default function WorkerDetailsPage() {
                                   {selectedSkills.includes(skill) && (
                                     <X aria-hidden="true" className="ml-1 inline size-3" />
                                   )}
-                                </button>
+                                </Button>
                               </div>
                             ))}
                           </div>
@@ -760,7 +766,7 @@ export default function WorkerDetailsPage() {
                                 type="number"
                                 step="50"
                                 min="100"
-                                className="h-11 md:h-12 pl-8 pr-3 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="h-11 md:h-12 pl-8 pr-24 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 {...register("hourlyRate", {
                                   required: "Hourly rate is required",
                                   min: {
@@ -769,29 +775,19 @@ export default function WorkerDetailsPage() {
                                   },
                                   valueAsNumber: true,
                                 })}
-                                onKeyDown={(e) => {
-                                  if (
-                                    e.key === "ArrowUp" ||
-                                    e.key === "ArrowDown"
-                                  ) {
-                                    e.preventDefault();
-                                    const currentValue = parseInt(
-                                      watch("hourlyRate")?.toString() || "0",
-                                    );
-                                    const newValue =
-                                      e.key === "ArrowUp"
-                                        ? Math.ceil((currentValue + 50) / 50) *
-                                          50
-                                        : Math.max(
-                                            100,
-                                            Math.floor(
-                                              (currentValue - 50) / 50,
-                                            ) * 50,
-                                          );
-                                    setValue("hourlyRate", newValue);
+                                onKeyDown={(event) => {
+                                  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                                    event.preventDefault();
+                                    adjustRate("hourlyRate", 100, event.key === "ArrowUp" ? 1 : -1);
                                   }
                                 }}
                               />
+                              <div className="absolute inset-y-0 right-1 flex items-center">
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Decrease hourly rate by 50 rupees"
+                                  disabled={!(watch("hourlyRate") > 100)} onClick={() => adjustRate("hourlyRate", 100, -1)}>−</Button>
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Increase hourly rate by 50 rupees"
+                                  onClick={() => adjustRate("hourlyRate", 100, 1)}>+</Button>
+                              </div>
                             </div>
                             {errors.hourlyRate && (
                               <p className="text-destructive text-xs md:text-sm">
@@ -818,7 +814,7 @@ export default function WorkerDetailsPage() {
                                 type="number"
                                 step="50"
                                 min="200"
-                                className="h-11 md:h-12 pl-8 pr-3 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="h-11 md:h-12 pl-8 pr-24 border-border bg-card focus:border-ring [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 {...register("minimumFee", {
                                   required: "Minimum fee is required",
                                   min: {
@@ -828,29 +824,19 @@ export default function WorkerDetailsPage() {
                                   },
                                   valueAsNumber: true,
                                 })}
-                                onKeyDown={(e) => {
-                                  if (
-                                    e.key === "ArrowUp" ||
-                                    e.key === "ArrowDown"
-                                  ) {
-                                    e.preventDefault();
-                                    const currentValue = parseInt(
-                                      watch("minimumFee")?.toString() || "0",
-                                    );
-                                    const newValue =
-                                      e.key === "ArrowUp"
-                                        ? Math.ceil((currentValue + 50) / 50) *
-                                          50
-                                        : Math.max(
-                                            200,
-                                            Math.floor(
-                                              (currentValue - 50) / 50,
-                                            ) * 50,
-                                          );
-                                    setValue("minimumFee", newValue);
+                                onKeyDown={(event) => {
+                                  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                                    event.preventDefault();
+                                    adjustRate("minimumFee", 200, event.key === "ArrowUp" ? 1 : -1);
                                   }
                                 }}
                               />
+                              <div className="absolute inset-y-0 right-1 flex items-center">
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Decrease minimum job fee by 50 rupees"
+                                  disabled={!(watch("minimumFee") > 200)} onClick={() => adjustRate("minimumFee", 200, -1)}>−</Button>
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Increase minimum job fee by 50 rupees"
+                                  onClick={() => adjustRate("minimumFee", 200, 1)}>+</Button>
+                              </div>
                             </div>
                             {errors.minimumFee && (
                               <p className="text-destructive text-xs md:text-sm">

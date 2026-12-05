@@ -72,12 +72,12 @@ export async function POST(req: NextRequest) {
         comment: comment || null,
         jobId,
       });
-      console.log(`[Notification] ✅ In-app review notification created for worker ${job.workerId}`);
+      console.log(`[Notification] In-app review notification created for worker ${job.workerId}`);
       
       // Send push notification
       await sendPushNotification({
         userId: job.workerId,
-        title: '⭐ New Review',
+        title: 'New Review',
         message: `${customerName} gave you ${rating} stars${comment ? ': "' + comment.substring(0, 50) + '..."' : ''}`,
         type: 'REVIEW_RECEIVED',
         actionUrl: `/worker/profile`,

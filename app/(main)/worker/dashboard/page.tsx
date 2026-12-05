@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { JobListLoading } from "@/components/job-table";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export default async function WorkerDashboardPage() {
           <h1>Worker dashboard</h1>
           <p>Manage your job requests and track earnings.</p>
         </div>
-        <Link className="site-button" href="/worker/job">View job requests</Link>
+        <Button asChild><Link href="/worker/job">View job requests</Link></Button>
       </header>
       <WorkerDashboardStats />
 
@@ -96,14 +97,14 @@ async function WorkerActivity({ workerId }: { workerId: string }) {
               </div>
             </Card>
           ) : (
-            <div className="dashboard-worker-list">
+            <ul className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] divide-y border-y">
               {recentJobsWithCustomers.map(
                 (
                   job: import("@/lib/firestore").Job & {
                     customer?: { name: string };
                   }
                 ) => (
-                  <article key={job.id} className="dashboard-job-row">
+                  <li key={job.id} className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-3 py-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <h3 className="text-lg font-semibold text-foreground break-words">
@@ -179,10 +180,10 @@ async function WorkerActivity({ workerId }: { workerId: string }) {
                         </span>
                       </div>
                     </div>
-                  </article>
+                  </li>
                 )
               )}
-            </div>
+            </ul>
           )}
         </section>
         <section aria-labelledby="dashboard-actions">

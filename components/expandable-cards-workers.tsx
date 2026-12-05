@@ -128,7 +128,7 @@ export default function ExpandableCardsWorkers({
                       </Link>
                       {w.role === "WORKER" ? (
                         <BookWorkerButton
-                          workerId={w.id}
+                          skills={w.workerProfile?.skilledIn} workerId={w.id}
                           className="px-3 py-1"
                           minimumFee={w.workerProfile?.minimumFee}
                           workerName={w.name}

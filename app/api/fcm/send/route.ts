@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('📤 [FCM API] Sending notification:', {
+    console.log('[FCM API] Sending notification:', {
       title: notification.title,
       body: notification.body,
       recipients: to ? 1 : tokens?.length || 0
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       };
 
       const response = await adminMessaging.send(message);
-      console.log('✅ [FCM API] Message sent successfully:', response);
+      console.log('[FCM API] Message sent successfully:', response);
 
       return NextResponse.json({
         success: true,
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
       }));
 
       const response = await adminMessaging.sendEach(messages);
-      console.log('✅ [FCM API] Batch messages sent:', {
+      console.log('[FCM API] Batch messages sent:', {
         successCount: response.successCount,
         failureCount: response.failureCount,
       });
@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
     );
 
   } catch (error) {
-    console.error('❌ [FCM API] Error sending notification:', error);
+    console.error('[FCM API] Error sending notification:', error);
     return NextResponse.json(
       { 
         error: 'Internal server error', 

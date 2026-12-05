@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { collection = 'refresh_data', documentId } = body;
 
-    console.log('🔔 [Trigger] Checking for notification trigger:', { collection, documentId });
+    console.log('[Trigger] Checking for notification trigger:', { collection, documentId });
 
     // Get the document that triggered this
     let docData;
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       docData = snapshot.docs[0].data();
     }
 
-    console.log('📄 [Trigger] Document data:', docData);
+    console.log('[Trigger] Document data:', docData);
 
     // Extract notification content
     const title = docData?.title || 'New Update';
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     const tokens = tokensSnapshot.docs.map((doc: any) => doc.data().token).filter(Boolean);
 
     if (tokens.length === 0) {
-      console.log('⚠️ [Trigger] No tokens found');
+      console.log('[Trigger] No tokens found');
       return NextResponse.json({
         success: true,
         message: 'No recipients to notify',
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
 
     const result = await fcmResponse.json();
 
-    console.log('✅ [Trigger] Notifications sent:', result);
+    console.log('[Trigger] Notifications sent:', result);
 
     return NextResponse.json({
       success: true,
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('❌ [Trigger] Error:', error);
+    console.error('[Trigger] Error:', error);
     return NextResponse.json(
       { 
         error: 'Internal server error', 

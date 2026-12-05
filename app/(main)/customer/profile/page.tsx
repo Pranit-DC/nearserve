@@ -502,7 +502,7 @@ export default function CustomerProfilePage() {
             {/* Tabs */}
             <div className="workspace-tabs">
               {(["overview", "bookings"] as const).map((tab) => (
-                <button
+                <Button variant="ghost"
                   key={tab}
                   type="button"
                   aria-pressed={activeTab === tab}
@@ -514,7 +514,7 @@ export default function CustomerProfilePage() {
                   }`}
                 >
                   {tab}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -904,9 +904,6 @@ export default function CustomerProfilePage() {
           if (reviewJobId) {
             setReviewedJobs((prev) => new Set(prev).add(reviewJobId));
           }
-          toast.success("Review submitted successfully!");
-          setReviewOpen(false);
-          setReviewJobId(null);
           // Refresh bookings to get updated data from server
           loadBookings();
         }}

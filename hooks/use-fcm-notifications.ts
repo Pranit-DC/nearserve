@@ -76,7 +76,7 @@ export function useFCMNotifications(userId?: string): UseFCMReturn {
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Permission request failed';
       setError(errorMsg);
-      console.error('❌ [useFCM] Permission error:', err);
+      console.error('[useFCM] Permission error:', err);
       return false;
     } finally {
       setLoading(false);
@@ -94,22 +94,22 @@ export function useFCMNotifications(userId?: string): UseFCMReturn {
     setError(null);
 
     try {
-      console.log('🔔 [useFCM] Initializing...');
+      console.log('[useFCM] Initializing...');
       const result = await initializeFCM(userId);
 
       if (result.success && result.token) {
         setToken(result.token);
         setSubscribed(true);
         setPermission('granted');
-        console.log('✅ [useFCM] Initialized successfully');
+        console.log('[useFCM] Initialized successfully');
       } else {
         setError(result.error || 'Initialization failed');
-        console.error('❌ [useFCM] Initialization failed:', result.error);
+        console.error('[useFCM] Initialization failed:', result.error);
       }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Initialization failed';
       setError(errorMsg);
-      console.error('❌ [useFCM] Error:', err);
+      console.error('[useFCM] Error:', err);
     } finally {
       setLoading(false);
     }
@@ -118,7 +118,7 @@ export function useFCMNotifications(userId?: string): UseFCMReturn {
   // Unsubscribe from topic
   const unsubscribe = useCallback(async () => {
     if (!token) {
-      console.warn('⚠️ [useFCM] No token to unsubscribe');
+      console.warn('[useFCM] No token to unsubscribe');
       return;
     }
 
@@ -134,14 +134,14 @@ export function useFCMNotifications(userId?: string): UseFCMReturn {
 
       if (response.ok) {
         setSubscribed(false);
-        console.log('✅ [useFCM] Unsubscribed successfully');
+        console.log('[useFCM] Unsubscribed successfully');
       } else {
         throw new Error('Unsubscribe failed');
       }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Unsubscribe failed';
       setError(errorMsg);
-      console.error('❌ [useFCM] Unsubscribe error:', err);
+      console.error('[useFCM] Unsubscribe error:', err);
     } finally {
       setLoading(false);
     }
@@ -153,14 +153,14 @@ export function useFCMNotifications(userId?: string): UseFCMReturn {
       return;
     }
 
-    console.log('👂 [useFCM] Setting up foreground listener');
+    console.log('[useFCM] Setting up foreground listener');
     const unsubscribeListener = setupForegroundNotifications((notification) => {
-      console.log('🔔 [useFCM] Received notification:', notification);
+      console.log('[useFCM] Received notification:', notification);
       setLastNotification(notification);
     });
 
     return () => {
-      console.log('🔕 [useFCM] Cleaning up foreground listener');
+      console.log('[useFCM] Cleaning up foreground listener');
       unsubscribeListener();
     };
   }, [isSupported, permission]);

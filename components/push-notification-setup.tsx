@@ -39,11 +39,11 @@ export function PushNotificationSetup() {
     setLoading(true);
     setError(null);
     try {
-      console.log('🔄 Registering/refreshing FCM token...');
+      console.log('Registering/refreshing FCM token...');
       const token = await requestNotificationPermission();
       
       if (token) {
-        console.log('✅ Got FCM token, saving to Firestore...');
+        console.log('Got FCM token, saving to Firestore...');
         const response = await fetch('/api/fcm/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -57,21 +57,21 @@ export function PushNotificationSetup() {
         
         if (data.success) {
           setTokenRegistered(true);
-          console.log('✅ FCM token registered - push notifications enabled!');
+          console.log('FCM token registered - push notifications enabled!');
           toast.success('Push notifications enabled!', { duration: 2000 });
         } else {
           setError('Failed to save FCM token');
-          console.error('❌ Failed to save FCM token:', data.message);
+          console.error('Failed to save FCM token:', data.message);
         }
       } else {
         // Token is null - FCM not available (likely VAPID key issue)
         setError('FCM not configured');
-        console.log('⚠️ Push notifications unavailable - update VAPID key in lib/fcm.ts');
+        console.log('Push notifications unavailable - update VAPID key in lib/fcm.ts');
       }
     } catch (error: any) {
       // Silently handle error to avoid console spam
       setError('FCM not configured');
-      console.log('⚠️ Push notifications unavailable - check GET_VAPID_KEY.md for setup instructions');
+      console.log('Push notifications unavailable - check GET_VAPID_KEY.md for setup instructions');
     } finally {
       setLoading(false);
     }
@@ -100,7 +100,7 @@ export function PushNotificationSetup() {
         if (data.success) {
           setPermission('granted');
           setTokenRegistered(true);
-          toast.success('Push notifications enabled! 🔔');
+          toast.success('Push notifications enabled! ');
         } else {
           setError('Failed to save notification token');
           toast.error('Failed to save notification token');
@@ -161,11 +161,11 @@ export function PushNotificationSetup() {
         </div>
         <p className="text-xs text-muted-foreground">
           {error.includes('VAPID') || error.includes('authentication') 
-            ? '⚠️ VAPID key needs to be updated in lib/fcm.ts (see GET_VAPID_KEY.md)'
+            ? 'VAPID key needs to be updated in lib/fcm.ts (see GET_VAPID_KEY.md)'
             : error}
         </p>
         <p className="text-xs text-muted-foreground">
-          ✅ In-app notifications still work!
+          In-app notifications still work!
         </p>
       </div>
     );

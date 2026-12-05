@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceFilter } from "@/components/workspace-filter";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,13 +76,6 @@ export default function CustomerBookingsPage() {
     role: "customer",
     enabled: !!userProfile?.id,
   });
-
-  // Show a brief initial skeleton immediately on page load to avoid flash
-  const [isPageLoading, setIsPageLoading] = useState(true);
-  useEffect(() => {
-    const t = setTimeout(() => setIsPageLoading(false), 350);
-    return () => clearTimeout(t);
-  }, []);
 
   // Fallback to API if Firestore fails
   const [apiJobs, setApiJobs] = useState<Job[]>([]);
@@ -298,7 +292,7 @@ export default function CustomerBookingsPage() {
       key: razorpayOrder.keyId,
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
-      name: "RozgaarSetu",
+      name: "NearServe",
       description: `Payment for ${job.description}`,
       order_id: razorpayOrder.orderId,
       retry: { enabled: false },
@@ -338,9 +332,7 @@ export default function CustomerBookingsPage() {
           reset();
         },
       },
-      prefill: {
-        name: job.worker?.name || "Customer",
-      },
+
       theme: {
         color: "#7c3aed",
       },
@@ -384,28 +376,6 @@ export default function CustomerBookingsPage() {
 
   const list = filteredList;
 
-  if (isPageLoading || (loading && currentList.length === 0)) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-          {/* Header skeleton */}
-          <div className="mb-8">
-            <div className="h-8 bg-muted rounded w-48 animate-pulse mb-2"></div>
-            <div className="h-4 bg-muted rounded w-80 animate-pulse"></div>
-          </div>
-
-          {/* Controls skeleton */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-            <div className="h-10 bg-muted rounded w-56 animate-pulse"></div>
-            <div className="h-10 bg-muted rounded w-80 animate-pulse"></div>
-          </div>
-
-          <JobListLoading label="Loading bookings" />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
       {/* Razorpay Script */}
@@ -446,26 +416,7 @@ export default function CustomerBookingsPage() {
           {/* Controls */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             {/* Segmented Control Tabs */}
-            <div className="workspace-tabs">
-              {(["ONGOING", "PREVIOUS"] as Tab[]).map((tabOption) => (
-                <button
-                  key={tabOption}
-                  type="button"
-                  aria-pressed={tab === tabOption}
-                  onClick={() => setTab(tabOption)}
-                  className={`px-3 sm:px-5 py-2 border-b-2 text-sm font-medium ${
-                    tab === tabOption
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tabOption === "ONGOING" ? "Ongoing" : "Previous"}
-                  <span className="ml-2 text-xs bg-muted px-2 py-1 rounded-full">
-                    {tabOption === "ONGOING" ? ongoing.length : previous.length}
-                  </span>
-                </button>
-              ))}
-            </div>
+            <WorkspaceFilter<Tab> label="Filter jobs" value={tab} onChange={setTab} options={[{ value: "ONGOING", label: "Ongoing", count: ongoing.length }, { value: "PREVIOUS", label: "Previous", count: previous.length }]} />
 
             {/* Search */}
             <div className="relative w-full sm:w-80">
@@ -555,9 +506,6 @@ export default function CustomerBookingsPage() {
             if (reviewJobId) {
               setReviewedJobs((prev) => new Map(prev).set(reviewJobId, { id: "pending", rating, comment }));
             }
-            toast.success("Review submitted successfully!");
-            setReviewOpen(false);
-            setReviewJobId(null);
           }}
         />
       </div>

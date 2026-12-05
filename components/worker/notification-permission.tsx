@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from 'react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { requestNotificationPermission, setupForegroundMessageListener } from '@/lib/fcm';
@@ -33,17 +34,17 @@ export function WorkerNotificationPermission() {
       return;
     }
 
-    console.log('🔔 [Worker] Setting up foreground notification listener...');
+    console.log('[Worker] Setting up foreground notification listener...');
     
     // Set up the continuous listener
     const unsubscribe = setupForegroundMessageListener((payload: any) => {
-      console.log('📨 [Worker] Received foreground message:', payload);
+      console.log('[Worker] Received foreground message:', payload);
       
       const title = payload.notification?.title || payload.data?.title || 'New notification';
       const body = payload.notification?.body || payload.data?.message || '';
       
       // Show toast notification
-      toast.info(title, {
+      toast.info(String(title).replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F]/gu, "").trim(), {
         description: body,
         duration: 5000,
       });
@@ -51,7 +52,7 @@ export function WorkerNotificationPermission() {
 
     // Cleanup listener on unmount or when permission changes
     return () => {
-      console.log('🔕 [Worker] Cleaning up foreground notification listener');
+      console.log('[Worker] Cleaning up foreground notification listener');
       unsubscribe();
     };
   }, [permission]);
@@ -64,7 +65,7 @@ export function WorkerNotificationPermission() {
 
     const autoRegisterToken = async () => {
       try {
-        console.log('🔄 [Worker] Auto-registering FCM token...');
+        console.log('[Worker] Auto-registering FCM token...');
         const token = await requestNotificationPermission();
         
         if (token) {
@@ -76,13 +77,13 @@ export function WorkerNotificationPermission() {
           });
           
           if (response.ok) {
-            console.log('✅ [Worker] FCM token auto-registered successfully');
+            console.log('[Worker] FCM token auto-registered successfully');
           } else {
-            console.warn('⚠️ [Worker] FCM token auto-registration failed');
+            console.warn('[Worker] FCM token auto-registration failed');
           }
         }
       } catch (error) {
-        console.error('❌ [Worker] Auto-registration error:', error);
+        console.error('[Worker] Auto-registration error:', error);
       }
     };
 
@@ -149,12 +150,12 @@ export function WorkerNotificationPermission() {
                 Enable Notifications
               </h3>
             </div>
-            <button
+            <Button variant="ghost"
               onClick={() => setShowPrompt(false)}
               className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
           
           <p className="text-sm text-muted-foreground mb-4">
@@ -162,18 +163,18 @@ export function WorkerNotificationPermission() {
           </p>
           
           <div className="flex gap-2">
-            <button
+            <Button variant="ghost"
               onClick={handleEnableNotifications}
               className="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors"
             >
               Enable
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => setShowPrompt(false)}
               className="px-4 py-2 bg-muted hover:bg-muted text-foreground rounded-lg text-sm font-medium transition-colors"
             >
               Later
-            </button>
+            </Button>
           </div>
         </div>
       </div>

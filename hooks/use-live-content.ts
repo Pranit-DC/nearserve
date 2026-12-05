@@ -59,13 +59,13 @@ export function useFirestoreLiveContent(
   useEffect(() => {
     // Exit early if listener is disabled
     if (!enabled) {
-      console.log('🔕 [LiveContent] Listener disabled');
+      console.log('[LiveContent] Listener disabled');
       setLoading(false);
       return;
     }
 
-    console.log('🔌 [LiveContent] Initializing real-time listener...');
-    console.log(`📊 [LiveContent] Collection: refresh_data | Max items: ${maxItems}`);
+    console.log('[LiveContent] Initializing real-time listener...');
+    console.log(`[LiveContent] Collection: refresh_data | Max items: ${maxItems}`);
 
     // Reset states
     setLoading(true);
@@ -88,8 +88,8 @@ export function useFirestoreLiveContent(
         
         // Success callback - fires on initial load and every change
         (snapshot) => {
-          console.log('✅ [LiveContent] Snapshot received');
-          console.log(`📦 [LiveContent] Documents count: ${snapshot.docs.length}`);
+          console.log('[LiveContent] Snapshot received');
+          console.log(`[LiveContent] Documents count: ${snapshot.docs.length}`);
           
           // Mark as connected
           setIsConnected(true);
@@ -109,7 +109,7 @@ export function useFirestoreLiveContent(
             };
           });
 
-          console.log('🔄 [LiveContent] Content updated:', items.length, 'items');
+          console.log('[LiveContent] Content updated:', items.length, 'items');
           
           // Log the actual content for debugging
           items.forEach((item, index) => {
@@ -122,9 +122,9 @@ export function useFirestoreLiveContent(
         
         // Error callback
         (err) => {
-          console.error('❌ [LiveContent] Firestore error:', err);
-          console.error('🔍 [LiveContent] Error code:', err.code);
-          console.error('🔍 [LiveContent] Error message:', err.message);
+          console.error('[LiveContent] Firestore error:', err);
+          console.error('[LiveContent] Error code:', err.code);
+          console.error('[LiveContent] Error message:', err.message);
           
           setError(err.message || 'Failed to fetch live content');
           setLoading(false);
@@ -132,18 +132,18 @@ export function useFirestoreLiveContent(
         }
       );
 
-      console.log('👂 [LiveContent] Listener attached successfully');
-      console.log('🌐 [LiveContent] WebSocket connection established');
+      console.log('[LiveContent] Listener attached successfully');
+      console.log('[LiveContent] WebSocket connection established');
 
       // Cleanup function - unsubscribe when component unmounts
       return () => {
-        console.log('🔌 [LiveContent] Unsubscribing from listener');
+        console.log('[LiveContent] Unsubscribing from listener');
         unsubscribe();
         setIsConnected(false);
       };
       
     } catch (err: any) {
-      console.error('💥 [LiveContent] Setup error:', err);
+      console.error('[LiveContent] Setup error:', err);
       setError(err.message || 'Failed to initialize listener');
       setLoading(false);
       setIsConnected(false);

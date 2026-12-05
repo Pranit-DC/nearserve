@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Check, ChevronRight } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -25,10 +26,11 @@ export function BookingWizard({ steps, activeStep, completed, onStepChange, erro
   return (
     <div className="grid min-h-0 md:grid-cols-[12rem_minmax(0,1fr)]">
       <nav aria-label="Booking steps" className="border-b bg-muted/40 p-3 md:border-r md:border-b-0 md:p-4">
+        <p className="mb-1 px-1 text-xs text-muted-foreground md:hidden">Step {active + 1} of {steps.length}</p>
         <ol className="grid grid-cols-4 gap-1 md:grid-cols-1">
           {steps.map(({ id, title, icon: Icon }, index) => (
             <li key={id} aria-current={id === activeStep ? "step" : undefined}>
-              <button
+              <Button variant="ghost"
                 type="button"
                 disabled={index > active && !steps.slice(0, index).every((step) => completed.has(step.id))}
                 onClick={() => onStepChange(id)}
@@ -37,7 +39,7 @@ export function BookingWizard({ steps, activeStep, completed, onStepChange, erro
                 {completed.has(id) && id !== activeStep ? <Check aria-hidden="true" className="size-4 shrink-0 text-success" /> : <Icon className="size-4 shrink-0" />}
                 <span>{title}</span>
                 {id === activeStep && <ChevronRight aria-hidden="true" className="ml-auto hidden size-3.5 md:block" />}
-              </button>
+              </Button>
             </li>
           ))}
         </ol>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { Globe2, Menu, Moon, Sun, X } from "lucide-react";
@@ -142,7 +143,7 @@ export default function Header() {
   );
 
   const themeControl = (
-    <button
+    <Button variant="ghost"
       className="site-icon-button"
       type="button"
       aria-label="Toggle color theme"
@@ -150,7 +151,7 @@ export default function Header() {
     >
       <Moon className="site-theme-icon dark:hidden" size={18} aria-hidden="true" />
       <Sun className="site-theme-icon hidden dark:block" size={18} aria-hidden="true" />
-    </button>
+    </Button>
   );
 
   const navigation = navItems.map(({ name, link }) => (
@@ -162,7 +163,7 @@ export default function Header() {
   const account = !user ? (
     <>
       <Link href="/sign-in" onClick={closeMenu}>Sign in</Link>
-      <Link className="site-button" href="/sign-up" onClick={closeMenu}>Sign up</Link>
+      <Button asChild><Link href="/sign-up" onClick={closeMenu}>Sign up</Link></Button>
     </>
   ) : needsProfile ? (
     <Link href="/onboarding" onClick={closeMenu}>Complete profile</Link>

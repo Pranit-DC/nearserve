@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import * as React from "react";
 import {
   addMonths,
@@ -74,23 +75,23 @@ export function Calendar({
     <div className={cn("p-3", className)}>
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={prevMonth}
           className="p-1.5 hover:bg-gray-100 dark:hover:bg-[#303030] rounded-md transition-colors"
         >
           <ChevronLeft className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-        </button>
+        </Button>
         <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
           {format(currentMonth, "MMMM yyyy")}
         </h2>
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={nextMonth}
           className="p-1.5 hover:bg-gray-100 dark:hover:bg-[#303030] rounded-md transition-colors"
         >
           <ChevronRight className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-        </button>
+        </Button>
       </div>
 
       {/* Days of week */}
@@ -116,7 +117,7 @@ export function Calendar({
               const isDisabled = isBefore(startOfDay(day), startOfDay(minDate));
 
               return (
-                <button
+                <Button variant="ghost"
                   key={dayIndex}
                   type="button"
                   onClick={() => onDateClick(day)}
@@ -143,7 +144,7 @@ export function Calendar({
                   {isTodayDate && !isSelected && (
                     <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full" />
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -152,20 +153,20 @@ export function Calendar({
 
       {/* Footer buttons */}
       <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => onSelect?.(new Date())}
           className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
         >
           Today
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost"
           type="button"
           onClick={() => onSelect?.(undefined as any)}
           className="text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
         >
           Clear
-        </button>
+        </Button>
       </div>
     </div>
   );

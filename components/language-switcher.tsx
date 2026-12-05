@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from 'react';
 import { Languages } from 'lucide-react';
 
@@ -86,7 +87,7 @@ export function LanguageSwitcher() {
       </div>
       <div className="space-y-1">
         {languages.map((lang) => (
-          <button
+          <Button variant="ghost"
             key={lang.code}
             onClick={() => changeLanguage(lang.code)}
             className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors ${
@@ -95,14 +96,14 @@ export function LanguageSwitcher() {
                 : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
             }`}
           >
-            <span className="text-lg">{lang.code === 'en' ? '🇬🇧' : lang.code === 'hi' ? '🇮🇳' : '🇮🇳'}</span>
+            <span className="text-lg">{lang.code === 'en' ? '' : lang.code === 'hi' ? '' : ''}</span>
             <div className="flex flex-col items-start">
               <span>{lang.native}</span>
               {lang.code !== 'en' && (
                 <span className="text-xs opacity-70">{lang.name}</span>
               )}
             </div>
-          </button>
+          </Button>
         ))}
       </div>
     </div>
