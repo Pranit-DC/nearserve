@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatedSidebar, AnimatedSidebarHeader, AnimatedSidebarContent, AnimatedSidebarFooter, AnimatedSidebarGroup, AnimatedSidebarGroupLabel, AnimatedSidebarMenu, AnimatedSidebarMenuItem, AnimatedSidebarMenuSub, AnimatedSidebarMenuSubItem, AnimatedSidebarMenuSubButton, useAnimatedSidebar, AnimatedSidebarMenuButton, AnimatedSidebarProvider, AnimatedSidebarTrigger } from "@/components/motion/animated-sidebar";
 import { NotificationBell } from "@/components/motion/notification-bell";
-import { Check, Globe2, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { Check, Globe2, LogOut, PanelLeft, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { customerNavigation } from "@/components/customer/sidebar-nav";
 import { workerNavigation } from "@/components/worker/sidebar-nav";
@@ -112,9 +112,7 @@ function WorkspaceNavigation({ role, children }: WorkspaceProps) {
             <Image src="/logo.svg" alt="" width={23} height={23} className="site-logo" />
             {!compact && "NearServe"}
           </Link>
-          {isMobile
-            ? <Button size="icon" variant="ghost" aria-label="Close navigation" onClick={() => setOpenMobile(false)}><X /></Button>
-            : <AnimatedSidebarTrigger aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} />}
+          {isMobile && <Button size="icon" variant="ghost" aria-label="Close navigation" onClick={() => setOpenMobile(false)}><X /></Button>}
         </AnimatedSidebarHeader>
         <AnimatedSidebarContent>
           <nav aria-label={role === "worker" ? "Worker navigation" : "Customer navigation"}>
@@ -171,9 +169,14 @@ function WorkspaceNavigation({ role, children }: WorkspaceProps) {
         </AnimatedSidebarFooter>
       </AnimatedSidebar>
       <div className="workspace-content w-full min-w-0 flex-1">
-        <div className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b bg-card px-4 lg:hidden">
-          <AnimatedSidebarTrigger aria-label="Open navigation"><Menu /></AnimatedSidebarTrigger>
-          <span className="text-sm font-semibold">NearServe</span>
+        <div className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b bg-background px-4">
+          <AnimatedSidebarTrigger aria-label={isMobile ? "Open navigation" : compact ? "Expand sidebar" : "Collapse sidebar"}
+            title={isMobile ? "Open navigation" : compact ? "Expand sidebar" : "Collapse sidebar"}
+            className="text-muted-foreground hover:bg-muted hover:text-foreground">
+            <PanelLeft size={18} aria-hidden="true" />
+          </AnimatedSidebarTrigger>
+          <span aria-hidden="true" className="h-5 w-px bg-border" />
+          <span className="text-sm font-semibold">{links.find(link => link.href === pathname)?.label ?? "NearServe"}</span>
         </div>
         <div className="workspace-inner max-lg:pt-6!">{children}</div>
       </div>
