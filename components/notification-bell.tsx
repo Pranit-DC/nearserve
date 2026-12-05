@@ -88,14 +88,14 @@ export function NotificationDrawer({ notifications, unreadCount, loading, error,
             <ul className="divide-y">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <button type="button" className={cn("block w-full rounded-md break-words px-2 py-3 text-left text-sm hover:bg-muted focus-visible:outline-offset-[-2px]", !entry.read && "border-l-2 border-primary bg-muted/50")} onClick={() => void open(entry)}>
+                  <Button variant="ghost" type="button" className={cn("block w-full rounded-md break-words px-2 py-3 text-left text-sm hover:bg-muted focus-visible:outline-offset-[-2px]", !entry.read && "border-l-2 border-primary bg-muted/50")} onClick={() => void open(entry)}>
                     <span className="block font-medium">
                       {!entry.read && <span className="sr-only">Unread. </span>}
                       {entry.title.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "").trim().replace(/!$/, "")}
                     </span>
                     <span className="mt-1 block text-xs text-muted-foreground">{entry.message}</span>
                     <span className="mt-1 block text-xs text-muted-foreground">{formatTime(entry.createdAt)}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

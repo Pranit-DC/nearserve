@@ -502,7 +502,7 @@ export default function CustomerProfilePage() {
             {/* Tabs */}
             <div className="workspace-tabs">
               {(["overview", "bookings"] as const).map((tab) => (
-                <button
+                <Button variant="ghost"
                   key={tab}
                   type="button"
                   aria-pressed={activeTab === tab}
@@ -514,7 +514,7 @@ export default function CustomerProfilePage() {
                   }`}
                 >
                   {tab}
-                </button>
+                </Button>
               ))}
             </div>
 

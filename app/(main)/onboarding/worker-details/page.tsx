@@ -544,7 +544,7 @@ export default function WorkerDetailsPage() {
                               const isSelected =
                                 selectedExperience === level.years;
                               return (
-                                <button
+                                <Button variant="ghost"
                                   type="button"
                                   aria-pressed={isSelected}
                                   key={level.range}
@@ -578,7 +578,7 @@ export default function WorkerDetailsPage() {
                                   {isSelected && (
                                     <CheckCircle className="h-4 w-4 text-primary mt-1" />
                                   )}
-                                </button>
+                                </Button>
                               );
                             })}
                           </div>
@@ -610,7 +610,7 @@ export default function WorkerDetailsPage() {
                             </p>
                             <div className="space-y-2">
                               {bioExamples.map((example, idx) => (
-                                <button
+                                <Button variant="ghost"
                                   key={idx}
                                   type="button"
                                   onClick={() => setValue("bio", example)}
@@ -619,7 +619,7 @@ export default function WorkerDetailsPage() {
                                   <span className="text-foreground">
                                     {example}
                                   </span>
-                                </button>
+                                </Button>
                               ))}
                             </div>
                           </div>
@@ -670,7 +670,7 @@ export default function WorkerDetailsPage() {
                               <div
                                 key={skill}
                               >
-                                <button type="button" aria-pressed={selectedSkills.includes(skill)} className={`min-h-11 w-full rounded-md border px-2 py-1.5 text-sm font-medium ${
+                                <Button variant="ghost" type="button" aria-pressed={selectedSkills.includes(skill)} className={`min-h-11 w-full rounded-md border px-2 py-1.5 text-sm font-medium ${
                                     selectedSkills.includes(skill)
                                       ? "border-primary bg-accent text-accent-foreground"
                                       : "hover:bg-muted"
@@ -685,7 +685,7 @@ export default function WorkerDetailsPage() {
                                   {selectedSkills.includes(skill) && (
                                     <X aria-hidden="true" className="ml-1 inline size-3" />
                                   )}
-                                </button>
+                                </Button>
                               </div>
                             ))}
                           </div>
@@ -783,10 +783,10 @@ export default function WorkerDetailsPage() {
                                 }}
                               />
                               <div className="absolute inset-y-0 right-1 flex items-center">
-                                <button type="button" className="rate-step" aria-label="Decrease hourly rate by 50 rupees"
-                                  disabled={!(watch("hourlyRate") > 100)} onClick={() => adjustRate("hourlyRate", 100, -1)}>−</button>
-                                <button type="button" className="rate-step" aria-label="Increase hourly rate by 50 rupees"
-                                  onClick={() => adjustRate("hourlyRate", 100, 1)}>+</button>
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Decrease hourly rate by 50 rupees"
+                                  disabled={!(watch("hourlyRate") > 100)} onClick={() => adjustRate("hourlyRate", 100, -1)}>−</Button>
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Increase hourly rate by 50 rupees"
+                                  onClick={() => adjustRate("hourlyRate", 100, 1)}>+</Button>
                               </div>
                             </div>
                             {errors.hourlyRate && (
@@ -832,10 +832,10 @@ export default function WorkerDetailsPage() {
                                 }}
                               />
                               <div className="absolute inset-y-0 right-1 flex items-center">
-                                <button type="button" className="rate-step" aria-label="Decrease minimum job fee by 50 rupees"
-                                  disabled={!(watch("minimumFee") > 200)} onClick={() => adjustRate("minimumFee", 200, -1)}>−</button>
-                                <button type="button" className="rate-step" aria-label="Increase minimum job fee by 50 rupees"
-                                  onClick={() => adjustRate("minimumFee", 200, 1)}>+</button>
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Decrease minimum job fee by 50 rupees"
+                                  disabled={!(watch("minimumFee") > 200)} onClick={() => adjustRate("minimumFee", 200, -1)}>−</Button>
+                                <Button variant="ghost" type="button" className="rate-step" aria-label="Increase minimum job fee by 50 rupees"
+                                  onClick={() => adjustRate("minimumFee", 200, 1)}>+</Button>
                               </div>
                             </div>
                             {errors.minimumFee && (

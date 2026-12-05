@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from 'react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { requestNotificationPermission, setupForegroundMessageListener } from '@/lib/fcm';
@@ -149,12 +150,12 @@ export function WorkerNotificationPermission() {
                 Enable Notifications
               </h3>
             </div>
-            <button
+            <Button variant="ghost"
               onClick={() => setShowPrompt(false)}
               className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
           
           <p className="text-sm text-muted-foreground mb-4">
@@ -162,18 +163,18 @@ export function WorkerNotificationPermission() {
           </p>
           
           <div className="flex gap-2">
-            <button
+            <Button variant="ghost"
               onClick={handleEnableNotifications}
               className="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors"
             >
               Enable
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => setShowPrompt(false)}
               className="px-4 py-2 bg-muted hover:bg-muted text-foreground rounded-lg text-sm font-medium transition-colors"
             >
               Later
-            </button>
+            </Button>
           </div>
         </div>
       </div>

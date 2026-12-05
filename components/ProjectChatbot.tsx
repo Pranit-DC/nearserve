@@ -165,9 +165,9 @@ export default function ProjectChatbot() {
         >
           <header className="chat-heading">
             <h2 id="chat-title">NearServe AI</h2>
-            <button className="site-icon-button" onClick={closeAndRestoreFocus} type="button" aria-label="Close chat">
+            <Button variant="ghost" className="site-icon-button" onClick={closeAndRestoreFocus} type="button" aria-label="Close chat">
               <X size={20} aria-hidden="true" />
-            </button>
+            </Button>
           </header>
           <div className="chat-messages" role="log" aria-label="Conversation">
             {messages.map((message, index) => (
@@ -192,17 +192,17 @@ export default function ProjectChatbot() {
                 rows={2}
                 aria-describedby="chat-shortcuts"
               />
-              <button className="site-button" ref={submitRef} type="submit" disabled={isLoading || !input.trim()}>
+              <Button variant="ghost" className="site-button" ref={submitRef} type="submit" disabled={isLoading || !input.trim()}>
                 Send
-              </button>
+              </Button>
             </div>
             <p id="chat-shortcuts">Enter to send. Shift+Enter for a new line.</p>
           </div>
         </form>
       ) : (
-        <button ref={dockRef} className="site-button site-button-secondary chat-dock" type="button" onClick={openFeedback}>
+        <Button variant="ghost" ref={dockRef} className="site-button site-button-secondary chat-dock" type="button" onClick={openFeedback}>
           <MessageSquare size={18} aria-hidden="true" /> Ask AI
-        </button>
+        </Button>
       )}
     </aside>
   );

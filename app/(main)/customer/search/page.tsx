@@ -363,7 +363,7 @@ function SearchPageContent() {
                 <div className="flex flex-col sm:flex-row gap-3">
                   {/* Location dropdown trigger */}
                   <div className="relative flex-1">
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       ref={locButtonRef}
                       onClick={() => {
@@ -387,7 +387,7 @@ function SearchPageContent() {
                         {location ||
                           (locPlace?.displayName ?? "Select location")}
                       </span>
-                    </button>
+                    </Button>
                     {locMenuOpen &&
                       menuPos &&
                       typeof document !== "undefined" &&
@@ -402,7 +402,7 @@ function SearchPageContent() {
                           className="bg-card border border-border rounded-lg shadow-lg z-[99999]"
                         >
                           <div className="p-3">
-                            <button
+                            <Button variant="ghost"
                               className="w-full text-left px-3 py-2 rounded-md hover:bg-muted"
                               onClick={() => {
                                 setLocMenuOpen(false);
@@ -421,7 +421,7 @@ function SearchPageContent() {
                               }}
                             >
                               Use my current location
-                            </button>
+                            </Button>
                             <div className="border-t border-border my-2" />
                             <div className="text-sm text-gray-500 mb-2">
                               Popular cities
@@ -433,7 +433,7 @@ function SearchPageContent() {
                               "Bengaluru",
                               "Delhi",
                             ].map((city) => (
-                              <button
+                              <Button variant="ghost"
                                 key={city}
                                 className="w-full text-left px-3 py-2 rounded-md hover:bg-muted"
                                 onClick={() => {
@@ -443,7 +443,7 @@ function SearchPageContent() {
                                 }}
                               >
                                 {city}
-                              </button>
+                              </Button>
                             ))}
                           </div>
                         </div>,
@@ -469,7 +469,7 @@ function SearchPageContent() {
                   // use client-side computed counts from fetched workers
                   const count = categoryCounts[cat] ?? 0;
                   return (
-                    <button
+                    <Button variant="ghost"
                       key={cat}
                       type="button"
                       aria-pressed={active}
@@ -488,7 +488,7 @@ function SearchPageContent() {
                       >
                         {count}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -508,7 +508,7 @@ function SearchPageContent() {
               </div>
 
               <div className="flex items-center gap-1 w-full sm:w-auto justify-center sm:justify-start">
-                <button
+                <Button variant="ghost"
                   onClick={() => setViewMode("list")}
                   className={`p-1.5 sm:p-2 rounded-md flex items-center gap-1 ${
                     viewMode === "list"
@@ -520,8 +520,8 @@ function SearchPageContent() {
                 >
                   <FiList className="h-3 w-3 sm:h-4 sm:w-4" />
                   <span className="text-xs sm:hidden">List</span>
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={() => setViewMode("map")}
                   className={`p-1.5 sm:p-2 rounded-md flex items-center gap-1 ${
                     viewMode === "map"
@@ -533,7 +533,7 @@ function SearchPageContent() {
                 >
                   <FiMapPin className="h-3 w-3 sm:h-4 sm:w-4" />
                   <span className="text-xs sm:hidden">Map</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>

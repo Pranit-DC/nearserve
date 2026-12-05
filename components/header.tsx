@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { Globe2, Menu, Moon, Sun, X } from "lucide-react";
@@ -142,7 +143,7 @@ export default function Header() {
   );
 
   const themeControl = (
-    <button
+    <Button variant="ghost"
       className="site-icon-button"
       type="button"
       aria-label="Toggle color theme"
@@ -150,7 +151,7 @@ export default function Header() {
     >
       <Moon className="site-theme-icon dark:hidden" size={18} aria-hidden="true" />
       <Sun className="site-theme-icon hidden dark:block" size={18} aria-hidden="true" />
-    </button>
+    </Button>
   );
 
   const navigation = navItems.map(({ name, link }) => (

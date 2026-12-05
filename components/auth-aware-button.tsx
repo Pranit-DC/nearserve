@@ -63,8 +63,8 @@ const AuthAwareButton = ({
 
   return (
     <Button
-      size={size}
-      variant={variant}
+      size={size ?? undefined}
+      variant={variant ?? undefined}
       className={className}
       onClick={handleClick}
       disabled={isLoading}

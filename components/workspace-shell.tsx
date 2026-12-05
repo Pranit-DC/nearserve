@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { ArrowLeft, Bell, Check, Globe2, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
+import { AnimatedSidebar, AnimatedSidebarMenuButton, AnimatedSidebarProvider, AnimatedSidebarTrigger } from "@/components/motion/animated-sidebar";
+import { NotificationBell } from "@/components/motion/notification-bell";
+import { ArrowLeft, Check, Globe2, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { customerNavigation } from "@/components/customer/sidebar-nav";
 import { workerNavigation } from "@/components/worker/sidebar-nav";
@@ -67,7 +69,7 @@ type Panel = keyof typeof panelTitles;
 
 const navItem = "flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground";
 
-// Adapted from Blocks.so sidebar-05 (MIT).
+// Role-specific destinations share the beUI rail and mobile sheet.
 export function WorkspaceShell({ role, children }: { role: "customer" | "worker"; children: ReactNode }) {
   const { user } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
@@ -160,11 +162,11 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
         <ul className="space-y-1" aria-label="Available languages">
           {languages.map(({ label, value }) => (
             <li key={value}>
-              <button type="button" className={cn(navItem, "justify-between", language === value && "bg-accent text-accent-foreground")}
+              <Button variant="ghost" type="button" className={cn(navItem, "justify-between", language === value && "bg-accent text-accent-foreground")}
                 aria-pressed={language === value} onClick={() => changeLanguage(value)}>
                 <span lang={value}>{label}</span>
                 {language === value && <Check size={17} aria-hidden="true" />}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -199,17 +201,8 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
             {links.map(({ label, href, icon: Icon }) => {
               return (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={pathname === href ? "page" : undefined}
-                    aria-label={compact ? label : undefined}
-                    title={compact ? label : undefined}
-                    className={itemClass}
-                    onClick={mobile ? () => changeMobileOpen(false) : undefined}
-                  >
-                    <Icon aria-hidden="true" className="size-[18px] shrink-0" />
-                    {!compact && label}
-                  </Link>
+                  <AnimatedSidebarMenuButton href={href} isActive={pathname === href}
+                    icon={<Icon aria-hidden="true" className="size-[18px]" />}>{label}</AnimatedSidebarMenuButton>
                 </li>
               );
             })}
@@ -217,25 +210,19 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
           <div className="mt-3 space-y-0.5 border-t pt-2">
             <NotificationDrawer {...notifications} loading={profileLoading || notifications.loading}
               onNavigate={() => { if (mobile) changeMobileOpen(false); }}>
-            <button type="button" aria-label={notificationLabel} title={compact ? notificationLabel : undefined} className={cn(itemClass, "relative")}>
-              <Bell size={18} aria-hidden="true" className="shrink-0" />
+            <NotificationBell count={unreadCount} aria-label={notificationLabel} className={cn(itemClass, "h-11 w-full justify-start rounded-md border-0")}>
               {!compact && "Notifications"}
-              {unreadCount > 0 && (
-                <span aria-hidden="true" className={cn("rounded-md bg-accent px-1.5 text-[0.7rem] font-semibold tabular-nums text-accent-foreground", compact ? "absolute right-0 top-0" : "ml-auto")}>
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              )}
-            </button>
+            </NotificationBell>
             </NotificationDrawer>
-            <button type="button" role="switch" aria-checked={resolvedTheme === "dark"} aria-label="Dark mode" title={compact ? "Toggle color theme" : undefined} className={itemClass} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+            <Button variant="ghost" type="button" role="switch" aria-checked={resolvedTheme === "dark"} aria-label="Dark mode" title={compact ? "Toggle color theme" : undefined} className={itemClass} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               <Moon size={18} aria-hidden="true" className="dark:hidden" />
               <Sun size={18} aria-hidden="true" className="hidden dark:block" />
               {!compact && <><span>Dark mode</span><span aria-hidden="true" className="theme-track"><span /></span></>}
-            </button>
-            <button type="button" aria-label={`Language, ${selectedLanguage}`} title={compact ? "Language" : undefined} className={itemClass} {...triggerProps("language", mobile)}>
+            </Button>
+            <Button variant="ghost" type="button" aria-label={`Language, ${selectedLanguage}`} title={compact ? "Language" : undefined} className={itemClass} {...triggerProps("language", mobile)}>
               <Globe2 size={18} aria-hidden="true" className="shrink-0" />
               {!compact && <>Language <span className="ml-auto truncate text-xs">{selectedLanguage}</span></>}
-            </button>
+            </Button>
           </div>
         </nav>
         <div className="shrink-0 space-y-1 border-t p-2">
@@ -250,10 +237,15 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
   }
 
   return (
-    <div className="workspace-shell flex min-w-0 items-start">
-      <aside className={cn("motion-safe:transition-[width] motion-safe:duration-200 overflow-x-clip sticky top-0 z-20 hidden h-dvh shrink-0 border-r bg-card lg:block", collapsed ? "w-[4.25rem]" : "w-56")}>
-        {rail(false)}
-      </aside>
+    <AnimatedSidebarProvider className="workspace-shell min-w-0 items-start" style={{ "--sidebar-width": "14rem" }}
+      open={!collapsed} onOpenChange={open => setCollapsed(!open)} openMobile={mobileOpen} onOpenMobileChange={changeMobileOpen}>
+      <AnimatedSidebar className="self-stretch" panelClassName="bg-card">
+        {mobileOpen && <div className="flex justify-end border-b p-2"><Button size="icon" variant="ghost" aria-label="Close navigation" onClick={() => changeMobileOpen(false)}><X /></Button></div>}
+        {mobileOpen && panel ? <div className="p-4">
+          <Button ref={mobileBack} variant="ghost" aria-label="Back to navigation" onClick={() => setPanel(null)}><ArrowLeft />Language</Button>
+          {languageChoices()}
+        </div> : rail(mobileOpen)}
+      </AnimatedSidebar>
       <DialogPrimitive.Root open={Boolean(panel) && !mobileOpen} onOpenChange={(open) => { if (!open) closeDesktopPanel(); }}>
         <DialogPrimitive.Portal>
           <DialogOverlay className="bg-black/20" />
@@ -279,35 +271,11 @@ export function WorkspaceShell({ role, children }: { role: "customer" | "worker"
       </DialogPrimitive.Root>
       <div className="workspace-content w-full min-w-0 flex-1">
         <div className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b bg-card px-4 lg:hidden">
-          <DialogPrimitive.Root open={mobileOpen} onOpenChange={changeMobileOpen}>
-            <DialogPrimitive.Trigger asChild>
-              <Button type="button" variant="outline" aria-label="Open navigation" className="size-10 p-0"><Menu /></Button>
-            </DialogPrimitive.Trigger>
-            <DialogPrimitive.Portal>
-              <DialogOverlay className="lg:hidden" />
-              <DialogPrimitive.Content onKeyDownCapture={(event) => {
-                if (event.key === "Escape" && event.currentTarget.contains(event.target as Node)) {
-                  event.preventDefault();
-                  changeMobileOpen(false);
-                }
-              }} className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,calc(100%-2rem))] flex-col border-r bg-card shadow-xl lg:hidden">
-                <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
-                  {panel && <Button ref={mobileBack} type="button" variant="ghost" className="size-10 p-0" aria-label="Back to navigation" onClick={() => setPanel(null)}><ArrowLeft /></Button>}
-                  <DialogPrimitive.Title className="mr-auto text-base">{panel ? panelTitles[panel] : "Navigation"}</DialogPrimitive.Title>
-                  <DialogPrimitive.Description className="sr-only">Navigate your NearServe workspace.</DialogPrimitive.Description>
-                  <DialogPrimitive.Close asChild><Button type="button" variant="ghost" className="size-10 p-0" aria-label="Close navigation"><X /></Button></DialogPrimitive.Close>
-                </header>
-                <div hidden={Boolean(panel)} className="min-h-0 flex-1">{rail(true)}</div>
-                <div id={`${id}-mobile`} hidden={!panel} className="min-h-0 flex-1 overflow-y-auto p-3">
-                  {panel && languageChoices()}
-                </div>
-              </DialogPrimitive.Content>
-            </DialogPrimitive.Portal>
-          </DialogPrimitive.Root>
+          <AnimatedSidebarTrigger aria-label="Open navigation"><Menu /></AnimatedSidebarTrigger>
           <span className="text-sm font-semibold">NearServe</span>
         </div>
         <div className="workspace-inner max-lg:pt-6!">{children}</div>
       </div>
-    </div>
+    </AnimatedSidebarProvider>
   );
 }

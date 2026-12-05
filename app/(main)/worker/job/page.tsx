@@ -184,53 +184,10 @@ export default function WorkerJobsPage() {
     const formData = new FormData();
     formData.append("file", file);
 
-    console.log("Uploading file:", {
-      name: file.name,
-      type: file.type,
-      size: file.size,
-    });
-
-    try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-        credentials: "include", // Include cookies for authentication
-      });
-
-      if (!res.ok) {
-        const responseText = await res.text();
-        console.error("Upload failed - Status:", res.status);
-        console.error("Upload failed - Status Text:", res.statusText);
-        console.error("Upload failed - Response:", responseText);
-
-        let errorMessage = `Failed to upload photo: ${res.status}`;
-        try {
-          const errorData = JSON.parse(responseText);
-          console.error("Upload failed - Parsed error:", errorData);
-          errorMessage = errorData.error || errorData.details || errorMessage;
-        } catch (e) {
-          console.error("Upload failed - Could not parse response as JSON");
-          errorMessage = responseText || errorMessage;
-        }
-
-        toast.error(errorMessage);
-        throw new Error(errorMessage);
-      }
-
-      const data = await res.json();
-      return data.url;
-    } catch (error) {
-      // Handle network errors
-      if (error instanceof TypeError && error.message === "Failed to fetch") {
-        const errorMessage =
-          "Network error: Unable to upload photo. Please check your connection and try again.";
-        console.error("Network error during upload:", error);
-        toast.error(errorMessage);
-        throw new Error(errorMessage);
-      }
-      // Re-throw other errors
-      throw error;
-    }
+    const response = await fetch("/api/upload", { method: "POST", body: formData, credentials: "include" });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.url) throw new Error(result?.error || "Photo upload failed. Please try again.");
+    return result.url;
   };
 
   // Start work with proof
@@ -272,8 +229,7 @@ export default function WorkerJobsPage() {
         toast.error(data.error || "Failed to start work");
       }
     } catch (error) {
-      console.error("Start work error:", error);
-      toast.error("Failed to start work. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Failed to start work. Please try again.");
     } finally {
       setActing(null);
     }

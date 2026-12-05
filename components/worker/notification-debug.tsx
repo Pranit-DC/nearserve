@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from "@/components/ui/button";
 import { useState } from 'react';
 import { useUserProfile } from '@/hooks/use-user-profile';
 
@@ -139,47 +140,47 @@ export function NotificationDebug() {
       </h3>
       
       <div className="space-y-2 mb-4">
-        <button
+        <Button variant="ghost"
           onClick={checkPermission}
           className="w-full px-3 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
         >
           1. Check Permission
-        </button>
+        </Button>
         
-        <button
+        <Button variant="ghost"
           onClick={checkServiceWorker}
           className="w-full px-3 py-2 bg-purple-600 text-white rounded text-sm hover:bg-purple-700"
         >
           2. Check Service Worker
-        </button>
+        </Button>
         
-        <button
+        <Button variant="ghost"
           onClick={checkFirebaseConfig}
           className="w-full px-3 py-2 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
         >
           3. Check Firebase Config
-        </button>
+        </Button>
         
-        <button
+        <Button variant="ghost"
           onClick={requestPermission}
           className="w-full px-3 py-2 bg-green-600 text-white rounded text-sm hover:bg-green-700"
         >
           4. Request Permission & Get Token
-        </button>
+        </Button>
         
-        <button
+        <Button variant="ghost"
           onClick={sendTestNotification}
           className="w-full px-3 py-2 bg-orange-600 text-white rounded text-sm hover:bg-orange-700"
         >
           5. Send Test Notification
-        </button>
+        </Button>
         
-        <button
+        <Button variant="ghost"
           onClick={clearLogs}
           className="w-full px-3 py-2 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
         >
           Clear Logs
-        </button>
+        </Button>
       </div>
 
       <div className="bg-gray-100 dark:bg-gray-800 rounded p-3 text-xs font-mono max-h-64 overflow-auto">

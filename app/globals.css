@@ -691,7 +691,6 @@ body > .skiptranslate, iframe.skiptranslate { display: none !important; }
   .help-questions [data-accordion-answer] { overflow: hidden; }
   .help-questions [data-accordion-answer][data-state="open"] { animation: faq-expand 240ms cubic-bezier(.22,.85,.32,1.08); }
   .help-questions [data-accordion-answer][data-state="closed"] { animation: faq-expand 150ms ease-in reverse; }
-  [data-slot="button"]:active:not(:disabled) { scale: .98; }
   [data-slot="button"] { transition: scale 100ms ease-out, background-color 120ms ease-out; }
 }
 .rate-step { min-width: 2.5rem; min-height: 2.5rem; border-radius: var(--radius-md); }
@@ -701,8 +700,6 @@ body > .skiptranslate, iframe.skiptranslate { display: none !important; }
   .review-rating input:checked ~ span svg { animation: star-select 210ms ease-out; }
 }
 @keyframes star-select { 45% { transform: scale(1.16); } }
-.dashboard-worker-list:has(.dashboard-job-row) { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
-.dashboard-worker-list .dashboard-job-row { width: 100%; max-width: none; }
 [data-sonner-toaster] [data-sonner-toast] { background: var(--card); color: var(--foreground); border-color: var(--border); border-radius: var(--radius-lg); }
 [data-sonner-toast] [data-description] { color: var(--muted-foreground); }
 @media (prefers-reduced-motion: no-preference) {

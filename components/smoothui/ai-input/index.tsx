@@ -208,14 +208,14 @@ function Feedback({
               <p className="z-2 ml-[38px] flex select-none items-center gap-[6px] text-foreground">
                 AI Input
               </p>
-              <button
+              <Button variant="ghost"
                 className="-translate-y-[3px] right-4 mt-1 flex cursor-pointer select-none items-center justify-center gap-1 rounded-[12px] bg-transparent pr-1 text-center text-foreground"
                 ref={submitRef}
                 type="submit"
               >
                 <Kbd>⌘</Kbd>
                 <Kbd className="w-fit">Enter</Kbd>
-              </button>
+              </Button>
             </div>
             <textarea
               className="h-full w-full resize-none scroll-py-2 rounded-md bg-primary p-4 outline-0"

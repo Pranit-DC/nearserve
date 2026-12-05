@@ -486,6 +486,10 @@ export async function PATCH(
 
     return NextResponse.json({ error: "Unhandled action" }, { status: 400 });
   } catch (err) {
+    const failure = err as { statusCode?: number; error?: { description?: string } };
+    if (failure?.statusCode === 400 && /order older than 180 days/i.test(failure.error?.description ?? "")) {
+      return NextResponse.json({ error: "This payment order is archived. Support must check the Razorpay payment report before issuing another order." }, { status: 409 });
+    }
     console.error("PATCH /api/jobs/[id] error", err);
     return NextResponse.json(
       { error: "Internal Server Error" },

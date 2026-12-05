@@ -65,6 +65,16 @@ export async function reusableCheckoutOrder(orderId: string, charge: number) {
     return order.currency === "INR" && Number(order.amount_due) === Math.round(charge * 100);
   } catch (error) {
     const failure = error as { statusCode?: number; error?: { description?: string } };
+    if (failure.statusCode === 400 && /order older than 180 days/i.test(failure.error?.description ?? "")) {
+      // An archived order can have a captured payment even if the client never sent its callback.
+      try {
+        const payments = await getRazorpayInstance().orders.fetchPayments(orderId);
+        if (Array.isArray(payments.items) && payments.count === payments.items.length &&
+            payments.items.every(payment => payment.status === "failed")) return false;
+      } catch {
+        // The provider may also archive payment history. Reconciliation is required in that case.
+      }
+    }
     if (failure.statusCode === 404 || (failure.statusCode === 400 && /does not exist|not found/i.test(failure.error?.description ?? ""))) return false;
     throw error;
   }
