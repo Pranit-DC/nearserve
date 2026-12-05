@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { GetStartedLink } from "@/components/get-started-link";
 import Link from "next/link";
 import PremiumHero from "@/components/premium-hero";
@@ -87,7 +88,7 @@ export default function Home() {
           <h2 id="start-title">Hire or offer a service</h2>
           <div className="market-actions">
             <GetStartedLink>Get started</GetStartedLink>
-            <a className="site-button site-button-secondary" href={siteConfig.learnMoreUrl}>Explore both roles</a>
+            <Button asChild variant="outline"><a href={siteConfig.learnMoreUrl}>Explore both roles</a></Button>
           </div>
         </div>
       </section>

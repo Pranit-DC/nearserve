@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { FiChevronDown } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { Dispatch, SetStateAction, useState } from "react";
@@ -72,13 +73,13 @@ export default function StaggeredDropDown({
   return (
     <div className="relative inline-block">
       <motion.div animate={open ? "open" : "closed"} className="relative">
-        <button
+        <Button variant="ghost"
           onClick={() => setOpen((pv) => !pv)}
           className="flex items-center gap-2 px-3 py-2 rounded-md text-sm bg-transparent border border-transparent hover:bg-gray-100 dark:hover:bg-[#303030] transition-colors"
         >
           <span className="font-medium">{label ?? items.find(i => i.value === selected)?.label ?? 'Select'}</span>
           <motion.span variants={iconVariants} className="text-base"><FiChevronDown /></motion.span>
-        </button>
+        </Button>
 
         <motion.ul
           initial={wrapperVariants.closed}

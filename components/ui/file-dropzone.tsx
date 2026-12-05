@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { AnimatePresence, motion } from "framer-motion";
 import { File, Trash2, Upload } from "lucide-react";
 import type React from "react";
@@ -207,7 +208,7 @@ export function FileDropzone({
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -216,7 +217,7 @@ export function FileDropzone({
                 className="ml-3 p-2 rounded-md text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
               >
                 <Trash2 className="size-5" />
-              </button>
+              </Button>
             </motion.div>
           </motion.div>
         )}

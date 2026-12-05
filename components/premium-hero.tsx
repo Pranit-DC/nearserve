@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { GetStartedLink } from "@/components/get-started-link";
 import Link from "next/link";
 import { Github } from "lucide-react";
@@ -19,10 +20,10 @@ export default function PremiumHero() {
             <GetStartedLink>
               Get Started
             </GetStartedLink>
-            <Link className="site-button site-button-secondary" href="https://github.com/Pranit-DC/nearserve">
+            <Button asChild variant="outline"><Link href="https://github.com/Pranit-DC/nearserve">
               <Github aria-hidden="true" size={18} />
               GitHub
-            </Link>
+            </Link></Button>
           </div>
         </div>
         <div className="market-hero-visual">

@@ -199,7 +199,7 @@ export default function CustomerDashboardPage() {
           <h1>Customer dashboard</h1>
           <p>Find a worker or check your bookings.</p>
         </div>
-        <Link className="site-button" href="/customer/search">Browse workers</Link>
+        <Button asChild><Link href="/customer/search">Browse workers</Link></Button>
       </header>
       <CustomerDashboardStats />
 

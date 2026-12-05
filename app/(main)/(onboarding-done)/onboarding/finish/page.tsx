@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { CheckCircle } from "lucide-react";
 import Link from "next/link";
@@ -51,9 +52,9 @@ export default function FinishPage() {
           ? "Open your dashboard to update your profile, rates, or availability."
           : "Open your dashboard to find workers, request bookings, and track jobs."}
       </p>
-      <Link className="site-button" href={isWorker ? "/worker/dashboard" : "/customer/dashboard"}>
+      <Button asChild><Link href={isWorker ? "/worker/dashboard" : "/customer/dashboard"}>
         Go to dashboard
-      </Link>
+      </Link></Button>
     </section>
   );
 }

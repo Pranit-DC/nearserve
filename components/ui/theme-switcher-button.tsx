@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import React from "react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ export const ThemeSwitcherButton = () => {
   const currentTheme = theme === "system" ? systemTheme : theme;
 
   return (
-    <button
+    <Button variant="ghost"
       className="group relative inline-flex items-center gap-2 overflow-hidden rounded-md border border-neutral-500/10 bg-white px-2 py-1 font-medium text-neutral-600 tracking-tight hover:bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
       onClick={() => setTheme(currentTheme === "dark" ? "light" : "dark")}
       type="button"
@@ -71,7 +72,7 @@ export const ThemeSwitcherButton = () => {
           Light
         </span>
       </span>
-    </button>
+    </Button>
   );
 };
 

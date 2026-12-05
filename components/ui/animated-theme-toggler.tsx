@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Moon, Sun } from "lucide-react"
 import { flushSync } from "react-dom"
@@ -78,7 +79,7 @@ export const AnimatedThemeToggler = ({
   }, [isDark, duration, mounted])
 
   return (
-    <button
+    <Button variant="ghost"
       ref={buttonRef}
       onClick={toggleTheme}
       className={cn(className)}
@@ -86,6 +87,6 @@ export const AnimatedThemeToggler = ({
     >
       {isDark ? <Sun /> : <Moon />}
       <span className="sr-only">Toggle theme</span>
-    </button>
+    </Button>
   )
 }

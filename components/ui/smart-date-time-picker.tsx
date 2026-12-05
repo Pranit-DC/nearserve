@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useState } from "react";
 import { WheelPicker } from "./wheel-picker";
 
@@ -36,9 +37,9 @@ export default function SchedulePicker({ value, onChange }: { value?: Date; onCh
 
   return <div className="grid grid-cols-2 gap-3">
     <div className="col-span-2 flex items-center justify-between">
-      <button type="button" aria-label="Previous month" className="size-10" disabled={year === first.getFullYear() && month === first.getMonth()} onClick={() => selectDay(year, month - 1, 1)}>‹</button>
+      <Button variant="ghost" type="button" aria-label="Previous month" className="size-10" disabled={year === first.getFullYear() && month === first.getMonth()} onClick={() => selectDay(year, month - 1, 1)}>‹</Button>
       <span>{selected.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>
-      <button type="button" aria-label="Next month" className="size-10" onClick={() => selectDay(year, month + 1, 1)}>›</button>
+      <Button variant="ghost" type="button" aria-label="Next month" className="size-10" onClick={() => selectDay(year, month + 1, 1)}>›</Button>
     </div>
     <WheelPicker aria-label="Booking date" options={days} value={String(day)} onValueChange={d => selectDay(year, month, Number(d))} />
     <WheelPicker aria-label="Booking time" options={times} value={String(selected.getTime())} onValueChange={t => onChange(new Date(Number(t)))} />

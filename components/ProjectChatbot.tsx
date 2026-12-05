@@ -192,7 +192,7 @@ export default function ProjectChatbot() {
                 rows={2}
                 aria-describedby="chat-shortcuts"
               />
-              <Button variant="ghost" className="site-button" ref={submitRef} type="submit" disabled={isLoading || !input.trim()}>
+              <Button variant="primary" ref={submitRef} type="submit" disabled={isLoading || !input.trim()}>
                 Send
               </Button>
             </div>
@@ -200,7 +200,7 @@ export default function ProjectChatbot() {
           </div>
         </form>
       ) : (
-        <Button variant="ghost" ref={dockRef} className="site-button site-button-secondary chat-dock" type="button" onClick={openFeedback}>
+        <Button variant="outline" ref={dockRef} className="chat-dock" type="button" onClick={openFeedback}>
           <MessageSquare size={18} aria-hidden="true" /> Ask AI
         </Button>
       )}

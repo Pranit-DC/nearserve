@@ -163,7 +163,7 @@ export default function Header() {
   const account = !user ? (
     <>
       <Link href="/sign-in" onClick={closeMenu}>Sign in</Link>
-      <Link className="site-button" href="/sign-up" onClick={closeMenu}>Sign up</Link>
+      <Button asChild><Link href="/sign-up" onClick={closeMenu}>Sign up</Link></Button>
     </>
   ) : needsProfile ? (
     <Link href="/onboarding" onClick={closeMenu}>Complete profile</Link>

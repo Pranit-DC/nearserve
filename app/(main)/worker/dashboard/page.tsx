@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { JobListLoading } from "@/components/job-table";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export default async function WorkerDashboardPage() {
           <h1>Worker dashboard</h1>
           <p>Manage your job requests and track earnings.</p>
         </div>
-        <Link className="site-button" href="/worker/job">View job requests</Link>
+        <Button asChild><Link href="/worker/job">View job requests</Link></Button>
       </header>
       <WorkerDashboardStats />
 
