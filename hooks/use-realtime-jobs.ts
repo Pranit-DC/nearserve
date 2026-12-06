@@ -36,21 +36,18 @@ interface Job {
  */
 export function useRealtimeJobs({ userId, role, enabled = true }: UseRealtimeJobsOptions) {
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const subscriptionKey = enabled && userId ? `${role}:${userId}` : null;
 
   // Set up the real-time listener with the user document ID
   useEffect(() => {
     setJobs([]);
-    if (!enabled || !userId) {
-      setLoading(false);
-      return;
-    }
+    setSettledKey(null);
+    setError(null);
+    if (!subscriptionKey) return;
 
     console.log(`[Realtime] Setting up listener for ${role} with user ID: ${userId}`);
-    setLoading(true);
-    setError(null);
-
     try {
       // Build query based on role using user document ID
       const jobsRef = collection(db, 'jobs');
@@ -77,18 +74,18 @@ export function useRealtimeJobs({ userId, role, enabled = true }: UseRealtimeJob
             const data = await response.json();
             if (controller.signal.aborted) return;
             setJobs(data.jobs ?? []);
-            setLoading(false);
             setError(null);
+            setSettledKey(subscriptionKey);
           } catch (error) {
             if (controller.signal.aborted) return;
             setError(error instanceof Error ? error.message : 'Unable to load jobs');
-            setLoading(false);
+            setSettledKey(subscriptionKey);
           }
         },
         (err) => {
           console.error('[Realtime] Listener error:', err);
           setError(err.message);
-          setLoading(false);
+          setSettledKey(subscriptionKey);
         }
       );
 
@@ -101,9 +98,14 @@ export function useRealtimeJobs({ userId, role, enabled = true }: UseRealtimeJob
     } catch (err: any) {
       console.error('[Realtime] Setup error:', err);
       setError(err.message);
-      setLoading(false);
+      setSettledKey(subscriptionKey);
     }
-  }, [userId, role, enabled]);
+  }, [userId, role, subscriptionKey]);
 
-  return { jobs, loading, error };
+  const settled = subscriptionKey !== null && settledKey === subscriptionKey;
+  return {
+    jobs: settled ? jobs : [],
+    loading: subscriptionKey !== null && !settled,
+    error: settled ? error : null,
+  };
 }

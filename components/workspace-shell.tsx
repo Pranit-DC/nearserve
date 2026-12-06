@@ -74,6 +74,8 @@ function WorkspaceNavigation({ role, children }: WorkspaceProps) {
   const [languagesOpen, setLanguagesOpen] = useState(false);
   const { user } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const isDark = mounted && resolvedTheme === "dark";
   const { userProfile, loading: profileLoading } = useUserProfile();
   const notifications = useNotifications({ userId: userProfile?.id ?? null, maxNotifications: 100 });
   const pathname = usePathname();
@@ -84,6 +86,7 @@ function WorkspaceNavigation({ role, children }: WorkspaceProps) {
   const selectedLanguage = languages.find(({ value }) => language === value)?.label;
 
   useEffect(() => {
+    setMounted(true);
     const stored = localStorage.getItem("preferredLanguage");
     if (stored && languages.some(({ value }) => value === stored)) setLanguage(stored);
   }, []);
@@ -137,9 +140,9 @@ function WorkspaceNavigation({ role, children }: WorkspaceProps) {
                   </NotificationDrawer>
                 </AnimatedSidebarMenuItem>
                 <AnimatedSidebarMenuItem>
-                  <AnimatedSidebarMenuButton closeOnSelect={false} icon={resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                  <AnimatedSidebarMenuButton closeOnSelect={false} icon={isDark ? <Sun size={18} /> : <Moon size={18} />}
                     onSelect={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-                    {resolvedTheme === "dark" ? "Light mode" : "Dark mode"}
+                    {isDark ? "Light mode" : "Dark mode"}
                   </AnimatedSidebarMenuButton>
                 </AnimatedSidebarMenuItem>
                 <AnimatedSidebarMenuItem>

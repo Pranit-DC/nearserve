@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
-import { COLLECTIONS, JobLog, Transaction, TransactionType } from "@/lib/firestore";
+import { COLLECTIONS, Transaction, TransactionType } from "@/lib/firestore";
 import { cookies } from "next/headers";
 import { FieldValue } from "firebase-admin/firestore";
 import {
@@ -9,6 +9,7 @@ import {
   verifyPaymentSignature,
 } from "@/lib/razorpay-service";
 import { 
+  createNotification,
   notifyCustomerJobAcceptedInApp, 
   notifyCustomerJobStarted, 
   notifyCustomerJobCompleted,
@@ -56,10 +57,39 @@ export async function PATCH(
     const resolvedParams = await params;
     const jobsRef = adminDb.collection(COLLECTIONS.JOBS);
     const jobDoc = await jobsRef.doc(resolvedParams.id).get();
-    if (!jobDoc.exists)
+    if (!jobDoc.exists || !jobDoc.updateTime)
       return NextResponse.json({ error: "Job not found" }, { status: 404 });
 
     const job = { id: jobDoc.id, ...jobDoc.data() as { customerId?: string; workerId?: string; status?: string; description?: string; date?: any; workerMarkedComplete?: boolean; charge?: number; razorpayOrderId?: string; [key: string]: any } };
+
+    const jobVersion = jobDoc.updateTime;
+
+    // Commit the state change and its audit entry together. A competing action
+    // against the same version of the job must reload before it can proceed.
+    async function commitTransition(
+      updates: Record<string, unknown>,
+      log: Record<string, unknown>,
+    ) {
+      const batch = adminDb.batch();
+      batch.update(jobDoc.ref, { ...updates, updatedAt: FieldValue.serverTimestamp() }, { lastUpdateTime: jobVersion });
+      batch.create(adminDb.collection(COLLECTIONS.JOB_LOGS).doc(), {
+        ...log,
+        jobId: job.id,
+        performedBy: user.id,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      try {
+        await batch.commit();
+        return true;
+      } catch (error) {
+        if ((error as { code?: number }).code === 9) return false;
+        throw error;
+      }
+    }
+
+    function jobChanged() {
+      return NextResponse.json({ error: "This job changed. Check its current status before trying again." }, { status: 409 });
+    }
 
     // Fetch customer and worker info
     const customerDoc = job.customerId ? await usersRef.doc(job.customerId).get() : null;
@@ -92,22 +122,12 @@ export async function PATCH(
         );
       }
 
-      // Update job status
-      await jobDoc.ref.update({ 
-        status: "ACCEPTED",
-        updatedAt: FieldValue.serverTimestamp()
-      });
-
-      // Log state transition
-      const jobLogsRef = adminDb.collection(COLLECTIONS.JOB_LOGS);
-      await jobLogsRef.add({
-        jobId: job.id,
+      const accepted = await commitTransition({ status: "ACCEPTED" }, {
         fromStatus: "PENDING",
         toStatus: "ACCEPTED",
         action: "WORKER_ACCEPTED",
-        performedBy: user.id,
-        createdAt: FieldValue.serverTimestamp(),
       });
+      if (!accepted) return jobChanged();
 
       // Send notification to customer
       try {
@@ -194,30 +214,22 @@ export async function PATCH(
         );
       }
 
-      // Update job with proof and transition to IN_PROGRESS
-      await jobDoc.ref.update({
+      const started = await commitTransition({
         status: "IN_PROGRESS",
         startProofPhoto,
         startProofGpsLat,
         startProofGpsLng,
         startedAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-
-      // Log state transition
-      const jobLogsRef = adminDb.collection(COLLECTIONS.JOB_LOGS);
-      await jobLogsRef.add({
-        jobId: job.id,
+      }, {
         fromStatus: "ACCEPTED",
         toStatus: "IN_PROGRESS",
         action: "WORK_STARTED",
-        performedBy: user.id,
         metadata: {
           startProofPhoto,
           gpsLocation: { lat: startProofGpsLat, lng: startProofGpsLng },
         },
-        createdAt: FieldValue.serverTimestamp(),
       });
+      if (!started) return jobChanged();
 
       // Create in-app notification for customer
       try {
@@ -421,7 +433,7 @@ export async function PATCH(
 
     // ===========================
     // ACTION: CANCEL (Customer or Worker)
-    // Transition: PENDING/ACCEPTED → CANCELLED
+    // Customers can withdraw pending requests. Workers can also cancel accepted jobs.
     // Blocked: Cannot cancel if IN_PROGRESS
     // ===========================
     if (action === "CANCEL") {
@@ -434,6 +446,13 @@ export async function PATCH(
         return NextResponse.json(
           { error: "You are not authorized to cancel this job" },
           { status: 403 }
+        );
+      }
+
+      if (user.role === "CUSTOMER" && job.status !== "PENDING") {
+        return NextResponse.json(
+          { error: "You can only cancel a request while it is pending." },
+          { status: 409 }
         );
       }
 
@@ -459,26 +478,27 @@ export async function PATCH(
 
       const { reason } = body;
 
-      // Update job status
-      await jobDoc.ref.update({ 
-        status: "CANCELLED",
-        updatedAt: FieldValue.serverTimestamp()
-      });
-
-      // Log cancellation
-      const jobLogsRef = adminDb.collection(COLLECTIONS.JOB_LOGS);
-      await jobLogsRef.add({
-        jobId: job.id,
+      const cancelled = await commitTransition({ status: "CANCELLED" }, {
         fromStatus: job.status,
         toStatus: "CANCELLED",
         action: "JOB_CANCELLED",
-        performedBy: user.id,
         metadata: {
           cancelledBy: user.role,
           reason: reason || "No reason provided",
         },
-        createdAt: FieldValue.serverTimestamp(),
       });
+      if (!cancelled) return jobChanged();
+
+      if (user.role === "CUSTOMER" && job.workerId) {
+        await createNotification({
+          userId: job.workerId,
+          type: "JOB_CANCELLED",
+          title: "Request cancelled",
+          message: `The customer cancelled "${job.description || "Job request"}".`,
+          actionUrl: "/worker/job",
+          jobId: job.id,
+        });
+      }
 
       const updated = { ...job, status: "CANCELLED" };
       return NextResponse.json({ success: true, job: updated });

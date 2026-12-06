@@ -88,7 +88,7 @@ export function OpenStreetMapInput({ id, value, onChange, onSelect, placeholder 
             setActiveIndex((i) => Math.min(i + 1, results.length - 1))
           } else if (e.key === "ArrowUp") {
             e.preventDefault()
-            setActiveIndex((i) => Math.max(i - 1, 0))
+            setActiveIndex((i) => results.length ? Math.max(i - 1, 0) : -1)
           } else if (e.key === "Enter") {
             e.preventDefault()
             const sel = results[activeIndex]

@@ -9,11 +9,12 @@ const SlideActionButton = dynamic(() => import("@/components/ui/slide-action-but
   loading: () => <div aria-hidden="true" className="h-16 rounded-lg bg-muted" />,
 });
 
-export function CancelJobControl({ title, disabled, pending, onConfirm }: {
+export function CancelJobControl({ title, disabled, pending, onConfirm, triggerLabel = "Cancel" }: {
   title: string;
   disabled: boolean;
   pending: boolean;
   onConfirm: () => void;
+  triggerLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
@@ -27,7 +28,7 @@ export function CancelJobControl({ title, disabled, pending, onConfirm }: {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" disabled={disabled}>{pending ? "Cancelling…" : "Cancel"}</Button>
+        <Button size="sm" variant="outline" disabled={disabled}>{pending ? "Cancelling…" : triggerLabel}</Button>
       </DialogTrigger>
       <DialogContent onOpenAutoFocus={(event) => { event.preventDefault(); keep.current?.focus(); }}>
         <DialogTitle>Cancel job request?</DialogTitle>
@@ -35,7 +36,6 @@ export function CancelJobControl({ title, disabled, pending, onConfirm }: {
         <SlideActionButton className="w-full" onComplete={confirm}>Slide to cancel request</SlideActionButton>
         <div className="flex flex-wrap justify-end gap-2">
           <DialogClose asChild><Button ref={keep} variant="outline">Keep request</Button></DialogClose>
-
         </div>
       </DialogContent>
     </Dialog>

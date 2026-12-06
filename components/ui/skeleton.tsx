@@ -17,19 +17,13 @@ export { Skeleton }
 
 export function StatsSkeleton() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-2xl mx-auto">
-      <div className="space-y-2 text-center">
-        <Skeleton className="h-12 w-24 mx-auto" />
-        <Skeleton className="h-4 w-32 mx-auto" />
-      </div>
-      <div className="space-y-2 text-center">
-        <Skeleton className="h-12 w-24 mx-auto" />
-        <Skeleton className="h-4 w-32 mx-auto" />
-      </div>
-      <div className="space-y-2 text-center">
-        <Skeleton className="h-12 w-24 mx-auto" />
-        <Skeleton className="h-4 w-32 mx-auto" />
-      </div>
+    <div className="grid divide-y overflow-hidden rounded-lg border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+      {[0, 1, 2].map((metric) => (
+        <div key={metric} className="space-y-1.5 px-4 py-3.5 sm:px-6 md:py-5">
+          <Skeleton className="h-5 w-32 max-w-full" />
+          <Skeleton className="h-8 w-20" />
+        </div>
+      ))}
     </div>
   )
 }
@@ -261,11 +255,13 @@ export function ProfileSkeleton() {
 
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-8 p-6">
-      {/* Header */}
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-[250px]" />
-        <Skeleton className="h-4 w-[300px]" />
+    <div className="workspace-dashboard">
+      <div className="workspace-page-heading">
+        <div className="min-w-0 space-y-2">
+          <Skeleton className="h-9 w-60 max-w-full" />
+          <Skeleton className="h-5 w-72 max-w-full" />
+        </div>
+        <Skeleton className="h-10 w-32 rounded-full" />
       </div>
       
       {/* Stats Grid */}
@@ -274,13 +270,13 @@ export function DashboardSkeleton() {
       {/* Recent Activity */}
       <div className="space-y-4">
         <Skeleton className="h-6 w-[180px]" />
-        <div className="space-y-3">
+        <div className="divide-y border-y">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center space-x-4">
-              <Skeleton className="h-10 w-10 rounded-full" />
-              <div className="space-y-2 flex-1">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-3 w-2/3" />
+            <div key={i} className="flex items-center gap-4 py-4">
+              <Skeleton className="size-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <Skeleton className="h-3 w-28 max-w-full" />
               </div>
             </div>
           ))}

@@ -405,7 +405,7 @@ export default function BookWorkerButton({
                     <p className="text-xs text-muted-foreground mt-1 sm:mt-1.5">
                       Choose a suggestion or enter your own title
                     </p>
-                    <div className="flex gap-2 overflow-x-auto py-1" aria-label="Suggested jobs">
+                    <div className="flex flex-wrap gap-2 py-1" role="group" aria-label="Suggested jobs">
                       {Array.from(new Set((skills ?? []).flatMap(skill => {
                         const titles: Record<string, string[]> = {
                           plumbing: ["Fix a leaking tap", "Unblock a sink"], electrical: ["Repair a switch", "Install a ceiling fan"],
@@ -414,6 +414,7 @@ export default function BookWorkerButton({
                         };
                         return titles[skill.toLowerCase().trim()] ?? [`Help with ${skill.toLowerCase()}`];
                       }))).map(title => <Button key={title} variant="outline" size="sm" type="button"
+                        className="h-auto min-h-8 max-w-full px-3 py-1.5 text-left leading-snug wrap-anywhere"
                         onClick={() => setBooking(previous => ({ ...previous, description: title }))}>{title}</Button>)}
                     </div>
                   </div>

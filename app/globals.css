@@ -99,8 +99,10 @@
   position: relative;
   overflow: clip;
   background: var(--hero-background);
-  --hero-background: #fff;
-  --hero-ink: #0a0a0a;
+  isolation: isolate;
+  --hero-background: #f8f6ef;
+  --hero-ink: #24251f;
+  --hero-panel-ground: #e5e7dc;
 }
 .market-hero::after {
   position: absolute;
@@ -111,7 +113,11 @@
   pointer-events: none;
   content: "";
 }
-.dark .market-hero { --hero-background: #0b0f14; --hero-ink: #f5f5f5; }
+.dark .market-hero {
+  --hero-background: #191b19;
+  --hero-ink: #f3f1e9;
+  --hero-panel-ground: #262c27;
+}
 .market-hero-inner {
   display: grid;
   gap: clamp(1.5rem, 4vw, 3rem);
@@ -138,9 +144,20 @@
 .market-hero-copy .market-actions { gap: 1rem; }
 
 .market-hero-visual {
+  position: relative;
   width: min(100%, 60rem);
   margin-inline: auto;
   padding-bottom: clamp(4rem, 10vw, 8rem);
+}
+/* Anchor the change of surface to the previews as the hero copy wraps. */
+.market-hero-visual::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw) -50%;
+  background: var(--hero-panel-ground);
+  clip-path: polygon(0 clamp(2rem, 9vw, 9rem), 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
 }
 .market-hero-stack {
   position: relative;
