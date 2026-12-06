@@ -1,6 +1,7 @@
 "use client";
 
 import { WorkspaceFilter } from "@/components/workspace-filter";
+import { CancelJobControl } from "@/components/cancel-job-control";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,9 +51,11 @@ type RazorpayOrder = {
 };
 
 export default function CustomerBookingsPage() {
-  const { userProfile } = useUserProfile();
+  const { userProfile, loading: profileLoading } = useUserProfile();
   const [tab, setTab] = useState<Tab>("ONGOING");
   const [acting, setActing] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelledRequests, setCancelledRequests] = useState<Set<string>>(new Set());
   const [reviewOpen, setReviewOpen] = useState(false);
   const reviewTrigger = useRef<HTMLButtonElement>(null);
   const [reviewJobId, setReviewJobId] = useState<string | null>(null);
@@ -78,10 +81,14 @@ export default function CustomerBookingsPage() {
   });
 
   // Fallback to API if Firestore fails
-  const [apiJobs, setApiJobs] = useState<Job[]>([]);
+  const [apiJobs, setApiJobs] = useState<Job[] | null>(null);
   const [fallbackActive, setFallbackActive] = useState(false);
   const [fallbackLoading, setFallbackLoading] = useState(false);
   const [fallbackError, setFallbackError] = useState(false);
+  const needsFallback = Boolean(error) || (!profileLoading && !userProfile);
+  const bookingsLoading = profileLoading || (fallbackActive
+    ? apiJobs === null && (!fallbackError || fallbackLoading)
+    : loading || needsFallback);
 
   const openReview = (jobId: string) => {
     setReviewJobId(jobId);
@@ -110,20 +117,21 @@ export default function CustomerBookingsPage() {
     }
   };
 
-  // If Firestore has an error, activate API fallback
+  // The session-backed API can load bookings without a Firestore subscription.
   useEffect(() => {
-    if (error && !fallbackActive) {
+    if (needsFallback && !fallbackActive) {
       console.warn("[Bookings] Firestore error, falling back to API polling");
       setFallbackActive(true);
       loadFromAPI();
     }
-  }, [error, fallbackActive]);
+  }, [needsFallback, fallbackActive]);
 
   // Use API polling as fallback only if Firestore fails
   useAutoRefresh(loadFromAPI, { interval: 30000, enabled: fallbackActive });
 
   // Use either realtime jobs or API jobs, mark reviewed jobs
-  const displayJobs = (fallbackActive ? apiJobs : jobs).map((job) => {
+  const displayJobs = (fallbackActive ? apiJobs ?? [] : jobs).map((job) => {
+    if (cancelledRequests.has(job.id)) return { ...job, status: "CANCELLED" as const };
     const pendingReview = reviewedJobs.get(job.id);
     return pendingReview && !job.review ? { ...job, review: pendingReview } : job;
   });
@@ -146,6 +154,31 @@ export default function CustomerBookingsPage() {
       job.worker?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.location.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+
+  async function cancelRequest(id: string) {
+    if (cancellingId) return;
+    setCancellingId(id);
+    try {
+      const res = await fetch(`/api/jobs/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "CANCEL" }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        toast.error(data.error || "Could not cancel the request.");
+        if (fallbackActive && res.status === 409) void loadFromAPI();
+        return;
+      }
+      setCancelledRequests(previous => new Set(previous).add(id));
+      toast.success("Request cancelled. You can find it under Previous.");
+      if (fallbackActive) void loadFromAPI();
+    } catch {
+      toast.error("Could not cancel the request. Check its status and try again.");
+    } finally {
+      setCancellingId(null);
+    }
+  }
 
   const completeJob = async (job: Job) => {
     if (checkoutBusy.current) return;
@@ -416,7 +449,10 @@ export default function CustomerBookingsPage() {
           {/* Controls */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             {/* Segmented Control Tabs */}
-            <WorkspaceFilter<Tab> label="Filter jobs" value={tab} onChange={setTab} options={[{ value: "ONGOING", label: "Ongoing", count: ongoing.length }, { value: "PREVIOUS", label: "Previous", count: previous.length }]} />
+            <WorkspaceFilter<Tab> label="Filter jobs" value={tab} onChange={setTab} options={[
+              { value: "ONGOING", label: "Ongoing", count: bookingsLoading || fallbackError ? undefined : ongoing.length },
+              { value: "PREVIOUS", label: "Previous", count: bookingsLoading || fallbackError ? undefined : previous.length },
+            ]} />
 
             {/* Search */}
             <div className="relative w-full sm:w-80">
@@ -433,7 +469,7 @@ export default function CustomerBookingsPage() {
           {/* View mode removed (only list supported) */}
           {/* Content */}
           <>
-            {(loading || (fallbackLoading && !list.length)) ? (
+            {bookingsLoading ? (
                 <JobListLoading label="Loading bookings" />
               ) : fallbackError ? (
                 <JobListError label="Bookings could not be loaded." onRetry={loadFromAPI} />
@@ -467,6 +503,11 @@ export default function CustomerBookingsPage() {
                 charge: job.charge,
                 actions: (
                   <>
+                    {job.status === "PENDING" && (
+                      <CancelJobControl title={job.description} triggerLabel="Cancel request"
+                        disabled={Boolean(cancellingId)} pending={cancellingId === job.id}
+                        onConfirm={() => void cancelRequest(job.id)} />
+                    )}
                     {tab === "ONGOING" && job.status === "IN_PROGRESS" && (
                       <Button size="sm" disabled={Boolean(acting) || paymentProcessing} onClick={() => completeJob(job as Job)}>
                         <FiCreditCard aria-hidden="true" />

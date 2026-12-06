@@ -39,7 +39,7 @@ type Job = {
 type Tab = "NEW" | "PREVIOUS";
 
 export default function WorkerJobsPage() {
-  const { userProfile } = useUserProfile();
+  const { userProfile, loading: profileLoading } = useUserProfile();
   const [tab, setTab] = useState<Tab>("NEW");
   const [acting, setActing] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -505,7 +505,7 @@ export default function WorkerJobsPage() {
 
         {/* Content */}
         <>
-          {(loading || (fallbackLoading && !list.length)) ? (
+          {(profileLoading || loading || (!fallbackActive && error) || (fallbackLoading && !list.length)) ? (
               <JobListLoading label="Loading jobs" />
             ) : fallbackError ? (
               <JobListError label="Jobs could not be loaded." onRetry={loadFromAPI} />

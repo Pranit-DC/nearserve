@@ -27,6 +27,17 @@ test('provider denial is an error rather than a successful empty location', asyn
   await assert.rejects(reverseGeocodeAddress(20, 70));
   await assert.rejects(geocodeAddress('Denied address'));
 });
+test('identical suggestions appear once while distinct locations keep provider order', async t => {
+  const otherLocation = { ...result, geometry: { coordinates: [73.9, 18.6] } };
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    features: [result, { ...result }, otherLocation],
+  }));
+  const matches = await geocodeAddress('Duplicate airport');
+  assert.deepEqual(matches.map(match => match.coords), [
+    { lat: 18.52, lng: 73.85 },
+    { lat: 18.6, lng: 73.9 },
+  ]);
+});
 test('no address match returns null', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ features: [] }));
   assert.equal(await reverseGeocodeAddress(21, 71), null);

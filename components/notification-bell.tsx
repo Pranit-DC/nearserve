@@ -69,7 +69,7 @@ export function NotificationDrawer({ notifications, unreadCount, loading, error,
     <Drawer open={isOpen} onOpenChange={setOpen}>
       <DrawerTrigger asChild>{children}</DrawerTrigger>
       <DrawerContent className="mx-auto w-full max-w-[900px]">
-        <DrawerHeader className="flex-row items-center justify-between border-b text-left">
+        <DrawerHeader className="shrink-0 flex-row items-center justify-between border-b text-left">
           <div><DrawerTitle>Notifications</DrawerTitle><DrawerDescription>{unreadCount} unread</DrawerDescription></div>
           <DrawerClose asChild><Button variant="ghost" size="icon" aria-label="Close notifications"><X /></Button></DrawerClose>
         </DrawerHeader>
@@ -88,7 +88,10 @@ export function NotificationDrawer({ notifications, unreadCount, loading, error,
             <ul className="divide-y">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <Button variant="ghost" type="button" className={cn("block w-full rounded-md break-words px-2 py-3 text-left text-sm hover:bg-muted focus-visible:outline-offset-[-2px]", !entry.read && "border-l-2 border-primary bg-muted/50")} onClick={() => void open(entry)}>
+                  <Button variant="ghost" type="button" className={cn(
+                    "block h-auto min-h-11 w-full rounded-md px-2 py-3 text-left text-sm whitespace-normal wrap-anywhere text-foreground hover:bg-muted focus-visible:outline-offset-[-2px]",
+                    !entry.read && "border-l-2 border-primary bg-muted/50",
+                  )} onClick={() => void open(entry)}>
                     <span className="block font-medium">
                       {!entry.read && <span className="sr-only">Unread. </span>}
                       {entry.title.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "").trim().replace(/!$/, "")}

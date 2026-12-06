@@ -19,15 +19,19 @@ async function lookup(path: string, params: Record<string, string>, signal?: Abo
   if (!res.ok) throw new Error("Address lookup is temporarily unavailable");
   const body = await res.json();
   if (!Array.isArray(body.features)) throw new Error("Invalid geocoder response");
-  const results = (body.features as Feature[]).slice(0, 5).flatMap(feature => {
+  const seen = new Set<string>();
+  const results = (body.features as Feature[]).flatMap(feature => {
     const [lng, lat] = feature.geometry?.coordinates ?? [];
     const p = feature.properties;
     if (!p || !Number.isFinite(lat) || !Number.isFinite(lng)) return [];
     const line1 = [p.housenumber, p.street].filter(Boolean).join(" ") || undefined;
     const city = p.city || (["city", "town", "village"].includes(p.type ?? "") ? p.name : p.district);
     const displayName = [...new Set([p.name, line1, city, p.state, p.postcode, p.country].filter(Boolean))].join(", ");
+    const key = JSON.stringify([lat, lng, displayName]);
+    if (!displayName || seen.has(key)) return [];
+    seen.add(key);
     return [{ coords: {lat, lng}, displayName, address: {line1, city, state:p.state, postalCode:p.postcode, country:p.country, countryCode:p.countrycode?.toUpperCase()}, source:"photon" }];
-  });
+  }).slice(0, 5);
   if (cache.size >= 512) cache.delete(cache.keys().next().value!);
   cache.set(key, { expires: Date.now() + 600_000, results });
   return results;
